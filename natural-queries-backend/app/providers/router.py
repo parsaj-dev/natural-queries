@@ -6,9 +6,12 @@ own key for the explicitly chosen model, otherwise the server key), and tries th
 configured fallbacks if the first choice errors.
 """
 
+import time
+
 from pydantic import BaseModel
 
 from app.config import Settings, get_settings
+from app.metrics import LLM_CALLS, LLM_LATENCY
 from app.providers.anthropic import AnthropicProvider
 from app.providers.base import GenerationRequest, Message, Provider, ProviderError
 from app.providers.catalog import ModelInfo, get_model
@@ -91,11 +94,16 @@ async def generate(
             temperature=temperature,
             max_tokens=max_tokens,
         )
+        start = time.perf_counter()
         try:
             text = await _PROVIDERS[info.provider].generate(request, api_key=key)
         except ProviderError as exc:
+            LLM_CALLS.labels(info.provider, "error").inc()
+            LLM_LATENCY.labels(info.provider).observe(time.perf_counter() - start)
             errors.append(str(exc))
             continue
+        LLM_CALLS.labels(info.provider, "success").inc()
+        LLM_LATENCY.labels(info.provider).observe(time.perf_counter() - start)
         return GenerationResult(text=text, model=info.id, provider=info.provider)
 
     raise AllProvidersFailedError(errors)

@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import get_settings
+from app.metrics import MetricsMiddleware, metrics_endpoint
 from app.observability import RateLimitMiddleware, RequestContextMiddleware, setup_logging
 from app.pipeline import GenerationFailedError, GenerationOutput, generate_sql
 from app.providers import AllProvidersFailedError, ModelInfo, list_models
@@ -27,6 +28,7 @@ from app.story import (
     StoryGenerationError,
     generate_story,
 )
+from app.tracing import setup_tracing
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -54,6 +56,7 @@ if settings.rate_limit_per_minute > 0:
         protected_paths=_RATE_LIMITED_PATHS,
     )
 app.add_middleware(RequestContextMiddleware)
+app.add_middleware(MetricsMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -61,6 +64,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+app.add_route("/metrics", metrics_endpoint, include_in_schema=False)
+setup_tracing(app)
 
 
 @app.get("/health")

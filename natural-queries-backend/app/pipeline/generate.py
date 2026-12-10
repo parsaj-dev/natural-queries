@@ -8,6 +8,7 @@ validation is returned.
 
 from app.cache import LRUCache
 from app.jsonutil import JsonParseError, extract_json_object
+from app.metrics import CACHE_LOOKUPS, REPAIR_ITERATIONS, SQL_VALIDATION_FAILURES
 from app.pipeline.models import Explanation, GenerationOutput
 from app.pipeline.prompts import build_system_prompt, repair_prompt
 from app.pipeline.validate import validate_sql
@@ -15,6 +16,7 @@ from app.providers import Message
 from app.providers import generate as provider_generate
 from app.retrieval import Retriever, WholeSchemaRetriever
 from app.schema import render_schema
+from app.tracing import tracer
 
 
 class ParseError(ValueError):
@@ -73,46 +75,53 @@ async def generate_sql(
     key = _cache_key(question, model)
     if use_cache:
         cached = _RESULT_CACHE.get(key)
+        CACHE_LOOKUPS.labels("hit" if cached is not None else "miss").inc()
         if cached is not None:
             return cached
 
-    retriever = retriever or WholeSchemaRetriever()
-    schema_text = render_schema(retriever.select(question))
-    system = build_system_prompt(schema_text)
+    with tracer.start_as_current_span("pipeline.retrieval"):
+        retriever = retriever or WholeSchemaRetriever()
+        schema_text = render_schema(retriever.select(question))
+        system = build_system_prompt(schema_text)
 
     messages = [Message(role="user", content=question)]
     last_error = "no attempts were made"
 
     for attempt in range(1, max_attempts + 1):
-        result = await provider_generate(
-            system, messages, model=model, api_key=api_key, max_tokens=max_tokens
-        )
+        with tracer.start_as_current_span("pipeline.generate", attributes={"attempt": attempt}):
+            result = await provider_generate(
+                system, messages, model=model, api_key=api_key, max_tokens=max_tokens
+            )
 
-        try:
-            sql, explanation = _parse_candidate(result.text)
-        except ParseError as exc:
-            last_error = str(exc)
+        with tracer.start_as_current_span("pipeline.validate", attributes={"attempt": attempt}):
+            try:
+                sql, explanation = _parse_candidate(result.text)
+            except ParseError as exc:
+                SQL_VALIDATION_FAILURES.labels("parse").inc()
+                last_error = str(exc)
+                feedback = f"Your reply was not valid JSON: {exc}"
+            else:
+                validation = validate_sql(sql)
+                if validation.ok:
+                    REPAIR_ITERATIONS.labels("success").observe(attempt - 1)
+                    output = GenerationOutput(
+                        sql=sql,
+                        explanation=explanation,
+                        model=result.model,
+                        provider=result.provider,
+                        attempts=attempt,
+                    )
+                    if use_cache:
+                        _RESULT_CACHE.put(key, output)
+                    return output
+                SQL_VALIDATION_FAILURES.labels("validate").inc()
+                last_error = validation.error or "unknown validation error"
+                feedback = last_error
+
+        # Feed the exact error back so the next attempt can fix it.
+        with tracer.start_as_current_span("pipeline.repair", attributes={"attempt": attempt}):
             messages.append(Message(role="assistant", content=result.text))
-            messages.append(
-                Message(role="user", content=repair_prompt(f"Your reply was not valid JSON: {exc}"))
-            )
-            continue
+            messages.append(Message(role="user", content=repair_prompt(feedback)))
 
-        validation = validate_sql(sql)
-        if validation.ok:
-            output = GenerationOutput(
-                sql=sql,
-                explanation=explanation,
-                model=result.model,
-                provider=result.provider,
-                attempts=attempt,
-            )
-            if use_cache:
-                _RESULT_CACHE.put(key, output)
-            return output
-
-        last_error = validation.error or "unknown validation error"
-        messages.append(Message(role="assistant", content=result.text))
-        messages.append(Message(role="user", content=repair_prompt(last_error)))
-
+    REPAIR_ITERATIONS.labels("failed").observe(max_attempts)
     raise GenerationFailedError(last_error)

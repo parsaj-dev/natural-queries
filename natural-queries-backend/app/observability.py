@@ -10,6 +10,7 @@ import logging
 import time
 import uuid
 
+from opentelemetry import trace
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -30,6 +31,10 @@ class _JsonFormatter(logging.Formatter):
         for key in ("request_id", "method", "path", "status", "duration_ms", "client"):
             if key in record.__dict__:
                 payload[key] = record.__dict__[key]
+        # Correlate logs with traces; only present when tracing is enabled.
+        ctx = trace.get_current_span().get_span_context()
+        if ctx.is_valid:
+            payload["trace_id"] = format(ctx.trace_id, "032x")
         if record.exc_info:
             payload["exc"] = self.formatException(record.exc_info)
         return json.dumps(payload)
