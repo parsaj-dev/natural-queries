@@ -1,4 +1,4 @@
-# Local observability stack: API + Prometheus + Grafana + Tempo.
+# Local observability stack: API + Story worker + Redis + Prometheus + Grafana + Tempo.
 #   docker compose up -d --build        (from this directory)
 # Host ports are offset (1xxxx) to avoid clashing with common local services.
 # GROQ_* below point the API at the mock LLM, so no real key is needed here.
@@ -17,8 +17,33 @@ services:
       RATE_LIMIT_PER_MINUTE: "0"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
       OTEL_SERVICE_NAME: natural-queries-api
+      REDIS_URL: redis://redis:6379/0
     ports: ["18000:8000"]
-    depends_on: [mock-llm, tempo]
+    depends_on: [mock-llm, tempo, redis]
+
+  # Story job worker: same image, different command. Short backoff and visibility
+  # timeout so retry and crash-recovery demos take seconds, not minutes.
+  worker:
+    build: ..
+    command: ["python", "-m", "app.queue.worker"]
+    environment:
+      ENVIRONMENT: local
+      GROQ_API_KEY: mock-key-local-only
+      GROQ_BASE_URL: http://mock-llm:9000
+      DEFAULT_MODEL: openai/gpt-oss-120b
+      FALLBACK_MODELS: openai/gpt-oss-120b
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      OTEL_SERVICE_NAME: natural-queries-worker
+      REDIS_URL: redis://redis:6379/0
+      WORKER_METRICS_PORT: "9100"
+      STORY_JOB_BACKOFF_BASE_SECONDS: "1"
+      STORY_JOB_VISIBILITY_TIMEOUT_SECONDS: "15"
+    depends_on: [mock-llm, tempo, redis]
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
 
   mock-llm:
     image: python:3.12-slim
@@ -49,3 +74,6 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports: ["13000:3000"]
     depends_on: [prometheus, tempo]
+
+volumes:
+  redis-data:

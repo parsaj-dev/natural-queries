@@ -24,3 +24,22 @@ groups:
         annotations:
           summary: "p95 latency of /generate is above 15s"
           runbook: "docs/runbook.md#highlatencyp95"
+
+      - alert: StoryJobsDeadLettered
+        # Any job that exhausted its retries (or was malformed) landed in the DLQ.
+        expr: increase(nq_story_jobs_dead_lettered_total[10m]) > 0
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Story jobs are being dead-lettered"
+          runbook: "natural-queries-backend/README.md#inspecting-the-dlq"
+
+      - alert: StoryQueueBacklog
+        # Workers are down or too slow if the backlog stays up for a while.
+        expr: max(nq_story_queue_depth) > 20
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "Story queue depth has stayed above 20 for 10 minutes"
+          runbook: "natural-queries-backend/README.md#story-job-queue"
