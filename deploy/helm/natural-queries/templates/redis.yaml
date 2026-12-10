@@ -1,0 +1,70 @@
+{{- if and .Values.redis.enabled (not .Values.redis.externalUrl) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "nq.redisName" . }}
+  labels:
+    {{- include "nq.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # One pod owns the data volume; replace it only after the old one is gone.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "nq.redisSelectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "nq.redisSelectorLabels" . | nindent 8 }}
+    spec:
+      # The redis image's own user is uid 999, unlike the app image's 10001.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          args: ["--appendonly", "yes", "--dir", "/data"]
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        # Survives container restarts, not pod replacement. Jobs are short-lived.
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nq.redisName" . }}
+  labels:
+    {{- include "nq.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "nq.redisSelectorLabels" . | nindent 4 }}
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis
+{{- end }}

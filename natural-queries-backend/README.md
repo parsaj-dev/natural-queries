@@ -78,7 +78,7 @@ larger schema where the whole thing no longer fits comfortably.
 - **Caching:** identical `/generate` questions (whitespace/case-normalized) and
   identical `/story` selections are served from an in-memory LRU cache, so repeats
   are instant and free. Per process; a shared cache would be needed across instances.
-- **Rate limiting:** `/generate` and `/story` are limited per client IP
+- **Rate limiting:** `/generate`, `/story` and `POST /story/jobs` are limited per client IP
   (`RATE_LIMIT_PER_MINUTE`). Over the limit returns `429` with `Retry-After`.
 - **Observability:** every request gets a short id, returned as `X-Request-ID` and
   logged as one JSON line with method, path, status, duration, and client.
@@ -87,6 +87,89 @@ larger schema where the whole thing no longer fits comfortably.
 Streaming responses (SSE) are intentionally not implemented yet: they need
 browser-side verification and change the response contract, so they are deferred
 as an enhancement rather than shipped unverified.
+
+## Story job queue
+
+Story generation can take a minute or more (several LLM calls plus a repair
+loop), so it can also run off the request path. `POST /story` is unchanged and
+stays synchronous; the queue is an additional path that needs Redis
+(`REDIS_URL`) and a worker process. With `REDIS_URL` empty the job endpoints
+answer `503 {"detail": "job queue is not configured"}`.
+
+| Endpoint | Purpose |
+|----------|---------|
+| `POST /story/jobs` | Same body as `/story`. Returns `202 {"job_id", "status": "queued"}` and a `Location: /story/jobs/{id}` header. Optional `Idempotency-Key` header. |
+| `GET /story/jobs/{id}` | `{"job_id", "status", "attempts", "created_at", "started_at", "finished_at", "error", "result"}`. `404` if unknown. `result` is the story once `status` is `succeeded`. |
+
+A body with `apiKey` is rejected with 422: bring-your-own-key requests must use
+the synchronous `/story`, because nothing a user supplies as a secret is ever
+written to Redis. Without an `Idempotency-Key`, the dedupe key is derived from
+the story cache key, so the same lesson requested twice within
+`STORY_JOB_TTL_SECONDS` returns the same job. Once that job is `dead`, asking
+again starts a new one.
+
+Run the worker with `python -m app.queue.worker`. It serves Prometheus metrics
+(and acts as its own health check) on `WORKER_METRICS_PORT` (default 9100) and
+shuts down cleanly on SIGTERM.
+
+**Why Redis Streams.** A consumer group plus the pending entries list gives
+at-least-once delivery and crash recovery natively: a message stays pending
+until it is acked, and `XAUTOCLAIM` hands it to another worker after the
+visibility timeout. Redis was a gap we wanted in the stack anyway, and it is one
+less broker than RabbitMQ. RQ and arq would work, but they hide the retry and
+dead-letter mechanics that are the point of this exercise, so here they are
+explicit and testable.
+
+**Job lifecycle.** `queued` (API wrote the job hash and appended to the stream)
+-> `running` (a worker took the per-job lock) -> `succeeded`, or `retrying` (a
+failed attempt waiting in the delayed set) -> `running` again, or finally
+`dead`. The job hash `nq:story:job:{id}` is the source of truth; stream messages
+only carry the job id and the W3C trace context, so the worker's span is a child
+of the API request that enqueued the job.
+
+**Retries and the DLQ.**
+
+- Any failure of an attempt is retried: all providers failing, timeouts,
+  connection errors, `StoryGenerationError` (no valid SQL after the model's own
+  repair loop), or an unexpected exception.
+- Each failure adds 1 to `attempts`. Below `STORY_JOB_MAX_ATTEMPTS` (default 4)
+  the job goes into the `nq:story:delayed` sorted set, scored by its ready time,
+  with delay `base * 2**(attempt-1)` plus a little jitter, capped at 60s
+  (`STORY_JOB_BACKOFF_BASE_SECONDS`, default 2). A Lua script moves due jobs
+  back onto the stream atomically, so only one worker moves each.
+- At the limit the job becomes `dead` and an entry goes to the `nq:story:dlq`
+  stream with the reason `max_attempts`.
+- A malformed message (unknown or missing job id, unparseable request) can never
+  succeed, so it is dead-lettered at once with reason `malformed`.
+- Crash recovery: if a worker dies mid-job, its message stays pending. After
+  `STORY_JOB_VISIBILITY_TIMEOUT_SECONDS` (default 60; keep it above a normal job,
+  though a live worker keeps its job alive with a heartbeat) another worker
+  claims it. A job found still `running` on redelivery counts the crash as an
+  attempt, so a job that keeps killing workers ends in the DLQ too.
+- Delivery is at-least-once: a finished job redelivered is acked without
+  running again, and a per-job lock stops two workers running the same job.
+
+### Inspecting the DLQ
+
+```bash
+redis-cli XLEN nq:story:dlq
+redis-cli XRANGE nq:story:dlq - + COUNT 10        # job_id, reason, error, trace context
+redis-cli HGETALL nq:story:job:<job_id>            # status, attempts, error, request
+redis-cli XINFO GROUPS nq:story:jobs               # lag and pending per group
+redis-cli XPENDING nq:story:jobs nq-story-workers  # delivered, unacked messages
+redis-cli ZRANGE nq:story:delayed 0 -1 WITHSCORES  # jobs waiting out a backoff
+```
+
+To retry a dead job after fixing the cause, set its `attempts` to 0 and `status`
+to `queued` (`HSET`), then `XADD nq:story:jobs '*' job_id <job_id>`.
+
+The local stack (`observability/`) runs Redis and a worker with short timeouts.
+`POST /mode {"mode": "fail"}` on the mock LLM (inside the compose network,
+`http://mock-llm:9000`) drives retries and the DLQ, and `{"mode": "slow"}` gives
+a 20s window to kill the worker and watch another one recover the job.
+`observability/queue-demo.sh` runs all of it; the recorded run, with the Grafana
+panels, the DLQ alert firing and a trace from API to worker, is in
+[`docs/queue-evidence.md`](../docs/queue-evidence.md).
 
 ## Deploying
 
@@ -126,6 +209,7 @@ app/
   retrieval/   choose which tables go in the prompt (whole-schema or keyword)
   pipeline/    generate -> validate -> repair loop and SQL validation
   story/       Story-mode lesson generation, validation, and caching
+  queue/       Redis Streams job queue: enqueue helpers and the worker
 tests/         pytest suite
 etl/           Access-to-Parquet build (see etl/README.md)
 ```
@@ -138,6 +222,7 @@ etl/           Access-to-Parquet build (see etl/README.md)
 | `GET /providers` | List selectable models and the default for the picker. |
 | `POST /generate` | Turn a question into validated SQL plus an explanation. |
 | `POST /story` | Generate a Story-mode lesson (single or multi-chapter). |
+| `POST /story/jobs`, `GET /story/jobs/{id}` | Queue a Story generation and poll it (needs Redis; see "Story job queue"). |
 
 `POST /generate` request:
 
