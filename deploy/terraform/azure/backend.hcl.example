@@ -3,3 +3,4 @@ resource_group_name  = "nq-tfstate-rg"
 storage_account_name = "nqtfstateXXXXXX"
 container_name       = "tfstate"
 key                  = "natural-queries.tfstate"
+use_azuread_auth     = true # Entra ID auth to the blob, no storage keys
