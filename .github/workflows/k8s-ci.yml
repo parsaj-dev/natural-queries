@@ -1,0 +1,58 @@
+name: Kubernetes CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/helm/**'
+      - 'natural-queries-backend/**'
+      - '.github/workflows/k8s-ci.yml'
+  pull_request:
+    paths:
+      - 'deploy/helm/**'
+      - 'natural-queries-backend/**'
+      - '.github/workflows/k8s-ci.yml'
+
+concurrency:
+  group: k8s-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  helm-kind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+
+      - name: Helm lint
+        run: helm lint deploy/helm/natural-queries
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: nq
+
+      - name: Build and load image
+        run: |
+          docker build -t natural-queries-api:ci natural-queries-backend
+          kind load docker-image natural-queries-api:ci --name nq
+
+      - name: Install chart
+        run: |
+          helm install nq deploy/helm/natural-queries \
+            --set image.repository=natural-queries-api --set image.tag=ci \
+            --set autoscaling.enabled=false --wait --timeout 3m
+
+      - name: Wait for rollout
+        run: kubectl rollout status deployment/nq --timeout=120s
+
+      - name: Helm test
+        run: helm test nq --logs
+
+      - name: Debug on failure
+        if: failure()
+        run: |
+          kubectl get pods -o wide
+          kubectl describe pods
+          kubectl logs deploy/nq --tail=100
