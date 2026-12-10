@@ -1,0 +1,5 @@
+# Copy to backend.hcl (gitignored) using the `backend_hcl` output of ../bootstrap.
+resource_group_name  = "nq-tfstate-rg"
+storage_account_name = "nqtfstateXXXXXX"
+container_name       = "tfstate"
+key                  = "natural-queries.tfstate"

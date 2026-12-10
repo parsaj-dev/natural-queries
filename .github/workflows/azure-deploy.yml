@@ -1,0 +1,104 @@
+name: Azure deploy
+
+on:
+  pull_request:
+    paths:
+      - 'deploy/terraform/**'
+      - '.github/workflows/azure-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC token for azure/login
+  contents: read
+  packages: write # push to GHCR
+
+env:
+  IMAGE: ghcr.io/parsaj-dev/natural-queries-api
+  TF_DIR: deploy/terraform/azure
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_budget_email: ${{ vars.BUDGET_EMAIL }}
+  TF_VAR_groq_api_key: ${{ secrets.GROQ_API_KEY }}
+  TF_VAR_google_api_key: ${{ secrets.GOOGLE_API_KEY }}
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive deploy/terraform
+      - name: Validate
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+      # Plan needs Azure access: skipped on forks and before the one-time setup.
+      - name: Check Azure vars
+        id: azure
+        run: echo "ready=${{ vars.AZURE_CLIENT_ID != '' && vars.TF_STATE_STORAGE_ACCOUNT != '' && github.event.pull_request.head.repo.full_name == github.repository }}" >> "$GITHUB_OUTPUT"
+      - uses: azure/login@v2
+        if: steps.azure.outputs.ready == 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Plan
+        if: steps.azure.outputs.ready == 'true'
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=nq-tfstate-rg" \
+            -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=natural-queries.tfstate" \
+            -backend-config="use_oidc=true"
+          terraform plan -input=false -lock=false -var image_tag=latest
+
+  build-push:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: natural-queries-backend
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+
+  apply:
+    needs: build-push
+    runs-on: ubuntu-latest
+    environment: azure # add required reviewers here if wanted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Init
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=nq-tfstate-rg" \
+            -backend-config="storage_account_name=${{ vars.TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=natural-queries.tfstate" \
+            -backend-config="use_oidc=true"
+      - name: Plan
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform plan -input=false -out=tfplan -var image_tag=${{ github.sha }}
+      - name: Apply
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -input=false tfplan
