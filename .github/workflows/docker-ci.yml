@@ -1,0 +1,34 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'natural-queries-backend/**'
+      - '.github/workflows/docker-ci.yml'
+  pull_request:
+    paths:
+      - 'natural-queries-backend/**'
+      - '.github/workflows/docker-ci.yml'
+
+concurrency:
+  group: docker-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t natural-queries-backend:ci natural-queries-backend
+
+      # Fails the job only on CRITICAL findings that have a fix available.
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: natural-queries-backend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

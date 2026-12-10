@@ -10,6 +10,11 @@ dependencies = [
     "httpx>=0.28",
     "sqlglot>=26",
     "duckdb>=1.5.3",
+    "prometheus-client>=0.26.0",
+    "opentelemetry-sdk>=1.46.1",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.1",
+    "opentelemetry-instrumentation-fastapi>=0.67b1",
+    "opentelemetry-instrumentation-httpx>=0.67b1",
 ]
 
 [dependency-groups]

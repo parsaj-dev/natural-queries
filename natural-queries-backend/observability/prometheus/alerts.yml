@@ -1,0 +1,26 @@
+groups:
+  - name: natural-queries
+    rules:
+      - alert: HighErrorRate
+        # Share of requests answered with 5xx over 5m. 422/429 are client errors, not counted.
+        expr: |
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: "More than 5% of requests are failing with 5xx"
+          runbook: "docs/runbook.md#higherrorrate"
+
+      - alert: HighLatencyP95
+        # /generate waits on an LLM, so the bar is generous: 15s p95 on that route.
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{route="/generate"}[5m]))) > 15
+        for: 10m
+        labels:
+          severity: ticket
+        annotations:
+          summary: "p95 latency of /generate is above 15s"
+          runbook: "docs/runbook.md#highlatencyp95"

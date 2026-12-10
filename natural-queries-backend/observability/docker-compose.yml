@@ -1,0 +1,51 @@
+# Local observability stack: API + Prometheus + Grafana + Tempo.
+#   docker compose up -d --build        (from this directory)
+# Host ports are offset (1xxxx) to avoid clashing with common local services.
+# GROQ_* below point the API at the mock LLM, so no real key is needed here.
+
+name: nq-obs
+
+services:
+  api:
+    build: ..
+    environment:
+      ENVIRONMENT: local
+      GROQ_API_KEY: mock-key-local-only
+      GROQ_BASE_URL: http://mock-llm:9000
+      DEFAULT_MODEL: openai/gpt-oss-120b
+      FALLBACK_MODELS: openai/gpt-oss-120b
+      RATE_LIMIT_PER_MINUTE: "0"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+      OTEL_SERVICE_NAME: natural-queries-api
+    ports: ["18000:8000"]
+    depends_on: [mock-llm, tempo]
+
+  mock-llm:
+    image: python:3.12-slim
+    command: python /app/server.py
+    volumes: ["./mock_llm:/app:ro"]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["19090:9090"]
+
+  tempo:
+    image: grafana/tempo:2.7.1
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes: ["./tempo/tempo.yml:/etc/tempo.yml:ro"]
+    ports: ["13200:3200"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["13000:3000"]
+    depends_on: [prometheus, tempo]

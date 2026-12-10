@@ -1,5 +1,7 @@
 """Groq adapter (OpenAI-compatible chat completions)."""
 
+import os
+
 from app.providers.base import (
     GenerationRequest,
     Provider,
@@ -8,7 +10,8 @@ from app.providers.base import (
     strip_thinking,
 )
 
-URL = "https://api.groq.com/openai/v1/chat/completions"
+# Overridable so tests and the local observability stack can point at a mock server.
+URL = os.environ.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1") + "/chat/completions"
 
 
 class GroqProvider(Provider):
