@@ -48,6 +48,10 @@ spec:
               value: "1"
             - name: UV_CACHE_DIR
               value: /tmp/uv-cache
+            {{- with (include "nq.redisUrl" .) }}
+            - name: REDIS_URL
+              value: {{ . | quote }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "nq.fullname" . }}

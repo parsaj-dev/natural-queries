@@ -1,0 +1,17 @@
+{{- if and .Values.redis.enabled (not .Values.redis.externalUrl) }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "nq.fullname" . }}-test-redis
+  labels:
+    {{- include "nq.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  containers:
+    - name: redis-cli
+      image: {{ .Values.redis.image }}
+      command: ["sh", "-c", "for i in 1 2 3 4 5; do redis-cli -h {{ include "nq.redisName" . }} ping | grep -q PONG && exit 0; sleep 2; done; exit 1"]
+{{- end }}

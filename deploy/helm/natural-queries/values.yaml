@@ -72,3 +72,31 @@ containerSecurityContext:
     drop: [ALL]
 
 testImage: curlimages/curl:8.10.1
+
+# Story job queue. The API enqueues to Redis; the worker consumes. Both need Redis,
+# so with neither redis.enabled nor redis.externalUrl the queue is simply off
+# (POST /story/jobs answers 503) and the synchronous /story still works.
+redis:
+  enabled: true
+  # Use an existing Redis instead of the in-chart one (then set enabled: false).
+  externalUrl: ""
+  image: redis:7.4-alpine
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 192Mi
+
+worker:
+  enabled: true
+  replicas: 1
+  metricsPort: 9100
+  resources:
+    requests:
+      cpu: 100m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
