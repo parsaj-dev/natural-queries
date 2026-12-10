@@ -1,0 +1,58 @@
+# Plan: Natural Queries v2
+
+Goal: a finished project that reads as a real product, with claims a reader can
+check. Hard limit: running cost stays at $0 (GitHub Pages + Render free tier).
+This plan is worked across sessions; tick items as they land.
+
+## 1. The app (frontend)
+
+Direction: the subject is groundwater well records, so the interface borrows
+from a driller's log. One memorable element, the **query log**: a vertical strip
+that fills in as a question moves through the pipeline (schema, draft, three
+checks, repair, run in the browser), with the real timings. Everything else
+stays quiet.
+
+- Tokens: glacial paper `#EEF2F1`, spruce ink `#14262B`, aquifer blue `#0E6BA8`,
+  sandstone `#C8963E`, pass `#2F7D5B`, fail `#B4433A`. Light and dark.
+- Type: Archivo (variable, wide for headlines) and JetBrains Mono for SQL only.
+  Self-hosted, no font CDN.
+- Left aligned. No gradient text, no card grid, no toast for every action.
+
+Pages:
+
+- [ ] **Ask** (`/`, replaces Playground): question box with real example
+      questions, the query log, the SQL (highlighted, editable), results that run
+      automatically, row cap, timing, CSV download, real history in localStorage,
+      shareable `?q=` link. Removes the mocked history and the dead Saved button.
+- [ ] **Learn** (`/learn`, replaces Story): same lessons, plainer names, same
+      grading, new layout.
+- [ ] **How it works** (`/about`): the architecture, the measured accuracy, and
+      the limits, stated plainly.
+- [ ] API status: the free API sleeps; wake it on page load and say so while it
+      wakes, instead of a silent 30 second wait.
+- [ ] Schema browser restyled; mobile layout checked at 390px.
+
+## 2. The API (backend)
+
+- [ ] `POST /generate/stream`: server-sent events for each pipeline stage, so
+      the query log shows real progress. `/generate` stays as is.
+- [ ] Each of the three checks reported by name (parse, read-only, bind).
+- [ ] **Accuracy eval**: a fixed set of questions with reference SQL, run
+      against the real Parquet with DuckDB, scored by comparing result sets.
+      Results committed under `evals/` and quoted on the About page. This is the
+      measurement the project was missing.
+- [ ] Result row cap enforced in the browser, not trusted to the model.
+
+## 3. Later sessions
+
+- [ ] Story queue in the live app at $0 (needs a free Redis, for example
+      Upstash, and the worker running inside the web process). Until then every
+      page says the queue is not live.
+- [ ] Keep-warm ping for the API if the wake-up message is not enough.
+- [ ] Scheduled data rebuild.
+- [ ] Refresh the README, screenshots and the parsaj.dev case study numbers.
+
+## Rules
+
+- No claim without a way to check it. Numbers come from a command in the repo.
+- Nothing that costs money. No paid tiers, no always-on compute.
