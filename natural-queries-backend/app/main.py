@@ -4,12 +4,15 @@ Wires up the app, middleware (request logging, rate limiting, CORS), and the
 routes: health, provider catalog, SQL generation, and Story mode.
 """
 
+import json
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
+from redis.exceptions import RedisError
 
 from app.config import get_settings
 from app.metrics import MetricsMiddleware, metrics_endpoint
@@ -17,6 +20,8 @@ from app.observability import RateLimitMiddleware, RequestContextMiddleware, set
 from app.pipeline import GenerationFailedError, GenerationOutput, generate_sql
 from app.providers import AllProvidersFailedError, ModelInfo, list_models
 from app.providers.base import close_client
+from app.queue import keys, producer
+from app.queue.client import close_redis, get_redis
 from app.ratelimit import RateLimiter
 from app.retrieval import get_retriever
 from app.story import (
@@ -39,12 +44,13 @@ async def lifespan(app: FastAPI):
     yield
     # Release the pooled HTTP connections to the providers on shutdown.
     await close_client()
+    await close_redis()
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 
 # The expensive endpoints worth protecting from abuse.
-_RATE_LIMITED_PATHS = {"/generate", "/story"}
+_RATE_LIMITED_PATHS = {"/generate", "/story", "/story/jobs"}
 
 # Middleware runs outermost-first in reverse order of registration, so add the
 # rate limiter first (innermost), then request logging, then CORS last so it is
@@ -144,12 +150,8 @@ class StoryRequest(BaseModel):
     api_key: str | None = Field(default=None, alias="apiKey")
 
 
-@app.post("/story")
-async def story(request: StoryRequest) -> Story | MultiChapterStory:
-    """Generate a Story-mode lesson whose solutions are validated, runnable SQL.
-
-    Returns a single adventure or a multi-chapter saga depending on ``mode``.
-    """
+def _validate_story_request(request: StoryRequest) -> None:
+    """Shared by /story and /story/jobs so both reject the same bad input."""
     if not request.elements or not request.skills:
         raise HTTPException(status_code=422, detail="select at least one element and one skill")
     unknown = (set(request.elements) - ALLOWED_ELEMENTS) | (set(request.skills) - ALLOWED_SKILLS)
@@ -157,6 +159,15 @@ async def story(request: StoryRequest) -> Story | MultiChapterStory:
         raise HTTPException(
             status_code=422, detail=f"unknown elements or skills: {', '.join(sorted(unknown))}"
         )
+
+
+@app.post("/story")
+async def story(request: StoryRequest) -> Story | MultiChapterStory:
+    """Generate a Story-mode lesson whose solutions are validated, runnable SQL.
+
+    Returns a single adventure or a multi-chapter saga depending on ``mode``.
+    """
+    _validate_story_request(request)
 
     try:
         return await generate_story(
@@ -172,3 +183,93 @@ async def story(request: StoryRequest) -> Story | MultiChapterStory:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AllProvidersFailedError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+class JobAccepted(BaseModel):
+    job_id: str
+    status: str
+
+
+@app.post("/story/jobs", status_code=202)
+async def enqueue_story_job(
+    request: StoryRequest,
+    response: Response,
+    idempotency_key: str | None = Header(default=None, max_length=200),
+) -> JobAccepted:
+    """Queue a Story generation for the worker and return at once (poll the job).
+
+    Same body as /story. A duplicate (same Idempotency-Key, or same lesson when
+    none is given) returns the existing job instead of a second one.
+    """
+    _validate_story_request(request)
+    if request.api_key is not None:
+        # Anything queued sits in Redis; a user's secret must never go there.
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "bring-your-own-key models use the synchronous /story endpoint; "
+                "keys are never stored in the queue"
+            ),
+        )
+    r = get_redis()
+    if r is None:
+        raise HTTPException(status_code=503, detail="job queue is not configured")
+
+    payload = {
+        "mode": request.mode,
+        "elements": request.elements,
+        "skills": request.skills,
+        "difficulty": request.difficulty,
+        "model": request.model,
+    }
+    try:
+        job_id, created = await producer.enqueue(
+            r, payload, idempotency_key, settings.story_job_ttl_seconds
+        )
+        # A duplicate may already be running or done; report where it really is.
+        status = "queued" if created else await r.hget(keys.job_key(job_id), "status")
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="job queue is unavailable") from exc
+    response.headers["Location"] = f"/story/jobs/{job_id}"
+    return JobAccepted(job_id=job_id, status=status or "queued")
+
+
+class JobStatus(BaseModel):
+    job_id: str
+    status: str
+    attempts: int
+    created_at: str | None
+    started_at: str | None
+    finished_at: str | None
+    error: str | None
+    result: Story | MultiChapterStory | None
+
+
+def _iso(epoch: str | None) -> str | None:
+    return datetime.fromtimestamp(float(epoch), UTC).isoformat() if epoch else None
+
+
+@app.get("/story/jobs/{job_id}")
+async def story_job(job_id: str) -> JobStatus:
+    """Current state of a queued Story job; ``result`` is set once it succeeded."""
+    r = get_redis()
+    if r is None:
+        raise HTTPException(status_code=503, detail="job queue is not configured")
+    try:
+        job = await producer.get_job(r, job_id)
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="job queue is unavailable") from exc
+    if job is None:
+        raise HTTPException(status_code=404, detail="unknown job")
+
+    result = json.loads(job["result"]) if job.get("result") else None
+    return JobStatus(
+        job_id=job_id,
+        status=job["status"],
+        attempts=int(job.get("attempts") or 0),
+        created_at=_iso(job.get("created_at")),
+        started_at=_iso(job.get("started_at")),
+        finished_at=_iso(job.get("finished_at")),
+        error=job.get("error") or None,
+        result=result,
+    )

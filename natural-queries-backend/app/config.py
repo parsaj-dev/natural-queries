@@ -61,6 +61,20 @@ class Settings(BaseSettings):
     # Requests allowed per minute; 0 disables rate limiting.
     rate_limit_per_minute: int = 30
 
+    # Redis URL for the Story job queue. Empty disables the queue: POST /story/jobs
+    # answers 503 and the synchronous POST /story is unaffected.
+    redis_url: str = ""
+
+    # Failed attempts allowed per job before it is dead-lettered.
+    story_job_max_attempts: int = 4
+    # Retry delay is base * 2**(attempt-1) plus jitter, capped at 60s.
+    story_job_backoff_base_seconds: float = 2.0
+    # A delivered but unacked message idle this long may be claimed by another
+    # worker (crash recovery). Keep it above a normal job's duration.
+    story_job_visibility_timeout_seconds: int = 60
+    # How long job records and idempotency keys live in Redis.
+    story_job_ttl_seconds: int = 86400
+
     # Logging verbosity for the app logger.
     log_level: str = "INFO"
 
