@@ -13,7 +13,11 @@ group. At 50% actual it emails `budget_email`; at 100% actual an action group
 calls an Automation runbook (managed identity, Contributor on the resource group
 only) that **stops the Container App**. Azure cost data lags up to ~24h, so this
 is a near-hard cap, not an instant one. To bring the app back:
-`az containerapp start -n natural-queries-api -g nq-rg`.
+
+```sh
+az rest --method post --url "https://management.azure.com/subscriptions/$SUB/resourceGroups/nq-rg/providers/Microsoft.App/containerApps/natural-queries-api/start?api-version=2024-10-02-preview"
+```
+(Tested 2026-12-10: the runbook stopped the app and this started it again.)
 The runbook uses the ARM `stop` action (API `2024-10-02-preview`).
 
 ## One-time Azure setup

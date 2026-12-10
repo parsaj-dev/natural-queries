@@ -31,7 +31,7 @@ resource "azurerm_automation_runbook" "stop_app" {
 
   content = <<-EOT
     # Stops the Container App via the ARM "stop" action, using the account's
-    # managed identity. Restart later with: az containerapp start
+    # managed identity. Restart later with the ARM start action (see README)
     Connect-AzAccount -Identity | Out-Null
     $id = "${azurerm_container_app.api.id}"
     $r = Invoke-AzRestMethod -Method POST -Path "$id/stop?api-version=2024-10-02-preview"
