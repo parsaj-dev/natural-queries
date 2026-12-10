@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (gitignored). Secrets: prefer TF_VAR_* env vars.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+image_tag       = "latest"
+
+# Only for a private GHCR package:
+# registry_username = "parsaj-dev"
+# registry_password = "set via TF_VAR_registry_password"
+budget_email    = "you@example.com" # required; keep real address out of git

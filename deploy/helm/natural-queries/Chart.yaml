@@ -1,0 +1,6 @@
+apiVersion: v2
+name: natural-queries
+description: Natural Queries API - turns English questions into validated SQL
+type: application
+version: 0.1.0
+appVersion: "latest"
