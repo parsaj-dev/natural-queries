@@ -56,7 +56,7 @@ gh variable set AZURE_CLIENT_ID --body $APP_ID
 gh variable set AZURE_TENANT_ID --body $TENANT
 gh variable set AZURE_SUBSCRIPTION_ID --body $SUB
 gh variable set TF_STATE_STORAGE_ACCOUNT --body <storage account name from backend.hcl>
-gh variable set BUDGET_EMAIL --body <your email>
+gh secret set BUDGET_EMAIL --body <your email>   # a secret, so public CI logs mask it
 # optional secrets: GROQ_API_KEY, GOOGLE_API_KEY
 ```
 
