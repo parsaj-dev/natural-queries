@@ -5,7 +5,7 @@ How the score is defined is in [README.md](README.md).
 
 | Run | Date | Commit | Correct | Dev | Holdout | Needed a repair | Median time |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Live API, current prompt | 2026-12-10 | `0bc1d6f` | **69/70** (99%) | 49/50 | 20/20 | 1 | 2.2 s |
+| Live API, current prompt | 2026-12-11 | `345d0cc` | **70/70** (100%) | 50/50 | 20/20 | 0 | 2.1 s |
 | Gemini 3.1 Flash Lite only, current prompt | 2026-12-10 | `a1b9569` | **70/70** (100%) | 50/50 | 20/20 | 2 | 3.5 s |
 | Live API, prompt before the eval | 2026-12-10 | `50bbe4e` | **58/70** (83%) | 44/50 | 14/20 | 0 | 1.8 s |
 
@@ -19,17 +19,14 @@ File: `results/live.json`. API: https://natural-queries-api.onrender.com.
 | aggregate | 17/17 |
 | join | 14/14 |
 | date | 10/10 |
-| domain | 10/11 |
+| domain | 11/11 |
 | advanced | 6/6 |
 
 | Model that answered | Correct |
 | --- | --- |
-| gemini-3.1-flash-lite | 45/45 |
-| openai/gpt-oss-120b | 24/25 |
-
-Not correct:
-
-- `sodium-by-lab` (wrong_result): What is the average sodium reading for samples analysed by the laboratory with code AE?
+| gemini-3.1-flash-lite | 25/25 |
+| gemini-3.5-flash-lite | 14/14 |
+| openai/gpt-oss-120b | 31/31 |
 
 ## Gemini 3.1 Flash Lite only, current prompt
 
