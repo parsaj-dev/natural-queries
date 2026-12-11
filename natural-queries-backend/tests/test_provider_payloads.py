@@ -77,6 +77,8 @@ def test_anthropic_payload_caches_system(monkeypatch):
     assert system_block["cache_control"] == {"type": "ephemeral"}
     assert payload["max_tokens"] == 123
     assert captured["headers"]["x-api-key"] == "key"
+    # Current Claude models reject a temperature other than the default.
+    assert "temperature" not in payload
     assert captured["headers"]["anthropic-version"]
 
 

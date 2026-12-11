@@ -112,7 +112,7 @@ def test_byo_key_overrides_for_chosen_model(monkeypatch):
         generate(
             "sys",
             [Message(role="user", content="q")],
-            model="claude-sonnet-4-6",
+            model="claude-sonnet-5-5",
             api_key="user-key",
         )
     )
@@ -169,4 +169,16 @@ def test_providers_endpoint_lists_models():
     assert body["default"]
     ids = {m["id"] for m in body["models"]}
     assert body["default"] in ids
-    assert "claude-sonnet-4-6" in ids
+    assert "claude-sonnet-5-5" in ids
+
+
+# --- the shipped defaults ---------------------------------------------------
+
+
+def test_default_and_fallbacks_are_server_keyed_catalog_models():
+    """A default or fallback that left the catalog would fail every request."""
+    settings = Settings(_env_file=None)
+    for model_id in [settings.default_model, *settings.fallback_model_list]:
+        info = get_model(model_id)
+        assert info is not None, model_id
+        assert not info.byok_only, model_id

@@ -52,10 +52,10 @@ def test_generate_passes_model_and_byo_key(monkeypatch):
     monkeypatch.setattr(main, "generate_sql", fake_generate)
     resp = client.post(
         "/generate",
-        json={"question": "show wells", "model": "claude-sonnet-4-6", "apiKey": "user-key"},
+        json={"question": "show wells", "model": "claude-sonnet-5-5", "apiKey": "user-key"},
     )
     assert resp.status_code == 200
-    assert seen == {"model": "claude-sonnet-4-6", "api_key": "user-key"}
+    assert seen == {"model": "claude-sonnet-5-5", "api_key": "user-key"}
 
 
 @pytest.mark.parametrize("path", ["/generate", "/generate/stream"])

@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # Ordered fallbacks tried when the chosen model errors out. Comma-separated
     # catalog ids. BYO-key-only models are skipped here (no server key to use).
-    fallback_models: str = "openai/gpt-oss-120b,llama-3.3-70b-versatile,gemini-3.1-flash-lite"
+    fallback_models: str = "openai/gpt-oss-120b,gemini-3.1-flash-lite,gemini-3.5-flash-lite"
 
     # Cap on output tokens per generation, to bound cost and latency.
     max_output_tokens: int = 2048

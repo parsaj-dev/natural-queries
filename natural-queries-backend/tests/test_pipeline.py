@@ -180,3 +180,18 @@ def test_cache_hit_events(monkeypatch):
     ]
     assert fresh.cached is False
     assert fake.calls == 1
+
+
+def test_malformed_explanation_parts_are_dropped_not_fatal():
+    """A model that mislabels one breakdown key still gave good SQL."""
+    from app.pipeline.generate import _parse_candidate
+
+    sql, explanation = _parse_candidate(
+        '{"sql": "SELECT 1", "reasoning": ["one", 2], "concepts": "joins",'
+        ' "sqlBreakdown": [{"part": "SELECT 1", "expression": "wrong key"},'
+        ' {"part": "SELECT 1", "explanation": "a constant"}, "junk"]}'
+    )
+    assert sql == "SELECT 1"
+    assert explanation.reasoning == ["one"]
+    assert explanation.concepts == []
+    assert [item.explanation for item in explanation.sqlBreakdown] == ["a constant"]
