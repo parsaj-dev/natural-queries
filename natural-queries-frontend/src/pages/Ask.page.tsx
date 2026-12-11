@@ -255,7 +255,7 @@ export function AskPage() {
       <section className={classes.ask}>
         <h1 className={classes.headline}>Ask Alberta&rsquo;s groundwater records a question</h1>
         <p className={classes.lede}>
-          8.8 million rows from the province&rsquo;s water well reports. Your question becomes SQL,
+          9.9 million rows from the province&rsquo;s water well reports. Your question becomes SQL,
           the SQL is checked three ways, and your own browser runs it on the data.
         </p>
 

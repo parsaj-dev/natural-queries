@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import evalRun from '@/data/eval.json';
 import classes from './About.module.css';
 
 // The path of one question, split by where each step runs.
@@ -12,13 +13,34 @@ const path = [
 ] as const;
 
 const facts = [
-  { value: '8.8 million', label: 'rows of well records' },
+  { value: '9.9 million', label: 'rows of well records' },
   { value: '17', label: 'tables, 13 foreign keys kept intact' },
   { value: '2 GB to 84 MB', label: 'Access database to Parquet' },
   { value: '0', label: 'database servers' },
 ];
 
+const EVAL_SOURCE = 'https://github.com/parsaj-dev/natural-queries/tree/main/natural-queries-backend/evals';
+
+const CATEGORY_LABELS: Record<string, string> = {
+  basic: 'One table, one filter or count',
+  aggregate: 'Grouping and ratios',
+  join: 'Two or more tables',
+  date: 'Dates and decades',
+  domain: 'Water chemistry and awkward column names',
+  advanced: 'Medians, subqueries, per-group shares',
+};
+
+const MISS_LABELS: Record<string, string> = {
+  wrong_result: 'ran, wrong answer',
+  runtime_error: 'failed on the real data',
+  no_valid_sql: 'no valid query after three drafts',
+  api_error: 'no answer from the API',
+};
+
 export function AboutPage() {
+  const categories = Object.entries(evalRun.by_category);
+  const answeredBy = Object.entries(evalRun.by_model);
+
   return (
     <article className={classes.page}>
       <h1 className={classes.headline}>How it works</h1>
@@ -69,6 +91,75 @@ export function AboutPage() {
         that every table and column it names exists. They do not prove that it answers the question
         you meant. That is why the SQL and a plain explanation are always shown beside the rows, and
         why you can edit the query and run it again.
+      </p>
+
+      <h2>How often it is right</h2>
+      <p>
+        Measured, not estimated. A fixed set of {evalRun.total} questions each has a hand-written
+        reference query. The live API writes SQL for every question, both queries run on the full
+        data, and a question counts only if the two results hold the same rows.
+      </p>
+      <p className={classes.score}>
+        <strong>
+          {evalRun.correct} of {evalRun.total}
+        </strong>
+        <span>
+          correct on {evalRun.run_at}, through the same endpoint this page uses.{' '}
+          {evalRun.needed_repair === 0
+            ? 'No query needed a second draft.'
+            : `${evalRun.needed_repair} needed a second draft to pass the checks.`}
+        </span>
+      </p>
+      <table className={classes.scores}>
+        <thead>
+          <tr>
+            <th scope="col">Kind of question</th>
+            <th scope="col">Correct</th>
+          </tr>
+        </thead>
+        <tbody>
+          {categories.map(([category, tally]) => (
+            <tr key={category}>
+              <td>{CATEGORY_LABELS[category] ?? category}</td>
+              <td>
+                {tally.correct} of {tally.total}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        The first run scored {evalRun.baseline.correct} of {evalRun.baseline.total}. The misses
+        shared four habits: decimal division where whole decades were wanted, exact matching on
+        text the data stores in upper case, filters on empty values that quietly changed a count,
+        and a ranked list where one row was asked for. Each became a rule in the prompt. To check
+        the rules were not just memorising the test, {evalRun.holdout.total} of the questions were
+        written before any change and never used for tuning. The API gets{' '}
+        {evalRun.holdout.correct} of those right.
+      </p>
+      {evalRun.misses.length > 0 && (
+        <>
+          <p>What it still gets wrong:</p>
+          <ul>
+            {evalRun.misses.map((miss) => (
+              <li key={miss.question}>
+                {miss.question} ({MISS_LABELS[miss.status] ?? miss.status})
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p>
+        Two cautions. The questions are written to have one right answer, so they are cleaner than
+        what people really type, and a vague question can still get a confident wrong query. And
+        the free model quotas are small, so this run was answered by{' '}
+        {answeredBy.map(([model, tally], index) => (
+          <span key={model}>
+            {index > 0 && (index === answeredBy.length - 1 ? ' and ' : ', ')}
+            {model} ({tally.total})
+          </span>
+        ))}
+        . <a href={EVAL_SOURCE}>The questions, the runner and every saved run are in the repository.</a>
       </p>
 
       <h2>Limits</h2>
