@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  generateMultiChapterStory,
-  generateSingleStory,
-  getRandomSelection,
-} from './StoryModeAPI';
+import { generateMultiChapterStory, generateSingleStory } from './StoryModeAPI';
 
 function mockFetch(body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => body });
@@ -45,12 +41,5 @@ describe('StoryModeAPI', () => {
     expect(body.mode).toBe('multi');
     expect(body.difficulty).toBe('advanced');
     expect(body.model).toBeUndefined();
-  });
-
-  it('getRandomSelection returns beginner defaults', () => {
-    expect(getRandomSelection('beginner')).toEqual({
-      elements: ['well_locations', 'chemical_analysis'],
-      skills: ['basic_select', 'joins'],
-    });
   });
 });

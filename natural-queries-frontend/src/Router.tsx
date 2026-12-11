@@ -15,8 +15,8 @@ const AboutPage = lazy(() => import('./pages/About.page').then(module => ({
   default: module.AboutPage
 })));
 
-const StoryMode = lazy(() => import('./pages/StoryMode.page').then(module => ({
-  default: module.StoryMode
+const LearnPage = lazy(() => import('./pages/Learn.page').then(module => ({
+  default: module.LearnPage
 })));
 
 // Loading fallback component
@@ -43,7 +43,7 @@ const router = createBrowserRouter([
     element: withSuspense(AppShellLayout),
     children: [
       { index: true, element: withSuspense(AskPage) },
-      { path: 'learn/*', element: withSuspense(StoryMode) },
+      { path: 'learn/*', element: withSuspense(LearnPage) },
       { path: 'about', element: withSuspense(AboutPage) },
       // Old addresses, kept so existing links still land somewhere sensible.
       { path: 'playground', element: <Navigate to="/" replace /> },

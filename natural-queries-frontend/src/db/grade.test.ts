@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { gradeQuery } from './grade';
+import { alignColumns, gradeQuery } from './grade';
 import { runQuery } from './duckdb';
 
 // DuckDB-WASM cannot run in jsdom, so we mock the query layer and drive
@@ -39,7 +39,7 @@ describe('gradeQuery', () => {
 
     const result = await gradeQuery('SELECT a, b FROM Wells', 'SELECT a, b FROM Wells');
     expect(result.correct).toBe(true);
-    expect(result.feedback).toMatch(/match/i);
+    expect(result.feedback).toMatch(/same rows/i);
   });
 
   it('reports a column-count mismatch', async () => {
@@ -92,5 +92,24 @@ describe('gradeQuery', () => {
     const result = await gradeQuery('SELECT a FROM Wells WHERE false', 'SELECT a FROM Wells');
     expect(result.correct).toBe(false);
     expect(result.feedback).toMatch(/no rows/i);
+  });
+});
+
+describe('alignColumns', () => {
+  it('compares by name when every reference column is present, ignoring extras and order', () => {
+    expect(alignColumns(['Depth', 'note', 'well_id'], ['Well_ID', 'Depth'])).toBe('"well_id", "Depth"');
+  });
+
+  it('falls back to position when names differ but the counts agree', () => {
+    expect(alignColumns(['total'], ['well_count'])).toBe('*');
+  });
+
+  it('gives up when names differ and the counts do not agree', () => {
+    expect(alignColumns(['a', 'b', 'c'], ['x', 'y'])).toBeNull();
+    expect(alignColumns(['a'], ['a', 'b'])).toBeNull();
+  });
+
+  it('does not guess between two student columns with the same name', () => {
+    expect(alignColumns(['id', 'ID', 'n'], ['id', 'n'])).toBeNull();
   });
 });
