@@ -1,43 +1,42 @@
 # Handoff
 
 ## Card
-- Next: plan section 3 is done except the story queue (needs his Upstash Redis). Then deploy the parsaj.dev numbers with the site cutover; the test counts there are now behind (see below).
+- Next: plan section 3 is done except the story queue (needs his Upstash Redis). Then deploy the parsaj.dev numbers with the site cutover (see below). Check that the first scheduled rebuild (Monday 2026-12-14, 09:17 UTC) ran green.
 - Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
-- Claims: merged #15 · data rebuild run 48700690199 passed, published data-2026-12-10 · deploy 48701483251 passed
+- Claims: merged #17, #18, #19 · deploys 48702860407 and 48703596234 passed · rebuild dispatch 48703499573 skipped on an unchanged source, as it should
 - Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If he has added an Upstash Redis, put the story queue in the live app at $0 (worker inside the web process). Otherwise check the Monday data rebuild ran green, then take small polish from "Known rough edges". Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
 
-Written 2026-12-10, end of the fifth v2 session. The plan is `docs/PLAN.md`;
+Written 2026-12-10, end of the sixth v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
 
 ## State
 
-- `main` is at the merge of PR #15 plus this docs PR. Live at
-  naturalqueries.parsaj.dev with the API on Render free. Running cost is still $0.
-- Live data: release `data-2026-12-10`, 9,931,790 rows (+53,732 on `data-v1`),
-  0 orphans on all 13 keys, 84.7 MB. The live manifest is at
+- `main` is at the merge of PR #19. Live at naturalqueries.parsaj.dev with the
+  API on Render free. Running cost is still $0.
+- Live data: release `data-2026-12-10` (now marked Latest), 9,931,790 rows,
+  0 orphans on all 13 keys, 84.7 MB. Manifest at
   `https://naturalqueries.parsaj.dev/data/manifest.json`.
-- Gate on 2026-12-10: backend `uv run --group etl pytest -q` 225 passed.
-  Frontend typecheck and lint clean, 58 unit tests, `yarn build` clean.
+- Gate on 2026-12-10: frontend typecheck and lint clean, 59 unit tests,
+  `yarn build` clean. Backend untouched this session (225 passed last session).
+- No Upstash Redis yet (not in keyvault or the repo secrets), so the queue
+  stays off. No scheduled rebuild has fired yet: the first is Monday.
 
 ## Done this session
 
-- **Scheduled data rebuild** (`.github/workflows/data-rebuild.yml`, Mondays
-  09:17 UTC and on demand). Source: the province's daily zip at
-  `https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip`
-  (214 MB, `Well_Reports.mdb` inside). It skips on an unchanged ETag, stops on
-  any change to `etl/schema.json`, builds, runs `etl.verify`, publishes
-  `data-<source date>`, keeps four plus `data-v1`, then dispatches Deploy.
-  A full run takes about 6 minutes. Details in `natural-queries-backend/etl/README.md`.
-- **`etl.verify`**: fails on a missing, empty or >95 MB table, a table down
-  more than 1% of its rows, or more orphans on a key than the last build.
-  Writes `manifest.json`. Four unit tests in `tests/test_etl.py`.
-- **Deploy** takes the newest `data-*` release (not `data-v1` by name), patches
-  the schema browser's row counts from its manifest, sets `VITE_DATA_DATE`, and
-  serves the manifest.
-- **Site**: footer says "as of <date>"; the About limit about the data being a
-  hand-run snapshot now names the date and the weekly job.
-- parsaj.dev numbers to update before that deploy: back-end tests 221 to 225,
-  unit tests 56 to 58. Rows still read 9.9M.
+- **Actions on Node 24** (#17): every workflow action moved to its current
+  major. `astral-sh/setup-uv` has no floating major tags since v8, so it is
+  pinned to `v10.4.2`; bump it by hand. `setup-node` v5+ would cache by the
+  `packageManager` field before Corepack is on, so `package-manager-cache:
+  false` is set. No "Node.js 20 is deprecated" warnings left in any run.
+- **Digit grouping by origin** (#18): results keep the SQL that ran, and an
+  integer column gets grouped digits only if that SQL shows it comes from
+  `count()` or `sum()` (`format.ts`, `aggregateAliases`). `elevation_band`
+  now reads 1000, the counts beside it 1,434. A count renamed again through a
+  CTE (`SELECT n AS wells FROM t`) shows plain digits; that is fine.
+- **Latest release** (#19): the rebuild creates each data release with
+  `--latest`; `data-2026-12-10` was marked Latest by hand.
+- parsaj.dev numbers to update before the cutover deploy: back-end tests 221 to
+  225, unit tests 56 to 59. Rows still read 9.9M.
 
 ## Mistakes worth not repeating
 
@@ -53,7 +52,11 @@ this file says where it stopped.
   a deploy can see the old build; confirm with
   `curl -s https://naturalqueries.parsaj.dev/ | grep -o 'assets/index-[^"]*'`.
 - Screenshots: write a temporary spec in `e2e/` (mock `**/health`,
-  `**/providers` and the API routes), run it with the command above, delete it.
+  `**/providers` and the API routes; a 404 fallback needs
+  `{ detail: 'Not Found' }`), run it with
+  `PLAYWRIGHT_CHROME_PATH=$HOME/.nix-profile/bin/google-chrome-stable corepack yarn playwright test <spec>`,
+  delete it. Port 5173 is often held by another project's dev server, which
+  the config reuses: copy the config with another port and pass `-c`.
 
 ## Still true from earlier sessions
 
@@ -75,19 +78,12 @@ this file says where it stopped.
 
 ## Known rough edges
 
-- Count detection is by name. A computed integer named like a label it does
-  not know (say `elevation_band`) gets grouped digits.
 - Float grading rounds at two decimals, so two values either side of a
   rounding boundary (1.234999 and 1.235001) still differ. Rare.
 - `yarn prettier` reports files; it is not in CI and was already like that.
 - GitHub disables scheduled workflows in a repository with no activity for
   60 days. If the repo goes quiet, the rebuild stops until someone re-enables
   it in the Actions tab.
-- `data-v1` is still marked "Latest" release; data releases are created with
-  `--latest=false`. Deploy and the rebuild sort by creation date, so it does
-  not matter, but the repo page shows data-v1 as latest.
-- Actions warn that `actions/checkout@v4` and `astral-sh/setup-uv@v5` run on a
-  deprecated Node 20; bump them in all workflows together.
 - The parsaj.dev case study recording (`nq-ask.mp4`) and its alt text say
   "playground"; re-record from the Ask page some time.
 
