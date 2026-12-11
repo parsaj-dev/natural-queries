@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCell } from './format';
+import { formatCell, isCountColumn } from './format';
 
 describe('formatCell', () => {
   it('renders null and undefined as NULL', () => {
@@ -41,5 +41,26 @@ describe('formatCell', () => {
     expect(formatCell(0.000012345, 'Float64')).toBe('0.0000123');
     expect(formatCell(42, 'Float64')).toBe('42');
     expect(formatCell(213.91212121212124, 'Float64', { exact: true })).toBe('213.91212121212124');
+  });
+});
+
+describe('counts', () => {
+  it('groups the digits of an integer when asked', () => {
+    expect(formatCell(175498n, 'Int64', { grouped: true })).toBe('175,498');
+    expect(formatCell(9878058, 'Int32', { grouped: true })).toBe('9,878,058');
+    expect(formatCell(-1200, 'Int32', { grouped: true })).toBe('-1,200');
+    expect(formatCell(175498n, 'Int64')).toBe('175498');
+  });
+
+  it('treats computed integer columns as counts, but not ids, years or stored columns', () => {
+    expect(isCountColumn('well_count', 'Int64')).toBe(true);
+    expect(isCountColumn('count_star()', 'Int64')).toBe(true);
+    expect(isCountColumn('total_wells', 'Int64')).toBe(true);
+    expect(isCountColumn('Well_ID', 'Int32')).toBe(false);
+    expect(isCountColumn('Chemical_Analysis_ID', 'Int32')).toBe(false);
+    expect(isCountColumn('Decimal_Places', 'Int32')).toBe(false);
+    expect(isCountColumn('drill_year', 'Int64')).toBe(false);
+    expect(isCountColumn('decade', 'Int64')).toBe(false);
+    expect(isCountColumn('well_count', 'Float64')).toBe(false);
   });
 });

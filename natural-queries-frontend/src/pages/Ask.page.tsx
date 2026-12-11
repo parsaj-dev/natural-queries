@@ -16,7 +16,7 @@ import SchemaViewer from '@/components/SchemaViewer/SchemaViewer';
 import { SqlEditor } from '@/components/SqlEditor/SqlEditor';
 import { useSchemaViewer } from '@/contexts/SchemaContext';
 import { QueryResult, runQuery, warmUp } from '@/db/duckdb';
-import { formatCell } from '@/db/format';
+import { formatCell, isCountColumn } from '@/db/format';
 import type { ApiStatus } from '@/hooks/useApiStatus';
 import { downloadCSV, toCSV } from '@/lib/csv';
 import { formatSql } from '@/lib/formatSql';
@@ -91,7 +91,8 @@ export function AskPage() {
         key: column.name,
         header: column.name,
         numeric: isNumeric(column.type),
-        render: (row) => formatCell(row[column.name], column.type),
+        render: (row) =>
+          formatCell(row[column.name], column.type, { grouped: isCountColumn(column.name, column.type) }),
       })),
     [results]
   );
