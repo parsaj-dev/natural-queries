@@ -16,7 +16,7 @@ import SchemaViewer from '@/components/SchemaViewer/SchemaViewer';
 import { SqlEditor } from '@/components/SqlEditor/SqlEditor';
 import { useSchemaViewer } from '@/contexts/SchemaContext';
 import { QueryResult, runQuery, warmUp } from '@/db/duckdb';
-import { formatCell, isCountColumn } from '@/db/format';
+import { formatCell, isCountColumn, isNumericType } from '@/db/format';
 import type { ApiStatus } from '@/hooks/useApiStatus';
 import { downloadCSV, toCSV } from '@/lib/csv';
 import { formatSql } from '@/lib/formatSql';
@@ -41,7 +41,7 @@ const PROVIDER_GROUPS: Record<string, string> = {
   anthropic: 'Anthropic (your own key)',
 };
 
-const isNumeric = (type: string) => /^(Int|Uint|Float|Decimal)/.test(type);
+const isNumeric = isNumericType;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : 'Unknown error');
 
 type ResultRow = Record<string, unknown>;

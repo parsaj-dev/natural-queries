@@ -6,6 +6,7 @@ import classes from './Layout.module.css';
 
 const links = [
   { to: '/', label: 'Ask', end: true },
+  { to: '/tables', label: 'Tables', end: false },
   { to: '/learn', label: 'Learn', end: false },
   { to: '/about', label: 'How it works', end: false },
 ];

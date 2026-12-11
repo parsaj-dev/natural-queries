@@ -15,6 +15,10 @@ const AboutPage = lazy(() => import('./pages/About.page').then(module => ({
   default: module.AboutPage
 })));
 
+const TablesPage = lazy(() => import('./pages/Tables.page').then(module => ({
+  default: module.TablesPage
+})));
+
 const LearnPage = lazy(() => import('./pages/Learn.page').then(module => ({
   default: module.LearnPage
 })));
@@ -43,6 +47,7 @@ const router = createBrowserRouter([
     element: withSuspense(AppShellLayout),
     children: [
       { index: true, element: withSuspense(AskPage) },
+      { path: 'tables', element: withSuspense(TablesPage) },
       { path: 'learn/*', element: withSuspense(LearnPage) },
       { path: 'about', element: withSuspense(AboutPage) },
       // Old addresses, kept so existing links still land somewhere sensible.

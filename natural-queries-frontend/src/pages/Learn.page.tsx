@@ -15,7 +15,7 @@ import SchemaViewer from '@/components/SchemaViewer/SchemaViewer';
 import { SqlEditor } from '@/components/SqlEditor/SqlEditor';
 import { useSchemaViewer } from '@/contexts/SchemaContext';
 import { QueryResult, runQuery, warmUp } from '@/db/duckdb';
-import { formatCell, isCountColumn } from '@/db/format';
+import { formatCell, isCountColumn, isNumericType } from '@/db/format';
 import { gradeQuery } from '@/db/grade';
 import type { ApiStatus } from '@/hooks/useApiStatus';
 import { formatSql } from '@/lib/formatSql';
@@ -51,7 +51,7 @@ type Verdict =
 
 const EMPTY_WORK: TaskWork = { query: '', solved: false, hint: false, reference: false };
 
-const isNumeric = (type: string) => /^(Int|Uint|Float|Decimal)/.test(type);
+const isNumeric = isNumericType;
 const errorText = (error: unknown) => (error instanceof Error ? error.message : 'Unknown error');
 const toggle = (values: string[], value: string) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];

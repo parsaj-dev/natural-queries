@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Modal } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { Link } from 'react-router-dom';
 import { referencesTo, searchTables, TABLES, TOTAL_ROWS, type SchemaTable } from './schema';
 import classes from './SchemaViewer.module.css';
 
@@ -180,6 +181,11 @@ export default function SchemaViewer({ opened, onClose }: SchemaViewerProps) {
               <p>
                 Pick a table to see its columns and what joins to what. The number beside each table
                 is its row count.
+              </p>
+              <p>
+                <Link to="/tables" className={classes.link} onClick={onClose}>
+                  See them all on one map, with sample rows
+                </Link>
               </p>
             </div>
           )}
