@@ -87,7 +87,7 @@
 
 .workspace {
   display: grid;
-  grid-template-columns: 17.5rem minmax(0, 1fr);
+  grid-template-columns: 18.5rem minmax(0, 1fr);
   gap: 3rem;
   padding-top: 2rem;
   border-top: 1px solid var(--nq-line);
@@ -262,9 +262,25 @@
 }
 
 @media (max-width: 56em) {
+  /* On a narrow screen the answer comes first: the SQL and the rows, then the
+     log of how they were made, then the history. Before, the log sat on top
+     and the rows began two screens down. */
   .workspace {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 2rem;
+  }
+
+  .side {
+    display: contents;
+  }
+
+  .workspace:not([data-asking]) .content {
+    order: -1;
+  }
+
+  .history {
+    order: 1;
   }
 
   .form {

@@ -17,6 +17,16 @@
   --nq-shadow: 0 1px 2px rgb(20 38 43 / 6%), 0 8px 24px -12px rgb(20 38 43 / 18%);
   --nq-measure: 68ch;
 
+  /* The SQL surface is dark in both schemes, like an editor. */
+  --nq-code-panel: #15272c;
+  --nq-code-gutter: #112025;
+  --nq-code-edge: #15272c;
+  --nq-code-ink: #dde7e5;
+  --nq-code-soft: #7d9397;
+  --nq-code-keyword: #74c0f0;
+  --nq-code-string: #e2b86c;
+  --nq-code-number: #74cfa4;
+
   /* The four kinds of table, one stratum colour each. */
   --nq-core: #0e6ba8;
   --nq-people: #a87a26;
@@ -46,6 +56,9 @@
   --nq-line-strong: #3d565d;
   --nq-selected: #17344a;
   --nq-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -16px rgb(0 0 0 / 60%);
+  --nq-code-panel: #0a1417;
+  --nq-code-gutter: #081013;
+  --nq-code-edge: #2a3e44;
 
   --nq-core: #5bb0e6;
   --nq-people: #d9ae62;
@@ -75,4 +88,12 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* The dark-scheme primary is a light blue; white on it was hard to read, so
+   filled buttons take dark ink there. */
+/* A Button left on its default variant carries no data-variant attribute. */
+[data-mantine-color-scheme='dark']
+  .mantine-Button-root:is([data-variant='filled'], :not([data-variant])):not(:disabled, [data-disabled]) {
+  color: var(--nq-paper);
 }

@@ -1,12 +1,19 @@
 .log {
+  padding: 1rem 1.125rem 0.375rem;
+  border: 1px solid var(--nq-line);
+  border-radius: 6px;
+  background: var(--nq-surface);
+  box-shadow: var(--nq-shadow);
   font-size: 0.875rem;
 }
 
 .title {
-  margin: 0 0 0.75rem;
-  font-size: 0.8125rem;
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--nq-ink-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nq-people);
 }
 
 .track {
@@ -21,6 +28,19 @@
   grid-template-columns: 1.25rem 1fr;
   gap: 0.625rem;
   padding-bottom: 0.875rem;
+  animation: arrive 260ms ease-out both;
+}
+
+/* Each step lands on the log as the API reports it. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+}
+
+.entry[data-state='pending'] {
+  animation: none;
 }
 
 /* The depth track: a line joining each mark to the next. */
@@ -47,7 +67,7 @@
   height: 0.75rem;
   margin: 0.25rem;
   border: 2px solid var(--nq-line);
-  background: var(--nq-paper);
+  background: var(--nq-surface);
   z-index: 1;
 }
 
@@ -75,7 +95,7 @@
 
 @keyframes fill {
   from {
-    background: var(--nq-paper);
+    background: var(--nq-surface);
   }
 
   to {
@@ -108,6 +128,35 @@
   color: var(--nq-ink-soft);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  height: 3px;
+  margin-top: 0.3125rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--nq-line) 60%, transparent);
+}
+
+.bar::after {
+  content: '';
+  display: block;
+  width: var(--nq-share);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--nq-blue);
+  transform-origin: left;
+  animation: grow 420ms ease-out both;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.entry[data-state='pass'] .bar::after {
+  background: var(--nq-pass);
 }
 
 .detail {

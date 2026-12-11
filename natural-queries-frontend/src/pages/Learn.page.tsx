@@ -290,6 +290,7 @@ export function LearnPage() {
     return (
       <div className={classes.page}>
         <section className={classes.intro}>
+          <p className={classes.eyebrow}>Learn</p>
           <h1 className={classes.headline}>Learn SQL on the real records</h1>
           <p className={classes.lede}>
             Choose what to practise. A model writes a short lesson about Alberta&rsquo;s water

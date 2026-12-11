@@ -1,15 +1,43 @@
 .editor {
-  position: relative;
-  background: var(--nq-code-bg);
-  border: 1px solid var(--nq-line);
-  border-radius: 4px;
+  display: flex;
+  background: var(--nq-code-panel);
+  border: 1px solid var(--nq-code-edge);
+  border-radius: 6px;
+  box-shadow: var(--nq-shadow);
+  color: var(--nq-code-ink);
   font-family: var(--mantine-font-family-monospace);
   font-size: 0.875rem;
   line-height: 1.6;
+  overflow: hidden;
+  transition: box-shadow 120ms ease;
 }
 
 .editor:focus-within {
-  border-color: var(--nq-blue);
+  box-shadow:
+    var(--nq-shadow),
+    0 0 0 2px var(--nq-blue);
+}
+
+.gutter {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 2.75rem;
+  padding: 0.75rem 0.625rem 0.75rem 0;
+  border-right: 1px solid rgb(255 255 255 / 6%);
+  background: var(--nq-code-gutter);
+  color: var(--nq-code-soft);
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: calc(0.875rem * 1.6);
+}
+
+.text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 .mirror,
@@ -26,7 +54,7 @@
 }
 
 .mirror {
-  color: var(--nq-ink);
+  color: var(--nq-code-ink);
   pointer-events: none;
   scrollbar-width: none;
 }
@@ -34,35 +62,39 @@
 .input {
   background: transparent;
   color: transparent;
-  caret-color: var(--nq-ink);
+  caret-color: var(--nq-code-ink);
   resize: none;
   outline: none;
 }
 
 .input::placeholder {
-  color: var(--nq-ink-soft);
+  color: var(--nq-code-soft);
+}
+
+.input::selection {
+  background: rgb(116 192 240 / 30%);
 }
 
 .keyword {
-  color: var(--nq-blue);
+  color: var(--nq-code-keyword);
   font-weight: 600;
 }
 
 .string {
-  color: var(--nq-sand);
+  color: var(--nq-code-string);
 }
 
 .number {
-  color: var(--nq-pass);
+  color: var(--nq-code-number);
 }
 
 .comment {
-  color: var(--nq-ink-soft);
+  color: var(--nq-code-soft);
   font-style: italic;
 }
 
 .function {
-  color: var(--nq-ink);
+  color: #fff;
   font-weight: 600;
 }
 
