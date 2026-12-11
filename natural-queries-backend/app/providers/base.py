@@ -46,7 +46,7 @@ class Message(BaseModel):
 class GenerationRequest(BaseModel):
     system: str
     messages: list[Message]
-    model: str  # the provider's own model id (e.g. "claude-sonnet-4-6")
+    model: str  # the provider's own model id (e.g. "claude-sonnet-5-5")
     temperature: float = 0.0
     max_tokens: int = 2048
 

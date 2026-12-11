@@ -19,7 +19,8 @@ class AnthropicProvider(Provider):
         payload = {
             "model": request.model,
             "max_tokens": request.max_tokens,
-            "temperature": request.temperature,
+            # No temperature: Claude 4.7 and later answer 400 to any value but
+            # the default, and the 2026-10-21 API removes the parameter.
             "system": [
                 {
                     "type": "text",
