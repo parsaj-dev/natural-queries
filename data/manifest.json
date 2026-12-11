@@ -1,0 +1,96 @@
+{
+  "built_at": "2026-12-11T02:52:04Z",
+  "source": {
+    "url": "https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip",
+    "last_modified": "Thu, 10 Dec 2026 11:12:34 GMT",
+    "etag": "\"98d89e5b9788dd1:0\"",
+    "date": "2026-12-10",
+    "sha256": "7795c21560b35fe8ca92a22e7fc5936f25e36b96f215b4e529801a33c9ae406d"
+  },
+  "total_rows": 9931790,
+  "tables": {
+    "Analysis_Items": {
+      "rows": 2123638,
+      "bytes": 8384151
+    },
+    "Boreholes": {
+      "rows": 474738,
+      "bytes": 3341788
+    },
+    "Chemical_Analysis": {
+      "rows": 115709,
+      "bytes": 2271274
+    },
+    "Driller_Drilling_Company": {
+      "rows": 2430,
+      "bytes": 11556
+    },
+    "Drillers": {
+      "rows": 690,
+      "bytes": 12724
+    },
+    "Drilling_Companies": {
+      "rows": 1659,
+      "bytes": 34287
+    },
+    "Elements": {
+      "rows": 65,
+      "bytes": 1697
+    },
+    "Geophysical_Logs": {
+      "rows": 782460,
+      "bytes": 4514427
+    },
+    "Lithologies": {
+      "rows": 2633816,
+      "bytes": 14632820
+    },
+    "Other_Seals": {
+      "rows": 43793,
+      "bytes": 277430
+    },
+    "Perforations": {
+      "rows": 157095,
+      "bytes": 1462151
+    },
+    "Pump_Test_Items": {
+      "rows": 1879615,
+      "bytes": 15350200
+    },
+    "Pump_Tests": {
+      "rows": 300367,
+      "bytes": 4339388
+    },
+    "Screens": {
+      "rows": 38921,
+      "bytes": 497112
+    },
+    "Well_Owners": {
+      "rows": 463234,
+      "bytes": 7343142
+    },
+    "Well_Reports": {
+      "rows": 459263,
+      "bytes": 17352991
+    },
+    "Wells": {
+      "rows": 454297,
+      "bytes": 8961791
+    }
+  },
+  "orphans": {
+    "Wells.Drilling_Company_ID -> Drilling_Companies.Drilling_Company_ID": 0,
+    "Well_Reports.Well_ID -> Wells.Well_ID": 0,
+    "Well_Reports.Driller_ID -> Drillers.Driller_ID": 0,
+    "Well_Reports.Drilling_Company_ID -> Drilling_Companies.Drilling_Company_ID": 0,
+    "Well_Reports.Well_Owner_ID -> Well_Owners.Well_Owner_ID": 0,
+    "Screens.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Pump_Tests.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Pump_Test_Items.Pump_Test_ID -> Pump_Tests.Pump_Test_ID": 0,
+    "Perforations.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Other_Seals.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Lithologies.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Geophysical_Logs.Well_Report_ID -> Well_Reports.Well_Report_ID": 0,
+    "Driller_Drilling_Company.Drilling_Company_ID -> Drilling_Companies.Drilling_Company_ID": 0
+  }
+}

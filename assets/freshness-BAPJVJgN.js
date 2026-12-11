@@ -1,0 +1,1 @@
+function n(t){if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return null;const e=new Date(`${t}T12:00:00Z`);return Number.isNaN(e.getTime())?null:e.toLocaleDateString("en-CA",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}const r=n("2026-12-10");export{r as D};
