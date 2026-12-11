@@ -48,3 +48,31 @@ test('Learn page writes a lesson and grades answers inline', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Test Lesson' })).toBeVisible();
   await expect(page.getByText('1 of 1 solved')).toBeVisible();
 });
+
+test('floats are graded at two decimals, like the accuracy eval', async ({ page }) => {
+  const solution =
+    "SELECT count(*) AS readings, avg(Value) AS avg_iron FROM Analysis_Items WHERE Element_Symbol = 'FE'";
+  const lesson = {
+    ...STORY,
+    title: 'Float Lesson',
+    steps: [{ ...STORY.steps[0], task: 'Average the iron readings.', solution }],
+  };
+  await page.route('**/health', (route) => route.fulfill({ json: { status: 'ok' } }));
+  await page.route('**/providers', (route) => route.fulfill({ json: PROVIDERS }));
+  await page.route('**/story', (route) => route.fulfill({ json: lesson }));
+
+  await page.goto('/learn');
+  await page.getByRole('button', { name: 'Pick for me' }).click();
+  await page.getByRole('button', { name: 'Write the lesson' }).click();
+  await expect(page.getByRole('heading', { name: 'Float Lesson' })).toBeVisible();
+
+  const editor = page.getByLabel('Your SQL query');
+  const check = page.getByRole('button', { name: 'Run and check' });
+
+  // Rounded to two decimals, in the other column order: still the same answer.
+  await editor.fill(
+    "SELECT round(sum(Value) / count(Value), 2) AS avg_iron, count(*) AS readings FROM Analysis_Items WHERE Element_Symbol = 'FE'"
+  );
+  await check.click();
+  await expect(page.getByText('Correct.')).toBeVisible({ timeout: 60_000 });
+});

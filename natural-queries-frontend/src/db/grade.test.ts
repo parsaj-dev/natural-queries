@@ -93,6 +93,33 @@ describe('gradeQuery', () => {
     expect(result.correct).toBe(false);
     expect(result.feedback).toMatch(/no rows/i);
   });
+
+  it('compares float columns at two decimals, like the eval', async () => {
+    const typed = (columns: [string, string][]) => ({
+      columns: columns.map(([name, type]) => ({ name, type })),
+      rows: [],
+    });
+    runQueryMock
+      .mockResolvedValueOnce(typed([['avg_depth', 'Float64'], ['wells', 'Int64']]))
+      .mockResolvedValueOnce(typed([['wells', 'Int64'], ['avg_depth', 'Float64']]))
+      .mockResolvedValueOnce(compareRow(0, 0, 2, 2));
+
+    const result = await gradeQuery('SELECT ...', 'SELECT ...');
+    expect(result.correct).toBe(true);
+    const compare = runQueryMock.mock.calls[2][0];
+    expect(compare).toContain('SELECT "wells", round("avg_depth", 2) AS "avg_depth" FROM _student');
+    expect(compare).toContain('SELECT "wells", round("avg_depth", 2) AS "avg_depth" FROM _solution');
+  });
+
+  it('compares exactly when there are no float columns', async () => {
+    runQueryMock
+      .mockResolvedValueOnce(cols(1))
+      .mockResolvedValueOnce(cols(1))
+      .mockResolvedValueOnce(compareRow(0, 0, 3, 3));
+
+    await gradeQuery('SELECT c0 FROM Wells', 'SELECT c0 FROM Wells');
+    expect(runQueryMock.mock.calls[2][0]).not.toContain('round(');
+  });
 });
 
 describe('alignColumns', () => {
