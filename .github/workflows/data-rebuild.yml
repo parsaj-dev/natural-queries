@@ -126,7 +126,7 @@ jobs:
           rows=$(jq '.total_rows' manifest.json)
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$tag" ./*.parquet manifest.json \
-            --latest=false \
+            --latest \
             --title "Data from the ${{ steps.source.outputs.date }} download" \
             --notes "Built from $SOURCE_URL by the Data rebuild workflow (run $GITHUB_RUN_ID). $rows rows. See manifest.json for per-table counts and the source checksum."
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
