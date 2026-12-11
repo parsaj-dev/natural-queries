@@ -103,13 +103,14 @@ a `data:` line with a JSON payload, followed by a blank line.
 
 Invalid requests return a regular HTTP `422` before streaming starts.
 
-## Story job queue
+## Lesson job queue
 
-Story generation can take a minute or more (several LLM calls plus a repair
+Lesson generation can take a minute or more (several LLM calls plus a repair
 loop), so it can also run off the request path. `POST /story` is unchanged and
 stays synchronous; the queue is an additional path that needs Redis
 (`REDIS_URL`) and a worker process. With `REDIS_URL` empty the job endpoints
-answer `503 {"detail": "job queue is not configured"}`.
+answer `503 {"detail": "job queue is not configured"}`. The live deployment has
+no Redis, so the queue is not live there; the Learn page calls `/story` directly.
 
 | Endpoint | Purpose |
 |----------|---------|
@@ -223,7 +224,7 @@ app/
   providers/   LLM adapters (google, groq, anthropic), catalog, router
   retrieval/   choose which tables go in the prompt (whole-schema or keyword)
   pipeline/    generate -> validate -> repair loop and SQL validation
-  story/       Story-mode lesson generation, validation, and caching
+  story/       Learn page lesson generation, validation, and caching
   queue/       Redis Streams job queue: enqueue helpers and the worker
 tests/         pytest suite
 etl/           Access-to-Parquet build (see etl/README.md)
@@ -237,8 +238,8 @@ etl/           Access-to-Parquet build (see etl/README.md)
 | `GET /providers` | List selectable models and the default for the picker. |
 | `POST /generate` | Turn a question into validated SQL plus an explanation. |
 | `POST /generate/stream` | Stream SQL generation progress and the result. |
-| `POST /story` | Generate a Story-mode lesson (single or multi-chapter). |
-| `POST /story/jobs`, `GET /story/jobs/{id}` | Queue a Story generation and poll it (needs Redis; see "Story job queue"). |
+| `POST /story` | Generate a lesson for the Learn page (single or multi-chapter). |
+| `POST /story/jobs`, `GET /story/jobs/{id}` | Queue a lesson generation and poll it (needs Redis; see "Lesson job queue"). |
 
 `POST /generate` request:
 

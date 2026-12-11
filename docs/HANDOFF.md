@@ -1,55 +1,46 @@
 # Handoff
 
 ## Card
-- Next: refresh the README, its screenshots and the parsaj.dev case study numbers (plan section 3), then the small display edges below.
-- Needs him: a fresh Groq key in keyvault (the stored one is expired), a free Upstash Redis for the queue, and a yes or no on deleting the Azure leftovers.
-- Claims: merged #10 · merged #11 · deploy passed f80e695 · live site checked end to end
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. Plan section 1 and 2 are done and live. In order: (1) refresh both READMEs and their screenshots to the current app (Ask, Learn, schema browser; "Story mode" wording is stale) and update the parsaj.dev case study numbers listed in the handoff; (2) display edges: thousands separators for integer result cells that are counts, a float tolerance in src/db/grade.ts like the eval's 0.005; (3) keep-warm ping for the API only if it stays at $0; (4) the story queue only if he has added an Upstash Redis. Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
+- Next: plan section 3 is done except the story queue (needs his Upstash Redis) and the scheduled data rebuild. Then deploy the parsaj.dev numbers with the site cutover.
+- Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
+- Claims: merged #13 · merged #14 · parsaj-dev gate passed e8a4cd6 (local, not deployed)
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If he has added an Upstash Redis, put the story queue in the live app at $0 (worker inside the web process), else take the scheduled data rebuild if it can run at $0 (GitHub Actions on a schedule, Release upload). Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
 
-Written 2026-12-10, end of the third v2 session. The plan is `docs/PLAN.md`;
+Written 2026-12-10, end of the fourth v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
 
 ## State
 
-- `main` is at the merge of PR #11 (`f80e695`). Tree clean, no open PRs. Live
-  at naturalqueries.parsaj.dev (GitHub Pages) with the API on Render free.
-  Running cost is still $0.
-- Plan sections 1 (the app) and 2 (the API) are fully ticked. Section 3 is what
-  is left.
-- Gate as run on 2026-12-10: backend `uv run --group etl pytest -q` 221 passed,
-  `ruff check app tests evals` clean. Frontend typecheck and `yarn lint` clean,
-  52 unit tests, `yarn build` clean, 4 Playwright specs passed locally.
-- Live check on 2026-12-10 after the deploy, driven with Playwright against the
-  real site and API: a lesson was written (drilling, grouping), its reference
-  query graded as correct in the browser, the schema browser opened with 17
-  tables, and an example question on Ask returned rows.
+- `main` is at the merge of PR #14. Live at naturalqueries.parsaj.dev with the
+  API on Render free. Running cost is still $0.
+- Gate on 2026-12-10: backend `uv run --group etl pytest -q` 221 passed.
+  Frontend typecheck and lint clean, 56 unit tests, `yarn build` clean,
+  5 Playwright specs passed locally.
 
 ## Done this session
 
-- **Learn page rebuilt** (`src/pages/Learn.page.tsx`, `Learn.module.css`,
-  `src/lib/lessons.ts`, `src/lib/lessonStore.ts`). Plain form with checkboxes
-  and radios, inline hint, verdict and run errors, a task outline on the query
-  log's track, the lesson in progress kept in localStorage (`nq.lesson.v1`).
-  "Pick for me" works at every level. No toasts are left anywhere and
-  `@mantine/notifications` is removed.
-- **Grading** (`src/db/grade.ts`): columns are lined up by name when every
-  reference column is present, so extra columns and a different order pass.
-  Otherwise it compares by position as before.
-- **SQL formatting** (`src/lib/formatSql.ts`): one-line SQL is laid out over
-  several lines, whitespace only. SQL that already has line breaks is left as
-  is. **Float cells** show four decimals; the CSV export keeps every digit.
-- **Schema browser rebuilt** (`src/components/SchemaViewer/`). It reads
-  `src/data/schema.json`, which is generated from the API's schema with
-  `uv run python -m app.schema.export` (run from the backend; it also reads row
-  counts from `natural-queries-frontend/public/data/*.parquet`).
-  `tests/test_schema_export.py` fails if the committed JSON drifts. The Mermaid
-  diagram, `mermaid` and `react-zoom-pan-pinch` are gone.
-- **Lesson prompts** (`app/story/prompts.py`): every LIMIT needs an ORDER BY
-  that fixes the rows, and depths are in feet. Not verified that Render has
-  redeployed the API with this; the live lesson seen after the merge had an
-  ORDER BY but no unique tiebreak.
-- **Playwright** runs with `PLAYWRIGHT_CHROME_PATH=/home/user/.nix-profile/bin/google-chrome-stable corepack yarn playwright test`,
-  outside the Bash sandbox. Frontend CI now also runs the production build.
+- **Counts** (`src/db/format.ts`, `isCountColumn`): computed integer columns
+  show grouped digits (175,498). Ids, years, decades, codes and any column
+  named like a stored schema column stay plain. The CSV keeps plain numbers.
+- **Grading floats** (`src/db/grade.ts`): when the reference has float
+  columns, both sides round them to two decimals before `EXCEPT ALL`, the
+  eval's 0.005. A Playwright test grades an average written another way; it
+  fails with the tolerance off.
+- **READMEs**: root, frontend and backend describe Ask, Learn and How it
+  works; no "Playground" or "Story mode" left. Screenshots in `docs/img/`
+  (`ask.png`, `learn.png`, `schema.png`) were taken with a real streamed answer
+  and a real lesson captured from the live API, replayed through a temporary
+  Playwright spec (deleted after).
+- **parsaj.dev** (`~/Programming/trout-sites/parsaj-dev`, no remote): commit
+  `e8a4cd6` on its main (branch `nq-numbers`). 9.9M rows, 221 back-end tests,
+  56 unit and 5 browser tests, the eval (69 of 70, holdout 20 of 20), the
+  limit about unmeasured accuracy replaced, plan 3.5 updated first as that
+  repo's rules require, preview image redrawn. Its gate passed. **Not
+  deployed**: that repo deploys only with his yes, and its own handoff has a
+  DNS cutover pending; the numbers ship with that deploy.
+- **Keep-warm ping: decided against.** See the plan entry. $0 either way, but
+  it uses up the workspace's free hours and Render's support discourages it.
+- **Queue**: not started. No Upstash or Redis key in keyvault.
 
 ## Mistakes worth not repeating
 
@@ -86,19 +77,13 @@ this file says where it stopped.
 
 ## Known rough edges
 
-- Both READMEs still say "Story mode" and "Playground" in places, and their
-  screenshots predate the v2 interface.
-- Integer cells have no thousands separators (175498). Fine for ids, harder to
-  read for counts.
-- Grading compares floats exactly (`EXCEPT ALL`). Two correct queries that
-  average in a different order could differ in the last digits. The eval allows
-  0.005.
+- Count detection is by name. A computed integer named like a label it does
+  not know (say `elevation_band`) gets grouped digits.
+- Float grading rounds at two decimals, so two values either side of a
+  rounding boundary (1.234999 and 1.235001) still differ. Rare.
 - `yarn prettier` reports files; it is not in CI and was already like that.
-- The parsaj.dev case study
-  (`/home/user/Programming/trout-sites/parsaj-dev/src/content/work/natural-queries.mdx`)
-  quotes numbers that changed: rows 8.8 million to 9.9 million, backend tests
-  131 to 221, frontend 52 unit tests and 4 browser tests, and it can quote the
-  accuracy (69 of 70 on 2026-12-10). Not edited from here.
+- The parsaj.dev case study recording (`nq-ask.mp4`) and its alt text say
+  "playground"; re-record from the Ask page some time.
 
 ## Open decisions for Parsa
 

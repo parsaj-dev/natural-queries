@@ -7,33 +7,55 @@ Natural Queries turns ~9.9 million rows of Alberta water-well records (a 2 GB
 Microsoft Access database) into a fast, private, in-browser SQL sandbox, paired with
 a Python backend that translates natural language into validated SQL.
 
-Two modes:
+Live at [naturalqueries.parsaj.dev](https://naturalqueries.parsaj.dev). Three pages:
 
-- **Playground** - type a question, get generated SQL with a step-by-step
-  explanation, and execute it against the real data.
-- **Story** - guided, chapter-based lessons that teach SQL, graded by actually
-  running your query and comparing results.
+- **Ask** - type a question and watch it move through the pipeline in the query
+  log: schema read, SQL drafted, three checks, run in your browser, with real
+  timings. The SQL is editable, results run on their own, and each question
+  gets a shareable link and a CSV download.
+- **Learn** - pick tables, skills and a level, and the API writes a short
+  lesson. Your answer is graded by running it and the reference query in the
+  browser and comparing the rows, so a different but correct query passes.
+- **How it works** - the architecture, the measured accuracy, and the limits.
+
+The schema browser (17 tables, row counts, what joins to what) opens from Ask
+and Learn.
+
+![Ask: a question, the query log with real timings, the checked SQL and its rows](docs/img/ask.png)
+
+![Learn: a lesson task graded as correct, with the rows it returned](docs/img/learn.png)
+
+![The schema browser with the Wells table open](docs/img/schema.png)
+
+### Accuracy
+
+70 questions with reference SQL (20 held out from any prompt work) are sent
+through the live API and scored by comparing result sets on the real Parquet.
+The run of 2026-12-10: **69 of 70** correct, holdout **20 of 20**. The questions,
+the scorer and the saved run are in
+[natural-queries-backend/evals](natural-queries-backend/evals/README.md).
 
 ## How it works
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
+┌────────────────────────────────────────────────────────────────────┐
 │  BROWSER  (static site on GitHub Pages)                            │
 │                                                                    │
 │   React / Mantine UI                                               │
 │      ├─ DuckDB-WASM ── runs ALL SQL locally over Parquet files     │
-│      │                  (and grades Story answers by comparing     │
+│      │                  (and grades Learn answers by comparing     │
 │      │                   result sets)                              │
-│      └─ POST /generate, /story ─────────────┐                      │
-└─────────────────────────────────────────────┼─────────────────────┘
+│      └─ POST /generate/stream, /story ──────┐                      │
+└─────────────────────────────────────────────┼──────────────────────┘
                                                │ HTTP/JSON (optional BYO key)
-┌──────────────────────────────────────────────▼────────────────────┐
+┌──────────────────────────────────────────────▼─────────────────────┐
 │  BACKEND  (Python / FastAPI on Render)                             │
 │   /generate : question ─> agentic pipeline ─> validated SQL        │
 │                 ├─ schema retrieval (RAG)                          │
 │                 ├─ multi-provider LLM (Gemini / Groq / Claude)     │
-│                 └─ generate ─> validate (sqlglot + DuckDB) ─> repair│
-│   /story     : generate guided lessons with runnable solutions     │
+│                 └─ generate ─> validate (sqlglot+DuckDB) ─> repair │
+│   /generate/stream : the same, one event per pipeline stage        │
+│   /story     : write Learn lessons with runnable reference queries │
 │   /providers : list selectable models                              │
 └────────────────────────────────────────────────────────────────────┘
 
@@ -41,8 +63,10 @@ Two modes:
 ```
 
 The database lives in the browser. The backend never stores or queries the well
-data; it only generates SQL, which the browser executes. That keeps hosting cheap (a
-static site plus a small stateless API) and makes every session a private sandbox.
+data; it only generates SQL, which the browser executes. That keeps hosting at $0 (a
+static site plus a small stateless API on a free tier) and makes every session a
+private sandbox. The free API sleeps when idle; the site wakes it on page load and
+says so while it wakes.
 
 ### The four ideas
 
@@ -73,8 +97,9 @@ static site plus a small stateless API) and makes every session a private sandbo
 ```
 natural-queries/
 ├── natural-queries-frontend/   Vite + React app, DuckDB-WASM data layer
-├── natural-queries-backend/    FastAPI service: schema, providers, pipeline, story
-│   └── etl/                    Access-to-Parquet build
+├── natural-queries-backend/    FastAPI service: schema, providers, pipeline, lessons
+│   ├── etl/                    Access-to-Parquet build
+│   └── evals/                  the 70-question accuracy eval
 ├── docs/DEPLOYMENT.md          deployment runbook
 └── render.yaml                 backend deploy blueprint
 ```

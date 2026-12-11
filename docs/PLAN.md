@@ -49,9 +49,13 @@ Pages:
 - [ ] Story queue in the live app at $0 (needs a free Redis, for example
       Upstash, and the worker running inside the web process). Until then every
       page says the queue is not live.
-- [ ] Keep-warm ping for the API if the wake-up message is not enough.
+- [x] Keep-warm ping: decided against (2026-12-10). It would stay at $0, but
+      a ping every 14 minutes keeps the service up about 744 of the 750 free
+      hours Render grants per workspace each month, and Render's support calls
+      that abusing the free tier. The wake-up message stays.
 - [ ] Scheduled data rebuild.
-- [ ] Refresh the README, screenshots and the parsaj.dev case study numbers.
+- [x] Refresh the README, screenshots and the parsaj.dev case study numbers.
+- [x] Display edges: counts with grouped digits, floats graded at two decimals.
 
 ## Rules
 
