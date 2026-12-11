@@ -178,3 +178,16 @@ def test_pgvector_store_round_trip():
         assert store.hashes(model) == {"a": "h1"}
     finally:
         store.sync(model, {})
+
+
+def test_warm_retrieval_loads_the_index_and_never_raises(monkeypatch):
+    index = SchemaIndex(FakeEmbedder(), MemoryStore())
+    monkeypatch.setattr(main, "get_schema_index", lambda: index)
+    main.warm_retrieval()
+    assert index.ensure_synced() == 0  # already synced by the warm-up
+
+    def broken():
+        raise ConnectionError("database asleep")
+
+    monkeypatch.setattr(main, "get_schema_index", broken)
+    main.warm_retrieval()  # logs, does not raise

@@ -56,8 +56,10 @@ class Settings(BaseSettings):
     # How much schema to put in the generation prompt: "whole" (the full schema),
     # "keyword" (word overlap), "vector" (embedding search in pgvector) or
     # "hybrid" (keyword and vector rankings fused). A request may pick its own.
-    # See app/retrieval/ and evals/RETRIEVAL.md for how they compare.
-    retrieval_mode: str = "whole"
+    # Hybrid is the default because it matched the whole schema on the eval
+    # (70 of 70) with the smallest prompt; see evals/RETRIEVAL.md. It falls back
+    # to the whole schema if the database or the model fails.
+    retrieval_mode: str = "hybrid"
 
     # Tables the vector and hybrid retrievers keep before adding foreign-key
     # neighbours. Chosen on the eval's dev split only (evals/retrieval.py).

@@ -87,6 +87,22 @@ uv run python -m evals.report
 The runner waits 2.2 seconds between questions to stay under the API's rate
 limit, so a full run takes five to fifteen minutes depending on the model.
 
+## Retrieval comparison
+
+`--retrieval whole|keyword|vector|hybrid` sends that schema retrieval mode with
+every request. `python -m evals.retrieval` scores table coverage and prompt size
+per mode without a model, and `python -m evals.retrieval_report` builds
+[RETRIEVAL.md](RETRIEVAL.md) and the web app's summary from both.
+
+```sh
+for m in whole keyword vector hybrid; do
+  uv run python -m evals.run --api https://natural-queries-api.onrender.com \
+      --model gemini-3.1-flash-lite --retrieval $m --out evals/results/retrieval-$m.json
+done
+uv run python -m evals.retrieval --database "$DATABASE_URL" --out evals/results/retrieval.json
+uv run python -m evals.retrieval_report
+```
+
 ## Reading a result file
 
 Each file in `results/` records the API it ran against, the commit, a summary

@@ -31,9 +31,22 @@ and Learn.
 
 70 questions with reference SQL (20 held out from any prompt work) are sent
 through the live API and scored by comparing result sets on the real Parquet.
-The run of 2026-12-10: **69 of 70** correct, holdout **20 of 20**. The questions,
-the scorer and the saved run are in
+The current run is in
+[natural-queries-backend/evals/RESULTS.md](natural-queries-backend/evals/RESULTS.md);
+the questions, the scorer and every saved run are in
 [natural-queries-backend/evals](natural-queries-backend/evals/README.md).
+
+### Schema retrieval, measured
+
+Four ways of choosing which tables go in the prompt were run through the same
+70 questions on the live API: the whole schema, keyword overlap, vector search
+(each table's description embedded with `bge-small-en-v1.5` inside the API and
+searched with **pgvector** on a free Neon Postgres), and a hybrid of the two
+rankings by reciprocal rank fusion. Whole, keyword and hybrid all scored 70/70;
+vector alone 69/70 (the miss came from a fallback model, with the needed table
+in its prompt). The live API uses the hybrid, which sends about 19% less schema
+than the whole thing. The table, the model mix, the misses and the method are in
+[natural-queries-backend/evals/RETRIEVAL.md](natural-queries-backend/evals/RETRIEVAL.md).
 
 ## How it works
 
@@ -75,7 +88,8 @@ says so while it wakes.
 - **DuckDB-WASM** is a real SQL engine running inside the browser, range-fetching
   only the columns and row groups a query touches.
 - **RAG** selects the relevant slice of the schema for a question before prompting
-  the model (cheaper, more accurate).
+  the model: keyword and pgvector embedding rankings fused, measured against the
+  whole schema on the eval (same accuracy, smaller prompt).
 - **Agentic pipeline** generates SQL, validates it against the schema (parse,
   read-only check, and a DuckDB bind-check), and loops back to fix errors before
   returning it.

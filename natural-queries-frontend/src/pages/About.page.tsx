@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import evalRun from '@/data/eval.json';
+import retrievalRun from '@/data/retrieval.json';
 import { DATA_DATE } from '@/data/freshness';
 import classes from './About.module.css';
 
@@ -25,6 +26,25 @@ const facts = [
   { value: '0', label: 'database servers' },
 ];
 
+// Written by evals/retrieval_report.py. Typed here because a mode not yet run
+// end to end carries nulls.
+type RetrievalMode = {
+  mode: string;
+  title: string;
+  correct: number | null;
+  total: number | null;
+  covered: number;
+  questions: number;
+  mean_tables: number;
+  mean_schema_chars: number;
+};
+const RETRIEVAL_MODES: RetrievalMode[] = retrievalRun.modes;
+const RANKING_RECALL: Record<string, Record<string, number>> = retrievalRun.ranking_recall;
+// The API's RETRIEVAL_MODE default (natural-queries-backend/app/config.py).
+const LIVE_RETRIEVAL = 'hybrid';
+const RETRIEVAL_SOURCE =
+  'https://github.com/parsaj-dev/natural-queries/blob/main/natural-queries-backend/evals/RETRIEVAL.md';
+
 const EVAL_SOURCE = 'https://github.com/parsaj-dev/natural-queries/tree/main/natural-queries-backend/evals';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -46,6 +66,9 @@ const MISS_LABELS: Record<string, string> = {
 export function AboutPage() {
   const categories = Object.entries(evalRun.by_category);
   const answeredBy = Object.entries(evalRun.by_model);
+  const whole = RETRIEVAL_MODES.find((mode) => mode.mode === 'whole') ?? RETRIEVAL_MODES[0];
+  const live = RETRIEVAL_MODES.find((mode) => mode.mode === LIVE_RETRIEVAL) ?? whole;
+  const saving = Math.round((1 - live.mean_schema_chars / whole.mean_schema_chars) * 100);
 
   return (
     <article className={classes.page}>
@@ -191,6 +214,53 @@ export function AboutPage() {
               </span>
             ))}
             . <a href={EVAL_SOURCE}>The questions, the runner and every saved run are in the repository.</a>
+          </p>
+        </div>
+      </section>
+
+      <section className={classes.section}>
+        <h2>Which tables the model sees</h2>
+        <div className={classes.body}>
+          <p>
+            The model gets the schema, never the data, and most questions need one or two of the{' '}
+            {whole.mean_tables} tables. Four ways of choosing what goes in the prompt were run through
+            the same {whole.questions} questions on the live API: the whole schema; keyword overlap;
+            vector search, where each table&rsquo;s description is embedded with a small model running
+            inside the API and searched with pgvector in Postgres; and a hybrid that merges the keyword
+            and vector rankings.
+          </p>
+          <table className={`${classes.scores} ${classes.compare}`}>
+            <thead>
+              <tr>
+                <th scope="col">How tables are chosen</th>
+                <th scope="col">Right</th>
+                <th scope="col">Tables sent</th>
+                <th scope="col">Schema sent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RETRIEVAL_MODES.map((mode) => (
+                <tr key={mode.mode} data-live={mode.mode === LIVE_RETRIEVAL || undefined}>
+                  <td>
+                    {mode.title}
+                    {mode.mode === LIVE_RETRIEVAL && <span className={classes.liveTag}>live</span>}
+                  </td>
+                  <td>{mode.correct === null ? '-' : `${mode.correct} of ${mode.total}`}</td>
+                  <td>{mode.mean_tables.toFixed(1)}</td>
+                  <td>{Math.round((mode.mean_schema_chars / whole.mean_schema_chars) * 100)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>
+            The live API uses the hybrid: {live.correct} of {live.total} right, the same as the whole
+            schema, with {saving}% less schema in each prompt. The saving is small because the schema
+            is small and built around two hub tables. Every method adds the tables one join away from
+            the ones it picks, so a join never loses its partner, and that brings most of the schema
+            back. Ranked on their own, vector search has every table a question needs in its top two
+            for {RANKING_RECALL.vector['2']} of {whole.questions} questions, keyword overlap for{' '}
+            {RANKING_RECALL.keyword['2']}. On a larger schema that difference is what would count.{' '}
+            <a href={RETRIEVAL_SOURCE}>The full comparison, misses and method are in the repository.</a>
           </p>
         </div>
       </section>

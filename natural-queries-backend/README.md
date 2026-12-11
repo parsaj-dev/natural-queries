@@ -67,12 +67,28 @@ To add, remove, or correct a model (including fixing an API model id), edit
 
 ### Schema retrieval (RAG)
 
-`RETRIEVAL_MODE` controls how much schema goes in the `/generate` prompt:
-`whole` (default) sends the full schema, which is small (~3K tokens) and safest
-for accuracy; `keyword` sends only the tables a question seems to need (scored by
-word overlap, plus their foreign-key neighbours so joins still work), which is
-cheaper but can miss a table. The seam lives in `app/retrieval/`, ready for a
-larger schema where the whole thing no longer fits comfortably.
+Which tables go into the `/generate` prompt. `RETRIEVAL_MODE` sets the default
+and a request may choose its own with `"retrieval"`:
+
+| Mode | How it picks tables |
+| --- | --- |
+| `whole` | All 17 tables (about 3K tokens). The default. |
+| `keyword` | Word overlap between the question and each table's name, description and columns. |
+| `vector` | Each table's description embedded with `BAAI/bge-small-en-v1.5` (fastembed, ONNX, in-process, no API) and stored in **pgvector** on a free Neon Postgres. The question is embedded the same way and the nearest `VECTOR_TOP_K` tables are taken by cosine distance (`<=>`). |
+| `hybrid` | The keyword and vector rankings merged by reciprocal rank fusion, top `HYBRID_TOP_K`. |
+
+Every mode but `whole` adds the tables one foreign-key hop away so joins keep
+their partner table, and `vector` and `hybrid` fall back to the whole schema if
+the database or the model fails. The embeddings sync on first use: a table
+whose description changed is embedded again, one whose description did not is
+left alone (`schema_embeddings`, keyed by table and model, with a content hash).
+With `DATABASE_URL` unset they are kept in memory instead.
+
+How the four compare on the 70-question eval is in
+[evals/RETRIEVAL.md](evals/RETRIEVAL.md). The model is baked into the Docker
+image; loaded, it adds about 230 MB, and the API stays near 355 MB resident,
+inside a 512 MB free instance, because it embeds one text at a time on one
+thread.
 
 ## Hardening
 
@@ -242,7 +258,7 @@ app/
   config.py    settings loaded from env via pydantic-settings
   schema/      typed schema metadata + prompt rendering
   providers/   LLM adapters (google, groq, anthropic), catalog, router
-  retrieval/   choose which tables go in the prompt (whole-schema or keyword)
+  retrieval/   choose which tables go in the prompt (whole, keyword, vector, hybrid)
   pipeline/    generate -> validate -> repair loop and SQL validation
   story/       Learn page lesson generation, validation, and caching
   queue/       Redis Streams job queue: enqueue helpers and the worker

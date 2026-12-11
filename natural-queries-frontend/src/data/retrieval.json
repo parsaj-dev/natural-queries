@@ -1,0 +1,133 @@
+{
+  "run_at": "2026-12-11",
+  "model": "gemini-3.1-flash-lite",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "store": "pgvector",
+  "top_k": {
+    "vector": 5,
+    "hybrid": 3
+  },
+  "modes": [
+    {
+      "mode": "whole",
+      "title": "Whole schema",
+      "correct": 70,
+      "total": 70,
+      "dev": {
+        "correct": 50,
+        "total": 50
+      },
+      "holdout": {
+        "correct": 20,
+        "total": 20
+      },
+      "covered": 70,
+      "questions": 70,
+      "mean_tables": 17,
+      "mean_schema_chars": 11944,
+      "retrieval_median_ms": 0.0,
+      "median_latency_ms": 2688,
+      "needed_repair": 2,
+      "answered_by": {
+        "gemini-3.1-flash-lite": 44,
+        "gemini-3.5-flash-lite": 17,
+        "openai/gpt-oss-120b": 9
+      }
+    },
+    {
+      "mode": "keyword",
+      "title": "Keyword",
+      "correct": 70,
+      "total": 70,
+      "dev": {
+        "correct": 50,
+        "total": 50
+      },
+      "holdout": {
+        "correct": 20,
+        "total": 20
+      },
+      "covered": 70,
+      "questions": 70,
+      "mean_tables": 12.8,
+      "mean_schema_chars": 10250,
+      "retrieval_median_ms": 0.01,
+      "median_latency_ms": 2733,
+      "needed_repair": 2,
+      "answered_by": {
+        "gemini-3.1-flash-lite": 49,
+        "gemini-3.5-flash-lite": 18,
+        "openai/gpt-oss-120b": 1,
+        "qwen/qwen3.8-27b": 2
+      }
+    },
+    {
+      "mode": "vector",
+      "title": "Vector (pgvector)",
+      "correct": 69,
+      "total": 70,
+      "dev": {
+        "correct": 50,
+        "total": 50
+      },
+      "holdout": {
+        "correct": 19,
+        "total": 20
+      },
+      "covered": 70,
+      "questions": 70,
+      "mean_tables": 12.66,
+      "mean_schema_chars": 10079,
+      "retrieval_median_ms": 50.14,
+      "median_latency_ms": 1899,
+      "needed_repair": 2,
+      "answered_by": {
+        "gemini-3.1-flash-lite": 59,
+        "gemini-3.5-flash-lite": 10,
+        "qwen/qwen3.8-27b": 1
+      }
+    },
+    {
+      "mode": "hybrid",
+      "title": "Hybrid (keyword + vector)",
+      "correct": 70,
+      "total": 70,
+      "dev": {
+        "correct": 50,
+        "total": 50
+      },
+      "holdout": {
+        "correct": 20,
+        "total": 20
+      },
+      "covered": 70,
+      "questions": 70,
+      "mean_tables": 11.46,
+      "mean_schema_chars": 9662,
+      "retrieval_median_ms": 50.94,
+      "median_latency_ms": 1578,
+      "needed_repair": 2,
+      "answered_by": {
+        "gemini-3.1-flash-lite": 64,
+        "gemini-3.5-flash-lite": 5,
+        "openai/gpt-oss-120b": 1
+      }
+    }
+  ],
+  "ranking_recall": {
+    "keyword": {
+      "1": 47,
+      "2": 55,
+      "3": 63,
+      "4": 64,
+      "5": 65
+    },
+    "vector": {
+      "1": 54,
+      "2": 65,
+      "3": 66,
+      "4": 66,
+      "5": 67
+    }
+  }
+}

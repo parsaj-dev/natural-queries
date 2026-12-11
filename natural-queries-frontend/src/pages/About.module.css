@@ -165,6 +165,34 @@
   white-space: nowrap;
 }
 
+/* Several number columns: right-align all but the first. */
+.compare {
+  max-width: 40rem;
+}
+
+.compare th:not(:first-child),
+.compare td:not(:first-child) {
+  padding-left: 1rem;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare tr[data-live] td {
+  font-weight: 600;
+}
+
+.liveTag {
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--nq-pass);
+  border-radius: 999px;
+  color: var(--nq-pass);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 0.0625rem;
+}
+
 /* A short bar under each tally: its share of the category answered right. */
 .tally {
   display: inline-block;
