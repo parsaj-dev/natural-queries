@@ -34,3 +34,7 @@ services:
         sync: false
       - key: STORY_WORKER_EMBEDDED
         value: "true"
+      # Neon Postgres with pgvector, holding the schema embeddings for the
+      # vector and hybrid retrievers (free plan, Oregon). Set in the dashboard.
+      - key: DATABASE_URL
+        sync: false

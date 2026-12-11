@@ -142,6 +142,9 @@ class GenerateRequest(BaseModel):
     question: str
     model: str | None = None
     api_key: str | None = Field(default=None, alias="apiKey")
+    # Schema retrieval for this request; unset uses RETRIEVAL_MODE. Lets the eval
+    # score every mode against one deployment.
+    retrieval: Literal["whole", "keyword", "vector", "hybrid"] | None = None
 
 
 def _validate_generate_request(request: GenerateRequest) -> str:
@@ -172,7 +175,7 @@ async def generate(request: GenerateRequest) -> GenerationOutput:
             api_key=request.api_key,
             max_tokens=settings.max_output_tokens,
             use_cache=settings.cache_enabled,
-            retriever=get_retriever(settings.retrieval_mode),
+            retriever=get_retriever(request.retrieval or settings.retrieval_mode),
         )
     except GenerationFailedError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -197,7 +200,7 @@ async def generate_stream(request: GenerateRequest) -> StreamingResponse:
                 api_key=request.api_key,
                 max_tokens=settings.max_output_tokens,
                 use_cache=settings.cache_enabled,
-                retriever=get_retriever(settings.retrieval_mode),
+                retriever=get_retriever(request.retrieval or settings.retrieval_mode),
             ):
                 yield _sse_message(str(event["type"]), event)
         except GenerationFailedError as exc:

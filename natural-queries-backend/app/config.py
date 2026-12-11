@@ -53,10 +53,23 @@ class Settings(BaseSettings):
     # Reject questions longer than this many characters (bounds prompt size/cost).
     max_question_chars: int = 1000
 
-    # How much schema to put in the generation prompt: "whole" (the full schema,
-    # safe default since it is small) or "keyword" (retrieve only the tables a
-    # question seems to need, cheaper but lossier). See app/retrieval/.
+    # How much schema to put in the generation prompt: "whole" (the full schema),
+    # "keyword" (word overlap), "vector" (embedding search in pgvector) or
+    # "hybrid" (keyword and vector rankings fused). A request may pick its own.
+    # See app/retrieval/ and evals/RETRIEVAL.md for how they compare.
     retrieval_mode: str = "whole"
+
+    # Tables the vector and hybrid retrievers keep before adding foreign-key
+    # neighbours. Chosen on the eval's dev split only.
+    retrieval_top_k: int = 3
+
+    # Postgres with pgvector for the schema embeddings. Empty keeps them in memory.
+    database_url: str = ""
+
+    # fastembed model for the vector retrievers, and where its files are cached
+    # (the Docker image bakes them in so a cold start downloads nothing).
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_cache_dir: str = ""
 
     # Cache identical requests (same question/selection and model) so repeats are
     # instant and free. In-memory, per process.

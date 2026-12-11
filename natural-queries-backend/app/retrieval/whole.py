@@ -8,5 +8,7 @@ one) is a one-line change in the pipeline.
 
 
 class WholeSchemaRetriever:
+    mode = "whole"
+
     def select(self, question: str) -> list[str] | None:
         return None

@@ -6,14 +6,15 @@ connect to by foreign key so joins still work. Returns ``None`` (meaning "use th
 whole schema") when nothing matches, so a vague question never ends up with an
 empty prompt.
 
-This is intentionally simple. The whole-schema retriever is the default while the
-schema is small; this exists for when prompts grow or a larger schema is added.
+This is intentionally simple. ``evals/retrieval.py`` measures it against the
+whole schema and the embedding retrievers in ``vector.py``.
 """
 
 import re
 from functools import lru_cache
 
-from app.schema import Schema, get_schema
+from app.retrieval.documents import fk_neighbors
+from app.schema import get_schema
 
 # Common words that carry no schema signal.
 _STOPWORDS = {
@@ -84,34 +85,27 @@ def _table_tokens() -> dict[str, set[str]]:
     return index
 
 
-def _fk_neighbors(schema: Schema, tables: set[str]) -> set[str]:
-    """Tables reachable by one foreign-key hop from the given set, either way."""
-    neighbors: set[str] = set()
-    for table in schema.tables:
-        for fk in table.foreign_keys:
-            if table.name in tables:
-                neighbors.add(fk.references_table)
-            if fk.references_table in tables:
-                neighbors.add(table.name)
-    return neighbors
-
-
 class KeywordRetriever:
+    mode = "keyword"
+
     def __init__(self, *, top_k: int = 6):
         self.top_k = top_k
 
-    def select(self, question: str) -> list[str] | None:
+    def rank(self, question: str) -> list[tuple[str, int]]:
+        """Tables with at least one shared word, most overlap first."""
         question_tokens = _tokenize(question) - _STOPWORDS
         if not question_tokens:
-            return None
-
+            return []
         index = _table_tokens()
         scored = [(name, len(question_tokens & tokens)) for name, tokens in index.items()]
         hits = [(name, score) for name, score in scored if score > 0]
+        hits.sort(key=lambda item: item[1], reverse=True)
+        return hits
+
+    def select(self, question: str) -> list[str] | None:
+        hits = self.rank(question)
         if not hits:
             return None
-
-        hits.sort(key=lambda item: item[1], reverse=True)
         selected = {name for name, _ in hits[: self.top_k]}
-        selected |= _fk_neighbors(get_schema(), selected)
+        selected |= fk_neighbors(get_schema(), selected)
         return sorted(selected)

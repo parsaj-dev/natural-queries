@@ -81,7 +81,9 @@ def run_query(con: duckdb.DuckDBPyConnection, sql: str) -> list[tuple]:
         timer.cancel()
 
 
-def ask(client: httpx.Client, api: str, question: str, model: str | None) -> dict:
+def ask(
+    client: httpx.Client, api: str, question: str, model: str | None, retrieval: str | None = None
+) -> dict:
     """POST /generate, waiting out rate limits and cold starts.
 
     Returns the response body with an added ``http_status``. A 422 is a real
@@ -90,6 +92,8 @@ def ask(client: httpx.Client, api: str, question: str, model: str | None) -> dic
     payload: dict[str, str] = {"question": question}
     if model:
         payload["model"] = model
+    if retrieval:
+        payload["retrieval"] = retrieval
     last = {"http_status": 0, "detail": "no response"}
     for attempt in range(4):
         try:
@@ -228,6 +232,11 @@ def main() -> int:
     parser.add_argument("--out", type=Path, help="write the full results as JSON")
     parser.add_argument("--only", help="comma-separated question ids")
     parser.add_argument("--split", choices=SPLITS, help="run one split only")
+    parser.add_argument(
+        "--retrieval",
+        choices=["whole", "keyword", "vector", "hybrid"],
+        help="schema retrieval mode for every request (default: the API's own)",
+    )
     parser.add_argument("--check", action="store_true", help="only run the reference queries")
     parser.add_argument("--rescore", type=Path, help="score a saved run again, in place")
     args = parser.parse_args()
@@ -259,7 +268,7 @@ def main() -> int:
             if index:
                 time.sleep(SECONDS_BETWEEN_REQUESTS)
             started = time.perf_counter()
-            answer = ask(client, api, question["question"], args.model)
+            answer = ask(client, api, question["question"], args.model, args.retrieval)
             latency_ms = round((time.perf_counter() - started) * 1000)
             record = {**evaluate(con, question, answer), "latency_ms": latency_ms}
             records.append(record)
@@ -275,6 +284,7 @@ def main() -> int:
             "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
             "api": api,
             "requested_model": args.model,
+            "retrieval": args.retrieval,
             "commit": _git_commit(),
             "summary": summary,
             "results": records,
