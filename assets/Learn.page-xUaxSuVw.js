@@ -1,4 +1,4 @@
-import{h as d,j as e,S as Ve,P as Je,B as A}from"./mantine-CUZ7vpQf.js";import{b as ye,A as ge,a as Qe,f as Xe}from"./client-BZ-cGn7S.js";import{c as Z,i as Ze,f as et,w as tt,R as st,b as nt}from"./format-Bc10OPec.js";import{f as ot,c as rt,a as at,b as lt,I as ct,S as it,t as dt,e as ut}from"./formatSql-M_jLVH53.js";import{u as ht}from"./index-DVylo8Na.js";import{u as pt}from"./react-vendor-DTW9X2MF.js";import{c as Oe}from"./createReactComponent-B2LjRXc3.js";import{I as mt}from"./IconArrowRight-CeNtP4Lz.js";/**
+import{h as d,j as e,S as Ve,P as Je,B as A}from"./mantine-CUZ7vpQf.js";import{b as ye,A as ge,a as Qe,f as Xe}from"./client-BZ-cGn7S.js";import{c as Z,i as Ze,f as et,w as tt,R as st,b as nt}from"./format-Bc10OPec.js";import{f as ot,c as rt,a as at,b as lt,I as ct,S as it,t as dt,e as ut}from"./formatSql-M_jLVH53.js";import{u as ht}from"./index-C1Utxj3d.js";import{u as pt}from"./react-vendor-DTW9X2MF.js";import{c as Oe}from"./createReactComponent-B2LjRXc3.js";import{I as mt}from"./IconArrowRight-CeNtP4Lz.js";/**
  * @license @tabler/icons-react v3.44.0 - MIT
  *
  * This source code is licensed under the MIT license.
