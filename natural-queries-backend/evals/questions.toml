@@ -1,0 +1,704 @@
+# The accuracy eval's fixed question set.
+#
+# Each entry is a question a person might type, plus the reference SQL that
+# answers it. The runner asks the API for SQL, runs both queries against the
+# real Parquet data and compares the result sets (see evals/README.md).
+#
+# Rules for adding a question:
+# - It must have one defensible answer. If two careful analysts could disagree
+#   (NULL group kept or dropped, "domestic" meaning one category or two), spell
+#   the choice out in the question.
+# - Top-N questions must not have a tie at the cut-off. `python -m evals.run
+#   --check` prints every reference result so this can be eyeballed.
+# - The reference returns only the columns that carry the answer. Extra columns
+#   in the generated query are allowed; missing ones are not.
+# - None of these questions may appear in the prompt's worked examples.
+
+# --- basic: one table, one filter or one aggregate ---------------------------
+
+[[question]]
+id = "wells-total"
+category = "basic"
+question = "How many wells are in the database?"
+sql = "SELECT count(*) FROM Wells"
+
+[[question]]
+id = "artesian-reports"
+category = "basic"
+question = "How many well reports recorded artesian flow?"
+sql = "SELECT count(*) FROM Well_Reports WHERE Artesian_Flow_Flag"
+
+[[question]]
+id = "active-drillers"
+category = "basic"
+question = "How many drillers are currently active?"
+sql = "SELECT count(*) FROM Drillers WHERE Is_Active_Flag"
+
+[[question]]
+id = "cable-tool-reports"
+category = "basic"
+question = "How many well reports used the Cable Tool drilling method?"
+sql = "SELECT count(*) FROM Well_Reports WHERE Drilling_Method = 'Cable Tool'"
+
+[[question]]
+id = "meridian-5-wells"
+category = "basic"
+question = "How many wells are located west of the 5th meridian?"
+sql = "SELECT count(*) FROM Wells WHERE Meridian = '5'"
+
+[[question]]
+id = "water-bearing-layers"
+category = "basic"
+question = "How many lithology layers were logged as water bearing?"
+sql = "SELECT count(*) FROM Lithologies WHERE Water_Bearing"
+
+[[question]]
+id = "log-types"
+category = "basic"
+question = "List the distinct types of geophysical log."
+sql = "SELECT DISTINCT Log_Type FROM Geophysical_Logs"
+
+[[question]]
+id = "far-north-wells"
+category = "basic"
+question = "How many wells sit north of 58 degrees latitude?"
+sql = "SELECT count(*) FROM Wells WHERE Latitude > 58"
+
+[[question]]
+id = "deep-reports"
+category = "basic"
+question = "How many well reports have a total depth drilled greater than 300 feet?"
+sql = "SELECT count(*) FROM Well_Reports WHERE Total_Depth_Drilled > 300"
+
+# --- aggregate: grouping, HAVING, ratios --------------------------------------
+
+[[question]]
+id = "type-of-work-top5"
+category = "aggregate"
+question = "What are the five most common types of work on well reports, and how many reports does each have?"
+sql = """
+SELECT Type_of_Work, count(*) AS reports
+FROM Well_Reports
+GROUP BY Type_of_Work
+ORDER BY reports DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "materials-top5"
+category = "aggregate"
+question = "Which five materials appear most often in the lithology records, and how many times each?"
+sql = """
+SELECT Material, count(*) AS layers
+FROM Lithologies
+GROUP BY Material
+ORDER BY layers DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "casing-top3"
+category = "aggregate"
+question = "What are the three most common casing materials and their report counts, ignoring reports with no casing material recorded?"
+sql = """
+SELECT Casing_Material, count(*) AS reports
+FROM Well_Reports
+WHERE Casing_Material IS NOT NULL
+GROUP BY Casing_Material
+ORDER BY reports DESC
+LIMIT 3
+"""
+
+[[question]]
+id = "avg-static-level"
+category = "aggregate"
+question = "What is the average static water level across all pump tests?"
+sql = "SELECT avg(Static_Water_Level) FROM Pump_Tests"
+
+[[question]]
+id = "methods-over-20k"
+category = "aggregate"
+question = "Which drilling methods have more than 20,000 well reports?"
+sql = """
+SELECT Drilling_Method
+FROM Well_Reports
+GROUP BY Drilling_Method
+HAVING count(*) > 20000
+"""
+
+[[question]]
+id = "pump-installed-share"
+category = "aggregate"
+question = "What percentage of well reports have a pump installed?"
+sql = "SELECT 100.0 * count(*) FILTER (WHERE Pump_Installed_Flag) / count(*) FROM Well_Reports"
+
+[[question]]
+id = "elevation-stats"
+category = "aggregate"
+question = "What are the minimum, maximum and average elevation of wells that have an elevation recorded?"
+sql = "SELECT min(Elevation), max(Elevation), avg(Elevation) FROM Wells WHERE Elevation IS NOT NULL"
+
+[[question]]
+id = "avg-depth-by-use-top5"
+category = "aggregate"
+question = "For the five well uses with the most reports, what is the average total depth drilled?"
+sql = """
+SELECT Well_Use, avg(Total_Depth_Drilled) AS avg_depth
+FROM Well_Reports
+GROUP BY Well_Use
+ORDER BY count(*) DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "water-bearing-material"
+category = "aggregate"
+question = "What is the most common material among water-bearing lithology layers?"
+sql = """
+SELECT Material
+FROM Lithologies
+WHERE Water_Bearing
+GROUP BY Material
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "meridian-summary"
+category = "aggregate"
+question = "For each meridian, how many wells are there and what is their average elevation?"
+sql = """
+SELECT Meridian, count(*) AS wells, avg(Elevation) AS avg_elevation
+FROM Wells
+GROUP BY Meridian
+"""
+
+# --- join: two or more tables -------------------------------------------------
+
+[[question]]
+id = "top-driller"
+category = "join"
+question = "Which driller has filed the most well reports? Give their first name, last name and the number of reports."
+sql = """
+SELECT d.First_Name, d.Last_Name, count(*) AS reports
+FROM Well_Reports r
+JOIN Drillers d ON d.Driller_ID = r.Driller_ID
+GROUP BY d.Driller_ID, d.First_Name, d.Last_Name
+ORDER BY reports DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "top-companies"
+category = "join"
+question = "Which five drilling companies have filed the most well reports? Show each company name with its report count."
+sql = """
+SELECT c.Company_Name, count(*) AS reports
+FROM Well_Reports r
+JOIN Drilling_Companies c ON c.Drilling_Company_ID = r.Drilling_Company_ID
+GROUP BY c.Drilling_Company_ID, c.Company_Name
+ORDER BY reports DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "analyses-meridian-6"
+category = "join"
+question = "How many chemical analyses were done on wells west of the 6th meridian?"
+sql = """
+SELECT count(*)
+FROM Chemical_Analysis ca
+JOIN Wells w ON w.Well_ID = ca.Well_ID
+WHERE w.Meridian = '6'
+"""
+
+[[question]]
+id = "multi-report-wells"
+category = "join"
+question = "How many wells have more than one well report?"
+sql = """
+SELECT count(*)
+FROM (SELECT Well_ID FROM Well_Reports GROUP BY Well_ID HAVING count(*) > 1)
+"""
+
+[[question]]
+id = "red-deer-companies"
+category = "join"
+question = "List the names of the drilling companies based in Red Deer."
+sql = "SELECT Company_Name FROM Drilling_Companies WHERE upper(City) = 'RED DEER'"
+
+[[question]]
+id = "irrigation-pump-tests"
+category = "join"
+question = "How many pump tests were run on reports whose well use is Irrigation?"
+sql = """
+SELECT count(*)
+FROM Pump_Tests p
+JOIN Well_Reports r ON r.Well_Report_ID = p.Well_Report_ID
+WHERE r.Well_Use = 'Irrigation'
+"""
+
+[[question]]
+id = "top-sampled-wells"
+category = "join"
+question = "Which five wells have the most chemical analyses? Show the well id and the number of analyses."
+sql = """
+SELECT Well_ID, count(*) AS analyses
+FROM Chemical_Analysis
+GROUP BY Well_ID
+ORDER BY analyses DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "gas-by-method"
+category = "join"
+question = "For reports that encountered gas, how many are there for each drilling method? Leave out reports with no method recorded."
+sql = """
+SELECT Drilling_Method, count(*) AS reports
+FROM Well_Reports
+WHERE Encounter_Gas_Flag AND Drilling_Method IS NOT NULL
+GROUP BY Drilling_Method
+"""
+
+[[question]]
+id = "municipal-screens"
+category = "join"
+question = "How many screen intervals were installed on reports whose well use is Municipal?"
+sql = """
+SELECT count(*)
+FROM Screens s
+JOIN Well_Reports r ON r.Well_Report_ID = s.Well_Report_ID
+WHERE r.Well_Use = 'Municipal'
+"""
+
+[[question]]
+id = "idle-drillers"
+category = "join"
+question = "How many drillers have never filed a well report?"
+sql = """
+SELECT count(*)
+FROM Drillers d
+WHERE NOT EXISTS (SELECT 1 FROM Well_Reports r WHERE r.Driller_ID = d.Driller_ID)
+"""
+
+[[question]]
+id = "tested-and-sampled-wells"
+category = "join"
+question = "How many wells have both a pump test and a chemical analysis?"
+sql = """
+SELECT count(*)
+FROM (
+  SELECT r.Well_ID
+  FROM Pump_Tests p
+  JOIN Well_Reports r ON r.Well_Report_ID = p.Well_Report_ID
+  INTERSECT
+  SELECT Well_ID FROM Chemical_Analysis
+)
+"""
+
+# --- date: bucketing and arithmetic on timestamps ------------------------------
+
+[[question]]
+id = "reports-by-decade"
+category = "date"
+question = "How many well reports finished drilling in each decade? Leave out reports with no drilling end date."
+sql = """
+SELECT (year(Drilling_End_Date) // 10) * 10 AS decade, count(*) AS reports
+FROM Well_Reports
+WHERE Drilling_End_Date IS NOT NULL
+GROUP BY decade
+"""
+
+[[question]]
+id = "reports-1985"
+category = "date"
+question = "How many well reports finished drilling in 1985?"
+sql = "SELECT count(*) FROM Well_Reports WHERE year(Drilling_End_Date) = 1985"
+
+[[question]]
+id = "busiest-year"
+category = "date"
+question = "In which year did the most well reports finish drilling?"
+sql = """
+SELECT year(Drilling_End_Date) AS yr
+FROM Well_Reports
+WHERE Drilling_End_Date IS NOT NULL
+GROUP BY yr
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "samples-1990s"
+category = "date"
+question = "How many water samples were collected in the 1990s?"
+sql = """
+SELECT count(*)
+FROM Chemical_Analysis
+WHERE Sample_Date >= TIMESTAMP '1990-01-01' AND Sample_Date < TIMESTAMP '2000-01-01'
+"""
+
+[[question]]
+id = "avg-drilling-days"
+category = "date"
+question = "What is the average number of days between drilling start and drilling end, for reports that have both dates?"
+sql = """
+SELECT avg(date_diff('day', Drilling_Start_Date, Drilling_End_Date))
+FROM Well_Reports
+WHERE Drilling_Start_Date IS NOT NULL AND Drilling_End_Date IS NOT NULL
+"""
+
+[[question]]
+id = "received-2015-monthly"
+category = "date"
+question = "How many well reports were received in each month of 2015?"
+sql = """
+SELECT count(*) AS reports
+FROM Well_Reports
+WHERE year(Date_Received) = 2015
+GROUP BY month(Date_Received)
+"""
+
+[[question]]
+id = "deepest-year"
+category = "date"
+question = "Which drilling end year has the highest average total depth drilled, counting only years with at least 1000 reports?"
+sql = """
+SELECT year(Drilling_End_Date) AS yr
+FROM Well_Reports
+WHERE Drilling_End_Date IS NOT NULL
+GROUP BY yr
+HAVING count(*) >= 1000
+ORDER BY avg(Total_Depth_Drilled) DESC
+LIMIT 1
+"""
+
+# --- domain: needs the water chemistry model or the awkward column names -------
+
+[[question]]
+id = "nitrate-readings"
+category = "domain"
+question = "How many nitrate readings are there?"
+sql = "SELECT count(*) FROM Analysis_Items WHERE Element_Symbol = 'NO3'"
+
+[[question]]
+id = "avg-ph"
+category = "domain"
+question = "What is the average pH across all readings?"
+sql = "SELECT avg(Value) FROM Analysis_Items WHERE Element_Symbol = 'PH'"
+
+[[question]]
+id = "avg-iron"
+category = "domain"
+question = "What is the average iron concentration across all lab iron readings?"
+sql = "SELECT avg(Value) FROM Analysis_Items WHERE Element_Symbol = 'FE'"
+
+[[question]]
+id = "high-chloride-wells"
+category = "domain"
+question = "How many distinct wells have had a chloride reading above 1000 mg/L?"
+sql = """
+SELECT count(DISTINCT ca.Well_ID)
+FROM Analysis_Items ai
+JOIN Chemical_Analysis ca ON ca.Chemical_Analysis_ID = ai.Chemical_Analysis_ID
+WHERE ai.Element_Symbol = 'CL' AND ai.Value > 1000
+"""
+
+[[question]]
+id = "max-fluoride-well"
+category = "domain"
+question = "What is the highest fluoride reading, and which well id did it come from?"
+sql = """
+SELECT ca.Well_ID, ai.Value
+FROM Analysis_Items ai
+JOIN Chemical_Analysis ca ON ca.Chemical_Analysis_ID = ai.Chemical_Analysis_ID
+WHERE ai.Element_Symbol = 'F'
+ORDER BY ai.Value DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "deep-perforations"
+category = "domain"
+question = "How many perforation intervals start deeper than 100 feet?"
+sql = 'SELECT count(*) FROM Perforations WHERE "From" > 100'
+
+[[question]]
+id = "total-screen-length"
+category = "domain"
+question = "What is the total length of screen installed across all screen intervals, in feet?"
+sql = 'SELECT sum("To" - "From") FROM Screens'
+
+[[question]]
+id = "sodium-by-lab"
+category = "domain"
+question = "What is the average sodium reading for samples analysed by the laboratory with code AE?"
+# A few rows spell the code 'ae'. They are the same laboratory, so they count.
+sql = """
+SELECT avg(ai.Value)
+FROM Analysis_Items ai
+JOIN Chemical_Analysis ca ON ca.Chemical_Analysis_ID = ai.Chemical_Analysis_ID
+WHERE ai.Element_Symbol = 'NA' AND upper(ca.Laboratory) = 'AE'
+"""
+
+# --- advanced: CTEs, medians, ratios per group ---------------------------------
+
+[[question]]
+id = "median-new-well-depth"
+category = "advanced"
+question = "What is the median total depth drilled for reports whose type of work is New Well?"
+sql = "SELECT median(Total_Depth_Drilled) FROM Well_Reports WHERE Type_of_Work = 'New Well'"
+
+[[question]]
+id = "deepest-company"
+category = "advanced"
+question = "Among drilling companies with at least 100 well reports, which one has the greatest average total depth drilled? Give the company name."
+sql = """
+SELECT c.Company_Name
+FROM Well_Reports r
+JOIN Drilling_Companies c ON c.Drilling_Company_ID = r.Drilling_Company_ID
+GROUP BY c.Drilling_Company_ID, c.Company_Name
+HAVING count(*) >= 100
+ORDER BY avg(r.Total_Depth_Drilled) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "water-bearing-share-by-material"
+category = "advanced"
+question = "For each of the five most common lithology materials, what percentage of its layers are water bearing?"
+sql = """
+SELECT Material, 100.0 * count(*) FILTER (WHERE Water_Bearing) / count(*) AS pct_water_bearing
+FROM Lithologies
+GROUP BY Material
+ORDER BY count(*) DESC
+LIMIT 5
+"""
+
+[[question]]
+id = "drawdown-by-removal"
+category = "advanced"
+question = "For pump tests where both levels are recorded, what is the average drawdown (end water level minus static water level) for each of the water removal types Air, Pump and Bailer?"
+sql = """
+SELECT Water_Removal_Type, avg(End_Water_Level - Static_Water_Level) AS avg_drawdown
+FROM Pump_Tests
+WHERE Water_Removal_Type IN ('Air', 'Pump', 'Bailer')
+  AND End_Water_Level IS NOT NULL AND Static_Water_Level IS NOT NULL
+GROUP BY Water_Removal_Type
+"""
+
+[[question]]
+id = "layers-per-report"
+category = "advanced"
+question = "Among well reports that have at least one lithology layer, what is the average number of layers per report?"
+sql = """
+SELECT avg(n)
+FROM (SELECT count(*) AS n FROM Lithologies GROUP BY Well_Report_ID)
+"""
+
+# --- holdout -------------------------------------------------------------------
+# Written after the first run of the questions above and before any prompt
+# change made in response to it. The prompt is never tuned against these, so
+# they show whether a fix generalises or only memorises the dev questions.
+
+[[question]]
+id = "h-active-companies"
+category = "basic"
+split = "holdout"
+question = "How many drilling companies are currently active?"
+sql = "SELECT count(*) FROM Drilling_Companies WHERE Is_Active_Flag"
+
+[[question]]
+id = "h-calgary-owners"
+category = "basic"
+split = "holdout"
+question = "How many well owner records have Calgary as the city?"
+sql = "SELECT count(*) FROM Well_Owners WHERE upper(City) = 'CALGARY'"
+
+[[question]]
+id = "h-top-method"
+category = "aggregate"
+split = "holdout"
+question = "What is the single most common drilling method?"
+sql = """
+SELECT Drilling_Method
+FROM Well_Reports
+GROUP BY Drilling_Method
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "h-top-colour"
+category = "aggregate"
+split = "holdout"
+question = "Which lithology colour is logged most often, ignoring layers with no colour?"
+sql = """
+SELECT Colour
+FROM Lithologies
+WHERE Colour IS NOT NULL
+GROUP BY Colour
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "h-use-depth-summary"
+category = "aggregate"
+split = "holdout"
+question = "For the well uses Domestic, Stock and Industrial, how many reports does each have and what is its average finished well depth?"
+sql = """
+SELECT Well_Use, count(*) AS reports, avg(Finished_Well_Depth) AS avg_finished_depth
+FROM Well_Reports
+WHERE Well_Use IN ('Domestic', 'Stock', 'Industrial')
+GROUP BY Well_Use
+"""
+
+[[question]]
+id = "h-avg-borehole-diameter"
+category = "aggregate"
+split = "holdout"
+question = "What is the average borehole diameter?"
+sql = "SELECT avg(Diameter) FROM Boreholes"
+
+[[question]]
+id = "h-high-rate-tests"
+category = "basic"
+split = "holdout"
+question = "How many pump tests have a water removal rate above 100?"
+sql = "SELECT count(*) FROM Pump_Tests WHERE Water_Removal_Rate > 100"
+
+[[question]]
+id = "h-top-seal-types"
+category = "aggregate"
+split = "holdout"
+question = "What are the three most common types of other seal, and how many of each are there?"
+sql = """
+SELECT Other_Seal_Type, count(*) AS seals
+FROM Other_Seals
+GROUP BY Other_Seal_Type
+ORDER BY seals DESC
+LIMIT 3
+"""
+
+[[question]]
+id = "h-logs-taken-share"
+category = "aggregate"
+split = "holdout"
+question = "For each geophysical log type, what percentage of its records were actually taken?"
+sql = """
+SELECT Log_Type, 100.0 * count(*) FILTER (WHERE Log_Taken_Flag) / count(*) AS pct_taken
+FROM Geophysical_Logs
+GROUP BY Log_Type
+"""
+
+[[question]]
+id = "h-top-laboratory"
+category = "aggregate"
+split = "holdout"
+question = "Which laboratory code has analysed the most samples?"
+sql = """
+SELECT Laboratory
+FROM Chemical_Analysis
+GROUP BY Laboratory
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "h-edmonton-owner-wells"
+category = "join"
+split = "holdout"
+question = "How many distinct wells have an owner whose city is Edmonton?"
+sql = "SELECT count(DISTINCT Well_ID) FROM Well_Owners WHERE upper(City) = 'EDMONTON'"
+
+[[question]]
+id = "h-alken-reports"
+category = "join"
+split = "holdout"
+question = "How many well reports were filed by Alken Basin Drilling Ltd.?"
+sql = """
+SELECT count(*)
+FROM Well_Reports r
+JOIN Drilling_Companies c ON c.Drilling_Company_ID = r.Drilling_Company_ID
+WHERE upper(c.Company_Name) = 'ALKEN BASIN DRILLING LTD.'
+"""
+
+[[question]]
+id = "h-heavily-sampled-wells"
+category = "join"
+split = "holdout"
+question = "How many wells have had more than 10 chemical analyses?"
+sql = """
+SELECT count(*)
+FROM (SELECT Well_ID FROM Chemical_Analysis GROUP BY Well_ID HAVING count(*) > 10)
+"""
+
+[[question]]
+id = "h-readings-per-test"
+category = "advanced"
+split = "holdout"
+question = "Among pump tests that have at least one reading, what is the average number of readings per test?"
+sql = """
+SELECT avg(n)
+FROM (SELECT count(*) AS n FROM Pump_Test_Items GROUP BY Pump_Test_ID)
+"""
+
+[[question]]
+id = "h-samples-by-decade"
+category = "date"
+split = "holdout"
+question = "How many chemical analyses were sampled in each decade? Leave out analyses with no sample date."
+sql = """
+SELECT (year(Sample_Date) // 10) * 10 AS decade, count(*) AS analyses
+FROM Chemical_Analysis
+WHERE Sample_Date IS NOT NULL
+GROUP BY decade
+"""
+
+[[question]]
+id = "h-plastic-since-2001"
+category = "date"
+split = "holdout"
+question = "How many well reports with Plastic casing finished drilling in 2001 or later?"
+sql = """
+SELECT count(*)
+FROM Well_Reports
+WHERE Casing_Material = 'Plastic' AND year(Drilling_End_Date) >= 2001
+"""
+
+[[question]]
+id = "h-busiest-test-year"
+category = "date"
+split = "holdout"
+question = "In which year were the most pump tests carried out, going by test date?"
+sql = """
+SELECT year(Test_Date) AS yr
+FROM Pump_Tests
+WHERE Test_Date IS NOT NULL
+GROUP BY yr
+ORDER BY count(*) DESC
+LIMIT 1
+"""
+
+[[question]]
+id = "h-avg-calcium"
+category = "domain"
+split = "holdout"
+question = "What is the average calcium reading?"
+sql = "SELECT avg(Value) FROM Analysis_Items WHERE Element_Symbol = 'CA'"
+
+[[question]]
+id = "h-deepest-gravel"
+category = "domain"
+split = "holdout"
+question = "What is the greatest depth at which a layer of Gravel was logged?"
+sql = "SELECT max(Depth) FROM Lithologies WHERE Material = 'Gravel'"
+
+[[question]]
+id = "h-wide-perforations"
+category = "domain"
+split = "holdout"
+question = "How many perforation intervals are longer than 10 feet from start to end?"
+sql = 'SELECT count(*) FROM Perforations WHERE "To" - "From" > 10'
