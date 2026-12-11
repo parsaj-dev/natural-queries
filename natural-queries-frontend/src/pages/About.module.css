@@ -1,29 +1,62 @@
 .page {
-  max-width: 46rem;
-  padding: clamp(2rem, 6vw, 4.5rem) 0 4rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) 0 4rem;
   line-height: 1.6;
+}
+
+.page > .eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nq-people);
 }
 
 .headline {
   margin: 0;
-  font-size: clamp(2rem, 5.2vw, 3.75rem);
+  max-width: 22ch;
+  font-size: clamp(1.875rem, 4vw, 2.875rem);
   font-weight: 700;
   font-stretch: 122%;
-  line-height: 1.04;
+  line-height: 1.05;
   letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.lede {
+.page > .lede {
   margin: 1.25rem 0 0;
-  font-size: 1.125rem;
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   color: var(--nq-ink-soft);
 }
 
-.page h2 {
-  margin: 3rem 0 0.75rem;
-  font-size: 1.375rem;
+/* Each section: its heading in a rail on the left, the body beside it. */
+.section {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0 3rem;
+  padding: 2.5rem 0 1.5rem;
+  border-top: 1px solid var(--nq-line);
+}
+
+.section h2 {
+  position: sticky;
+  top: 5.5rem;
+  align-self: start;
+  margin: 0;
+  font-size: 1.25rem;
   font-stretch: 110%;
+  line-height: 1.25;
   letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.body {
+  min-width: 0;
+  max-width: 46rem;
 }
 
 .page p,
@@ -47,18 +80,30 @@
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 2.5rem 0 0;
-  border-top: 1px solid var(--nq-line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 2.5rem 0 3rem;
 }
 
 .facts > div {
-  padding: 1rem 1rem 1rem 0;
-  border-bottom: 1px solid var(--nq-line);
+  padding: 1rem 1.5rem 0 0;
+  border-top: 2px solid var(--nq-ink);
+}
+
+.facts > div:nth-child(2) {
+  border-top-color: var(--nq-people);
+}
+
+.facts > div:nth-child(3) {
+  border-top-color: var(--nq-samples);
+}
+
+.facts > div:nth-child(4) {
+  border-top-color: var(--nq-core);
 }
 
 .facts dt {
-  font-size: 1.625rem;
+  font-size: clamp(1.625rem, 2.6vw, 2.125rem);
+  line-height: 1.15;
   font-weight: 700;
   font-stretch: 115%;
   letter-spacing: -0.02em;
@@ -120,6 +165,17 @@
   white-space: nowrap;
 }
 
+/* A short bar under each tally: its share of the category answered right. */
+.tally {
+  display: inline-block;
+  min-width: 6rem;
+  padding-bottom: 0.25rem;
+  background:
+    linear-gradient(var(--nq-pass), var(--nq-pass)) left bottom / var(--nq-share) 3px no-repeat,
+    linear-gradient(var(--nq-line), var(--nq-line)) left bottom / 100% 3px no-repeat;
+  font-variant-numeric: tabular-nums;
+}
+
 .lanes {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -129,27 +185,49 @@
 
 .laneHead {
   padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--nq-ink);
+  border-bottom: 2px solid var(--nq-core);
   font-weight: 650;
 }
 
 .laneHead[data-where='api'] {
   grid-column: 2;
+  border-bottom-color: var(--nq-people);
 }
 
 .step {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.25rem;
   padding: 0.75rem 0.875rem;
-  border-left: 3px solid var(--nq-blue);
+  border: 1px solid var(--nq-line);
+  border-left: 3px solid var(--nq-core);
+  border-radius: 0 6px 6px 0;
   background: var(--nq-surface);
+  box-shadow: var(--nq-shadow);
   font-size: 0.9375rem;
   line-height: 1.45;
 }
 
-.step span {
+.step strong {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.step > span {
   color: var(--nq-ink-soft);
+}
+
+.stepNumber {
+  flex: none;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--nq-core);
+}
+
+.step[data-where='api'] .stepNumber {
+  color: var(--nq-people);
 }
 
 .step[data-where='browser'] {
@@ -158,13 +236,55 @@
 
 .step[data-where='api'] {
   grid-column: 2;
-  border-left-color: var(--nq-sand);
+  border-left-color: var(--nq-people);
+}
+
+@media (max-width: 64em) {
+  .section {
+    grid-template-columns: 1fr;
+  }
+
+  .section h2 {
+    position: static;
+    margin-bottom: 0.875rem;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0;
+  }
 }
 
 @media (max-width: 36em) {
-  .facts {
-    grid-template-columns: 1fr;
+  .facts dt {
+    font-size: 1.1875rem;
+    white-space: nowrap;
   }
+
+  /* Two lanes are too narrow on a phone: one column, each step says where it runs. */
+  .laneHead {
+    display: none;
+  }
+
+  .step[data-where='browser'],
+  .step[data-where='api'] {
+    grid-column: 1 / -1;
+  }
+
+  .step::before {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--nq-core);
+    content: 'In your browser';
+  }
+
+  .step[data-where='api']::before {
+    color: var(--nq-people);
+    content: 'The API';
+  }
+
 
   .lanes {
     gap: 0.5rem 0.75rem;
