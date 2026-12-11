@@ -34,4 +34,12 @@ describe('formatCell', () => {
   it('serializes objects, converting nested BigInt', () => {
     expect(formatCell({ n: 5n }, 'Struct')).toBe('{"n":"5"}');
   });
+
+  it('rounds float tails for display and keeps them when asked for exact values', () => {
+    expect(formatCell(213.91212121212124, 'Float64')).toBe('213.9121');
+    expect(formatCell(0.30000000000000004, 'Float64')).toBe('0.3');
+    expect(formatCell(0.000012345, 'Float64')).toBe('0.0000123');
+    expect(formatCell(42, 'Float64')).toBe('42');
+    expect(formatCell(213.91212121212124, 'Float64', { exact: true })).toBe('213.91212121212124');
+  });
 });

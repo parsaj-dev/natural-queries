@@ -78,6 +78,13 @@ Hard requirements for every "solution":
 - Double-quote identifiers that are SQL keywords, such as "From" and "To".
 - Always add a LIMIT (50 or less) unless the query is a single aggregate that
   returns one row. This keeps the lesson's result sets small.
+- A query with a LIMIT must have an ORDER BY that settles exactly which rows
+  come back (end it with a unique column such as Well_ID to break ties). The
+  student's answer is graded by comparing its rows with yours, so "any 10 rows"
+  cannot be graded. Say in the task how the rows should be ordered and how many
+  to return.
+- Depths and elevations are recorded in feet and diameters in inches. Never
+  describe them as metres.
 
 Make the scenarios specific and grounded in groundwater/water-quality work.
 Tie the chosen skills into the tasks. Respond with one JSON object and nothing

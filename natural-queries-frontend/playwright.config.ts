@@ -7,6 +7,10 @@ import { defineConfig, devices } from '@playwright/test';
 //
 // VITE_API_URL is set empty so the app calls the API on relative paths
 // (same-origin), which keeps route mocking simple (no CORS or preflight).
+// Set PLAYWRIGHT_CHROME_PATH to run against an installed Chrome instead of the
+// Chromium that Playwright downloads (which cannot run on NixOS, for one).
+const chromePath = process.env.PLAYWRIGHT_CHROME_PATH;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,6 +20,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
+    ...(chromePath ? { launchOptions: { executablePath: chromePath, args: ['--no-sandbox'] } } : {}),
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

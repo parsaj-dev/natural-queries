@@ -24,8 +24,8 @@ Pages:
       questions, the query log, the SQL (highlighted, editable), results that run
       automatically, row cap, timing, CSV download, real history in localStorage,
       shareable `?q=` link. Removes the mocked history and the dead Saved button.
-- [ ] **Learn** (`/learn`, replaces Story): same lessons, plainer names, same
-      grading, new layout.
+- [x] **Learn** (`/learn`, replaces Story): same lessons, plainer names, same
+      grading (extra columns now allowed), new layout, feedback inline.
 - [x] **How it works** (`/about`): the architecture, the measured accuracy, and
       the limits, stated plainly.
 - [x] API status: the free API sleeps; wake it on page load and say so while it

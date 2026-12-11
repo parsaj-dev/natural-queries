@@ -57,8 +57,8 @@ Two layers, because DuckDB-WASM (Web Worker + WASM) does not run in jsdom:
   client (mocked `fetch`), the grader's feedback branches (DuckDB layer mocked), and
   the `ResultsPanel` component. Fast, no browser. Run with `yarn test`. The render
   helper that wraps components in `MantineProvider` lives in `test-utils/`.
-- **Playwright** for the real flows in `e2e/`: the Playground (generate then run) and
-  Story mode (generate then grade). The backend is mocked per-test via request
+- **Playwright** for the real flows in `e2e/`: Ask (generate then run) and
+  Learn (write a lesson, then grade answers). The backend is mocked per-test via request
   interception, so no API keys are needed; the dev server serves the real Parquet so
   the in-browser SQL engine runs for real.
 
@@ -68,4 +68,6 @@ The E2E tests need the browser binary and the Parquet data present:
 npx playwright install chromium     # one-time browser download
 # ensure natural-queries-frontend/public/data/*.parquet exists (from the ETL)
 yarn test:e2e
+# or, with an installed Chrome instead of the download (needed on NixOS):
+PLAYWRIGHT_CHROME_PATH=/path/to/google-chrome yarn test:e2e
 ```

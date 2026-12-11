@@ -32,12 +32,12 @@ test('a question is drafted, checked, and run in the browser', async ({ page }) 
 
   // The streamed stages show up in the query log.
   await expect(page.getByText('It fits the schema')).toBeVisible();
-  await expect(page.getByLabel('SQL query, editable')).toHaveValue(/SELECT count\(\*\) AS well_count FROM Wells/);
+  await expect(page.getByLabel('SQL query, editable')).toHaveValue(/SELECT count\(\*\) AS well_count\s+FROM Wells/);
 
   // Real DuckDB-WASM runs it against the Parquet without a second click. The
   // first query also has to download and boot the wasm engine, so allow time.
   await expect(page.getByRole('columnheader', { name: 'well_count' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('1 row', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Results').getByText('1 row', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\?q=how\+many\+wells/);
 });
 

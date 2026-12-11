@@ -1,25 +1,50 @@
 import { expect, test } from '@playwright/test';
 import { PROVIDERS, STORY } from './fixtures';
 
-test('Learn page generates a lesson and grades a correct answer', async ({ page }) => {
+test('Learn page writes a lesson and grades answers inline', async ({ page }) => {
+  await page.route('**/health', (route) => route.fulfill({ json: { status: 'ok' } }));
   await page.route('**/providers', (route) => route.fulfill({ json: PROVIDERS }));
   await page.route('**/story', (route) => route.fulfill({ json: STORY }));
 
   await page.goto('/learn');
 
-  // Random Selection fills the required elements/skills, enabling generation.
-  // Both tab panels render the same buttons; the first (visible) one is fine.
-  await page.getByRole('button', { name: 'Pick for me' }).first().click();
-  await page.getByRole('button', { name: 'Write the lesson' }).first().click();
+  // Nothing is chosen yet, so the lesson cannot be written.
+  const write = page.getByRole('button', { name: 'Write the lesson' });
+  await expect(write).toBeDisabled();
+  await page.getByRole('button', { name: 'Pick for me' }).click();
+  await write.click();
 
-  await expect(page.getByText('List five wells by id.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test Lesson' })).toBeVisible();
+  await expect(page.getByText('List five wells by id.').last()).toBeVisible();
 
-  // Answer with the reference solution: grading runs both queries in DuckDB-WASM
-  // and compares result sets, so an exact match must grade as correct.
-  await page
-    .getByPlaceholder(/Write your SQL query here/i)
-    .fill('SELECT Well_ID FROM Wells LIMIT 5');
-  await page.getByRole('button', { name: 'Execute Query' }).click();
+  const editor = page.getByLabel('Your SQL query');
+  const check = page.getByRole('button', { name: 'Run and check' });
 
-  await expect(page.getByText('Correct!')).toBeVisible({ timeout: 30_000 });
+  // A query that does not run is reported next to the editor.
+  await editor.fill('SELECT nope FROM Wells');
+  await check.click();
+  await expect(page.getByText('DuckDB could not run this query.')).toBeVisible({ timeout: 60_000 });
+
+  // A wrong answer says so in the same place.
+  await editor.fill('SELECT Well_ID FROM Wells LIMIT 2');
+  await check.click();
+  await expect(page.getByText('Not yet.')).toBeVisible({ timeout: 30_000 });
+
+  // Grading runs both queries in DuckDB-WASM and compares result sets, so the
+  // reference query itself must grade as correct. An extra column is allowed.
+  await editor.fill('SELECT Well_ID, 1 AS extra FROM Wells LIMIT 5');
+  await check.click();
+  await expect(page.getByText('Correct.')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('1 of 1 solved')).toBeVisible();
+
+  // The hint and the reference query open in place.
+  await page.getByRole('button', { name: 'Show a hint' }).click();
+  await expect(page.getByText('Use the Wells table.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show the reference query' }).click();
+  await expect(page.getByText('Selects five well ids.')).toBeVisible();
+
+  // The lesson survives a reload.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Test Lesson' })).toBeVisible();
+  await expect(page.getByText('1 of 1 solved')).toBeVisible();
 });

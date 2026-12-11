@@ -26,7 +26,6 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@mantine/core": "^7.14.0",
     "@mantine/hooks": "^7.14.0",
-    "@mantine/notifications": "^7.14.0",
     "@tabler/icons-react": "^3.22.0",
     "apache-arrow": "^17.0.0",
     "mermaid": "^11.4.0",
