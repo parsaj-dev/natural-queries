@@ -4,6 +4,22 @@ Goal: a finished project that reads as a real product, with claims a reader can
 check. Hard limit: running cost stays at $0 (GitHub Pages + Render free tier).
 This plan is worked across sessions; tick items as they land.
 
+## 0. Now: make it look as good as it is (asked 2026-12-10)
+
+Parsa: the UI hinders how impressive the project is; the UX is fine. Keep the
+flows and layouts that work and raise the visual quality: type, spacing,
+colour, hierarchy, states, motion where it earns it. No AI slop. Light and
+dark, phone and laptop. Fix UX that truly hurts and say why.
+
+- [x] **Tables** (`/tables`, 2026-12-10, PR #20): the schema as a clickable
+      map (families, joins, hover lights neighbours), a detail panel with
+      columns, joins and 25 sample rows read by DuckDB in the browser, column
+      search, `?t=` links, phone list with a bottom sheet. Plain SVG.
+- [ ] **UI pass on Ask, Learn and How it works** (see the handoff for the
+      list found in the before shots).
+- [ ] Before and after shots, phone and laptop, both themes, sent with
+      `cx share`.
+
 ## 1. The app (frontend)
 
 Direction: the subject is groundwater well records, so the interface borrows
