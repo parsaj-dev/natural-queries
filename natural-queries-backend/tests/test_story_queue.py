@@ -358,3 +358,92 @@ def test_labelled_worker_counters_exist_at_zero():
     for reason in ("max_attempts", "malformed"):
         labels = {"reason": reason}
         assert REGISTRY.get_sample_value("nq_story_jobs_dead_lettered_total", labels) is not None
+
+
+# Embedded worker (the loop inside the API process)
+
+
+def test_embedded_worker_processes_a_job_and_stops_on_cancel(server, monkeypatch):
+    stub_generate(monkeypatch, [_fake_story()])
+
+    async def go():
+        r, job_id = await seed(server)
+        task = asyncio.create_task(
+            worker.run_embedded(cfg(story_worker_idle_block_seconds=1), r=aio(server))
+        )
+        for _ in range(200):
+            if await r.hget(keys.job_key(job_id), "status") == "succeeded":
+                break
+            await asyncio.sleep(0.01)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert await r.hget(keys.job_key(job_id), "status") == "succeeded"
+        assert await pending(r) == 0
+
+    asyncio.run(go())
+
+
+def test_embedded_worker_cancelled_mid_job_leaves_it_recoverable(server, monkeypatch):
+    started = asyncio.Event()
+
+    async def slow(*args, **kwargs):
+        started.set()
+        await asyncio.sleep(60)
+
+    monkeypatch.setattr(worker, "generate_story", slow)
+
+    async def go():
+        r, job_id = await seed(server)
+        task = asyncio.create_task(
+            worker.run_embedded(cfg(story_worker_idle_block_seconds=1), r=aio(server))
+        )
+        await asyncio.wait_for(started.wait(), 2)
+        task.cancel()  # the host stops the web process mid-job
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        # Not acked and still "running": the next worker claims it after the timeout.
+        assert await r.hget(keys.job_key(job_id), "status") == "running"
+        assert await pending(r) == 1
+
+    asyncio.run(go())
+
+
+def test_idle_block_is_the_setting_unless_a_retry_is_due_sooner(server):
+    async def go():
+        r = aio(server)
+        s = cfg(story_worker_idle_block_seconds=30)
+        assert await worker.idle_block_ms(r, s, now=1000.0) == 30_000
+        await r.zadd(keys.DELAYED, {"later": 1100.0, "soon": 1004.0})
+        assert await worker.idle_block_ms(r, s, now=1000.0) == 4_000
+        # Already due: a short block, never 0 (0 would mean "block forever").
+        assert await worker.idle_block_ms(r, s, now=2000.0) == 50
+
+    asyncio.run(go())
+
+
+def test_idle_loop_skips_the_gauge_refresh(server, monkeypatch):
+    refreshed = []
+
+    async def spy(r):
+        refreshed.append(1)
+
+    monkeypatch.setattr(worker, "refresh_gauges", spy)
+
+    async def go():
+        r = aio(server)
+        await worker.ensure_group(r)
+        assert await worker.run_once(r, "w1", cfg(), block_ms=0, gauges=False) == 0
+        assert refreshed == []
+        await worker.run_once(r, "w1", cfg(), block_ms=0)
+        assert refreshed == [1]
+
+    asyncio.run(go())
+
+
+def test_health_reports_where_jobs_run(api, monkeypatch):
+    assert api.get("/health").json()["story_queue"] == "external"
+    monkeypatch.setattr(get_settings(), "story_worker_embedded", True)
+    assert api.get("/health").json()["story_queue"] == "embedded"
+    monkeypatch.setattr(get_settings(), "redis_url", "")
+    assert api.get("/health").json()["story_queue"] == "off"

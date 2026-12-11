@@ -72,9 +72,10 @@ Pages:
 
 ## 3. Later sessions
 
-- [ ] Story queue in the live app at $0 (needs a free Redis, for example
-      Upstash, and the worker running inside the web process). Until then every
-      page says the queue is not live.
+- [x] Story queue in the live app at $0 (2026-12-11): a free Upstash Redis in
+      us-west-2, next to the API on Render in Oregon, and the worker loop inside
+      the web process. The Learn page queues and polls; bring-your-own-key
+      lessons stay on `/story`.
 - [x] Keep-warm ping: decided against (2026-12-10). It would stay at $0, but
       a ping every 14 minutes keeps the service up about 744 of the 750 free
       hours Render grants per workspace each month, and Render's support calls

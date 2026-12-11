@@ -54,6 +54,17 @@ async function readError(response: Response): Promise<string> {
   return `${response.status} ${response.statusText}`;
 }
 
+// An error answer from the API, with its status so callers can branch on it.
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
@@ -66,21 +77,26 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
     throw new Error('Could not reach the server. Is the backend running?');
   }
   if (!response.ok) {
-    throw new Error(await readError(response));
+    throw new ApiError(await readError(response), response.status);
   }
   return response;
 }
 
-export async function getJSON<T>(path: string): Promise<T> {
-  const response = await request(path);
+export async function getJSON<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await request(path, { signal });
   return response.json();
 }
 
-export async function postJSON<T>(path: string, body: unknown): Promise<T> {
+export async function postJSON<T>(
+  path: string,
+  body: unknown,
+  options: { headers?: Record<string, string>; signal?: AbortSignal } = {}
+): Promise<T> {
   const response = await request(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...options.headers },
     body: JSON.stringify(body),
+    signal: options.signal,
   });
   return response.json();
 }

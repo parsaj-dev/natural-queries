@@ -212,10 +212,9 @@ export function AboutPage() {
         <div className={classes.body}>
           <p>
             The repository also holds the Access to Parquet build, a container image scanned in CI, a
-            Helm chart tested on a kind cluster, Terraform for Azure Container Apps, Prometheus metrics
-            with a Grafana dashboard, and a Redis Streams job queue with retries and a dead-letter
-            queue. Those are built and tested but are not part of this live page, which uses only the
-            static site and the small API.
+            Helm chart tested on a kind cluster, Terraform for Azure Container Apps, and Prometheus
+            metrics with a Grafana dashboard. Those are built and tested but are not part of this
+            live page, which uses only the static site, the small API and a free Redis.
           </p>
           <p>
             <a href="https://github.com/parsaj-dev/natural-queries">Read the source on GitHub</a>, or{' '}
