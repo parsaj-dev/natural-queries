@@ -2,8 +2,12 @@
 
 Turns the raw `Well_Reports.mdb` (about 2 GB Microsoft Access, JET4) into clean,
 typed, compressed Parquet files that the browser loads and queries with
-DuckDB-WASM. The database is never queried at request time; this is a one-off
-(or occasional) build step.
+DuckDB-WASM. The database is never queried at request time. The build runs
+weekly in GitHub Actions (see "Scheduled rebuild" below) and can be run by hand.
+
+The province publishes the database as a zip, refreshed daily:
+<https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip>
+(about 210 MB, `Well_Reports.mdb` inside).
 
 ## Prerequisites
 
@@ -18,6 +22,7 @@ From `natural-queries-backend/`:
 ```bash
 uv run --group etl python -m etl.extract        # .mdb -> data/raw/*.csv + schema.json
 uv run --group etl python -m etl.build_parquet  # CSV -> public/data/*.parquet
+uv run --group etl python -m etl.verify --baseline <previous release dir>  # checks + manifest.json
 ```
 
 Outputs:
@@ -59,6 +64,30 @@ via HTTP range requests when a query filters or projects columns.
 
 The build also runs foreign-key integrity checks across the built tables and
 prints a size report.
+
+## Scheduled rebuild
+
+`.github/workflows/data-rebuild.yml` runs every Monday (and on demand from the
+Actions tab). It costs nothing: public repositories get Actions minutes free,
+and the data lives in GitHub Releases.
+
+1. Find the newest `data-*` release and download its `manifest.json` (or, for
+   `data-v1`, which predates manifests, its Parquet) as the baseline.
+2. Skip if the source zip's ETag matches the baseline's. Otherwise download it,
+   extract, and stop if `etl/schema.json` changed: the prompts, lessons and
+   eval are written against that schema, so a change upstream needs a person.
+3. Build the Parquet and run `etl.verify`, which fails the run if a table is
+   missing, empty, over 95 MB, or lost more than 1% of its rows, or if any
+   foreign key has more orphan rows than before. It writes `manifest.json`:
+   rows and bytes per table, orphans per key, and the source URL, date and
+   SHA-256.
+4. Publish `data-<source date>` with the Parquet and the manifest, keep the
+   newest four such releases (and `data-v1`), and start the Deploy workflow.
+
+Deploy takes the newest `data-*` release, sets the schema browser's row counts
+and the data date shown on the site from its manifest, and serves the manifest
+at `/data/manifest.json`. If any check fails, nothing is published and the site
+keeps the previous data.
 
 ## Results (last build)
 

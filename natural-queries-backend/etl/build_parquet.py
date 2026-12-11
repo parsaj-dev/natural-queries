@@ -10,6 +10,8 @@ then:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import duckdb
 
 from etl.config import LARGE_TABLES, PARQUET_DIR, RAW_DIR
@@ -48,11 +50,19 @@ def _build_small(con: duckdb.DuckDBPyConnection, table: str, columns: list[dict]
     con.unregister("src")
 
 
-def _integrity_checks(con: duckdb.DuckDBPyConnection, relationships: list[dict]) -> None:
-    print("\nForeign-key integrity (orphan child rows):")
+def relationship_key(rel: dict) -> str:
+    child = f"{rel['child_table']}.{rel['child_column']}"
+    return f"{child} -> {rel['parent_table']}.{rel['parent_column']}"
+
+
+def orphan_counts(
+    con: duckdb.DuckDBPyConnection, relationships: list[dict], data_dir: Path = PARQUET_DIR
+) -> dict[str, int]:
+    """Child rows whose foreign key has no parent, per relationship."""
+    counts: dict[str, int] = {}
     for rel in relationships:
-        parent = PARQUET_DIR / f"{rel['parent_table']}.parquet"
-        child = PARQUET_DIR / f"{rel['child_table']}.parquet"
+        parent = data_dir / f"{rel['parent_table']}.parquet"
+        child = data_dir / f"{rel['child_table']}.parquet"
         if not parent.exists() or not child.exists():
             continue
         pcol, ccol = rel["parent_column"], rel["child_column"]
@@ -63,11 +73,15 @@ def _integrity_checks(con: duckdb.DuckDBPyConnection, relationships: list[dict])
               AND c."{ccol}" NOT IN (SELECT "{pcol}" FROM read_parquet('{parent}'))
             """
         ).fetchone()[0]
+        counts[relationship_key(rel)] = int(orphans)
+    return counts
+
+
+def _integrity_checks(con: duckdb.DuckDBPyConnection, relationships: list[dict]) -> None:
+    print("\nForeign-key integrity (orphan child rows):")
+    for key, orphans in orphan_counts(con, relationships).items():
         flag = "ok" if orphans == 0 else "WARN"
-        print(
-            f"  [{flag}] {rel['child_table']}.{ccol} -> "
-            f"{rel['parent_table']}.{pcol}: {orphans:,} orphans"
-        )
+        print(f"  [{flag}] {key}: {orphans:,} orphans")
 
 
 def _size_report() -> None:
