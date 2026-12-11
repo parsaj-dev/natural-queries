@@ -3,7 +3,7 @@ import { parseSSE, type PipelineEvent } from '@/API/client';
 import { IDLE_LOG, type LogEntry } from '@/components/QueryLog/QueryLog';
 import { toCSV } from './csv';
 import { addToHistory } from './history';
-import { applyEvent, failActive } from './pipelineLog';
+import { applyEvent, failActive, retrievalDetail } from './pipelineLog';
 import { tokenize } from './sqlTokens';
 
 describe('parseSSE', () => {
@@ -17,6 +17,16 @@ describe('parseSSE', () => {
 
   it('skips a message whose data is not JSON', () => {
     expect(parseSSE('event: draft\ndata: nope\n\n').events).toEqual([]);
+  });
+});
+
+describe('retrievalDetail', () => {
+  it('names how the tables were picked, except for the whole schema', () => {
+    expect(retrievalDetail('whole', 17)).toBe('17 tables sent to the model');
+    expect(retrievalDetail('hybrid', 11)).toBe(
+      '11 tables sent to the model, picked by keyword and vector search'
+    );
+    expect(retrievalDetail('vector', 1)).toBe('1 table sent to the model, picked by vector search');
   });
 });
 

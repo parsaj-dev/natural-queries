@@ -16,6 +16,19 @@ const replace = (entries: LogEntry[], id: string, patch: Partial<LogEntry>) =>
 const settle = (entries: LogEntry[]) =>
   entries.filter((entry) => !(entry.id === 'wake' && entry.state === 'active'));
 
+const RETRIEVAL_LABELS: Record<string, string> = {
+  keyword: 'keyword match',
+  vector: 'vector search',
+  hybrid: 'keyword and vector search',
+};
+
+/** "11 tables sent to the model, picked by keyword and vector search". */
+export function retrievalDetail(mode: string, tables: number): string {
+  const sent = `${tables} ${tables === 1 ? 'table' : 'tables'} sent to the model`;
+  const how = RETRIEVAL_LABELS[mode];
+  return how ? `${sent}, picked by ${how}` : sent;
+}
+
 export function applyEvent(entries: LogEntry[], event: PipelineEvent): LogEntry[] {
   const current = settle(entries);
   switch (event.type) {
@@ -30,7 +43,7 @@ export function applyEvent(entries: LogEntry[], event: PipelineEvent): LogEntry[
         {
           id: 'schema',
           label: 'Schema read',
-          detail: `${event.tables} ${event.tables === 1 ? 'table' : 'tables'} sent to the model`,
+          detail: retrievalDetail(event.mode, event.tables),
           ms: event.ms,
           state: 'pass',
         },
