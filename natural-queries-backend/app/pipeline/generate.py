@@ -44,16 +44,29 @@ def _parse_candidate(text: str) -> tuple[str, Explanation]:
     if not isinstance(sql, str) or not sql.strip():
         raise ParseError("the JSON had no 'sql' string")
 
-    # Explanation fields are best-effort: missing or malformed parts default to
-    # empty rather than failing the whole generation.
-    explanation = Explanation.model_validate(
-        {
-            "reasoning": data.get("reasoning") or [],
-            "sqlBreakdown": data.get("sqlBreakdown") or [],
-            "concepts": data.get("concepts") or [],
-        }
+    # Explanation fields are best-effort: a missing or malformed part is
+    # dropped rather than failing a generation whose SQL is good.
+    return sql.strip(), _lenient_explanation(data)
+
+
+def _strings(value: object) -> list[str]:
+    return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
+
+
+def _lenient_explanation(data: dict) -> Explanation:
+    raw = data.get("sqlBreakdown")
+    breakdown = [
+        {"part": item["part"], "explanation": item["explanation"]}
+        for item in (raw if isinstance(raw, list) else [])
+        if isinstance(item, dict)
+        and isinstance(item.get("part"), str)
+        and isinstance(item.get("explanation"), str)
+    ]
+    return Explanation(
+        reasoning=_strings(data.get("reasoning")),
+        sqlBreakdown=breakdown,
+        concepts=_strings(data.get("concepts")),
     )
-    return sql.strip(), explanation
 
 
 _RESULT_CACHE: LRUCache[GenerationOutput] = LRUCache(256)
