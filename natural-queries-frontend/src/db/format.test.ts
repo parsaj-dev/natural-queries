@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCell, isCountColumn } from './format';
+import { aggregateAliases, formatCell, isCountColumn } from './format';
 
 describe('formatCell', () => {
   it('renders null and undefined as NULL', () => {
@@ -52,15 +52,29 @@ describe('counts', () => {
     expect(formatCell(175498n, 'Int64')).toBe('175498');
   });
 
-  it('treats computed integer columns as counts, but not ids, years or stored columns', () => {
-    expect(isCountColumn('well_count', 'Int64')).toBe(true);
-    expect(isCountColumn('count_star()', 'Int64')).toBe(true);
-    expect(isCountColumn('total_wells', 'Int64')).toBe(true);
-    expect(isCountColumn('Well_ID', 'Int32')).toBe(false);
-    expect(isCountColumn('Chemical_Analysis_ID', 'Int32')).toBe(false);
-    expect(isCountColumn('Decimal_Places', 'Int32')).toBe(false);
-    expect(isCountColumn('drill_year', 'Int64')).toBe(false);
-    expect(isCountColumn('decade', 'Int64')).toBe(false);
-    expect(isCountColumn('well_count', 'Float64')).toBe(false);
+  it('groups only integers that come from count() or sum()', () => {
+    const sql = `SELECT Drilling_Company, count(*) AS well_count, sum(n) total_wells,
+      count(DISTINCT year) AS "Years", count(*) FILTER (WHERE x > 1) AS deep,
+      sum(n) OVER (PARTITION BY y) AS running, count(*) + 1 AS shifted,
+      floor(Elevation / 500) * 500 AS elevation_band, max(year) AS drill_year
+      FROM wells GROUP BY 1`;
+    expect(isCountColumn('well_count', 'Int64', sql)).toBe(true);
+    expect(isCountColumn('total_wells', 'Int64', sql)).toBe(true);
+    expect(isCountColumn('Years', 'Int64', sql)).toBe(true);
+    expect(isCountColumn('deep', 'Int64', sql)).toBe(true);
+    expect(isCountColumn('running', 'Int64', sql)).toBe(true);
+    expect(isCountColumn('count_star()', 'Int64', 'SELECT count(*) FROM wells')).toBe(true);
+    expect(isCountColumn('shifted', 'Int64', sql)).toBe(false);
+    expect(isCountColumn('elevation_band', 'Int64', sql)).toBe(false);
+    expect(isCountColumn('drill_year', 'Int64', sql)).toBe(false);
+    expect(isCountColumn('Well_ID', 'Int32', 'SELECT Well_ID FROM wells')).toBe(false);
+    expect(isCountColumn('well_count', 'Float64', sql)).toBe(false);
+  });
+
+  it('does not take a keyword after an unaliased count for its name', () => {
+    expect(aggregateAliases('SELECT count(*) FROM wells')).toEqual(new Set());
+    expect(aggregateAliases("SELECT count(*) as n, sum(depth) FROM t WHERE note = ')'")).toEqual(
+      new Set(['n'])
+    );
   });
 });
