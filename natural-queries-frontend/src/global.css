@@ -12,7 +12,16 @@
   --nq-pass: #2f7d5b;
   --nq-fail: #b4433a;
   --nq-code-bg: #e4eae9;
+  --nq-line-strong: #a9b8b7;
+  --nq-selected: #e3eef6;
+  --nq-shadow: 0 1px 2px rgb(20 38 43 / 6%), 0 8px 24px -12px rgb(20 38 43 / 18%);
   --nq-measure: 68ch;
+
+  /* The four kinds of table, one stratum colour each. */
+  --nq-core: #0e6ba8;
+  --nq-people: #a87a26;
+  --nq-construction: #7a6250;
+  --nq-samples: #23807c;
 
   /* Mantine surfaces follow the same tokens so the Learn page and the schema
      browser sit on the same paper as the rest. */
@@ -34,6 +43,14 @@
   --nq-pass: #5db98f;
   --nq-fail: #e07a70;
   --nq-code-bg: #0b1518;
+  --nq-line-strong: #3d565d;
+  --nq-selected: #17344a;
+  --nq-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px -16px rgb(0 0 0 / 60%);
+
+  --nq-core: #5bb0e6;
+  --nq-people: #d9ae62;
+  --nq-construction: #bf9f86;
+  --nq-samples: #5cc3bd;
 }
 
 body {

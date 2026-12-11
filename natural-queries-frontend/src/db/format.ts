@@ -156,3 +156,6 @@ export function formatCell(value: unknown, type: string, options: FormatOptions 
   }
   return String(value);
 }
+
+// Numbers are right-aligned so their digits line up.
+export const isNumericType = (type: string) => /^(Int|Uint|Float|Decimal)/.test(type);
