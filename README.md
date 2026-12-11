@@ -3,7 +3,7 @@
 Ask a question about Alberta's groundwater in plain English, get correct SQL back,
 and run it on real data, all in the browser.
 
-Natural Queries turns ~8.8 million rows of Alberta water-well records (a 2 GB
+Natural Queries turns ~9.9 million rows of Alberta water-well records (a 2 GB
 Microsoft Access database) into a fast, private, in-browser SQL sandbox, paired with
 a Python backend that translates natural language into validated SQL.
 
