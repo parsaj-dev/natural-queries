@@ -1,11 +1,61 @@
-[data-mantine-color-scheme='light'] {
-  --app-background: #eceff4;
+/* Surface and ink tokens. Mantine handles components; these drive everything
+   the app draws itself. The palette comes from the subject: glacial paper,
+   spruce ink, aquifer blue, and sandstone for the one warm accent. */
+:root {
+  --nq-paper: #eef2f1;
+  --nq-surface: #f9fbfa;
+  --nq-ink: #14262b;
+  --nq-ink-soft: #4a5d62;
+  --nq-line: #c9d3d2;
+  --nq-blue: #0e6ba8;
+  --nq-sand: #a87a26;
+  --nq-pass: #2f7d5b;
+  --nq-fail: #b4433a;
+  --nq-code-bg: #e4eae9;
+  --nq-measure: 68ch;
+
+  /* Mantine surfaces follow the same tokens so the Learn page and the schema
+     browser sit on the same paper as the rest. */
+  --mantine-color-body: var(--nq-paper);
+  --mantine-color-text: var(--nq-ink);
+  --mantine-color-dimmed: var(--nq-ink-soft);
+  --mantine-color-default: var(--nq-surface);
+  --mantine-color-default-border: var(--nq-line);
 }
 
 [data-mantine-color-scheme='dark'] {
-  --app-background: #2e3440;
+  --nq-paper: #101c20;
+  --nq-surface: #16262b;
+  --nq-ink: #e3ecea;
+  --nq-ink-soft: #9aaeb0;
+  --nq-line: #2a3e44;
+  --nq-blue: #5bb0e6;
+  --nq-sand: #d9ae62;
+  --nq-pass: #5db98f;
+  --nq-fail: #e07a70;
+  --nq-code-bg: #0b1518;
 }
 
 body {
-  background-color: var(--app-background);
+  background-color: var(--nq-paper);
+  color: var(--nq-ink);
+  font-feature-settings: 'tnum';
+}
+
+:focus-visible {
+  outline: 2px solid var(--nq-blue);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--nq-blue) 28%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

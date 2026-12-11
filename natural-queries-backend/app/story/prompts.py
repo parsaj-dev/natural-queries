@@ -90,9 +90,7 @@ def build_system_prompt(schema_text: str) -> str:
 
 
 def _selection_block(elements: list[str], skills: list[str], difficulty: Difficulty) -> str:
-    element_lines = "\n".join(
-        f"- {value}: {ELEMENT_GUIDE.get(value, value)}" for value in elements
-    )
+    element_lines = "\n".join(f"- {value}: {ELEMENT_GUIDE.get(value, value)}" for value in elements)
     skill_lines = "\n".join(f"- {value}: {SKILL_GUIDE.get(value, value)}" for value in skills)
     return (
         f"Difficulty: {difficulty}\n\n"

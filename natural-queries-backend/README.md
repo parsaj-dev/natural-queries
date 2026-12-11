@@ -46,7 +46,7 @@ Settings load from the environment (or a local `.env`, which is gitignored) via
 | `FALLBACK_MODELS` | Comma-separated catalog ids tried when the chosen model errors | see `.env.example` |
 | `MAX_OUTPUT_TOKENS` | Cap on output tokens per generation | `2048` |
 | `CACHE_ENABLED` | Cache identical requests in memory | `true` |
-| `RATE_LIMIT_PER_MINUTE` | Per-IP requests/min for `/generate` and `/story` (0 disables) | `30` |
+| `RATE_LIMIT_PER_MINUTE` | Per-IP requests/min for `/generate`, `/generate/stream`, `/story`, and `/story/jobs` (0 disables) | `30` |
 | `LOG_LEVEL` | App log verbosity | `INFO` |
 
 ## Providers and models
@@ -75,18 +75,33 @@ larger schema where the whole thing no longer fits comfortably.
 
 ## Hardening
 
-- **Caching:** identical `/generate` questions (whitespace/case-normalized) and
+- **Caching:** identical `/generate` and `/generate/stream` questions (whitespace/case-normalized) and
   identical `/story` selections are served from an in-memory LRU cache, so repeats
   are instant and free. Per process; a shared cache would be needed across instances.
-- **Rate limiting:** `/generate`, `/story` and `POST /story/jobs` are limited per client IP
+- **Rate limiting:** `/generate`, `/generate/stream`, `/story`, and `/story/jobs` are limited per client IP
   (`RATE_LIMIT_PER_MINUTE`). Over the limit returns `429` with `Retry-After`.
 - **Observability:** every request gets a short id, returned as `X-Request-ID` and
   logged as one JSON line with method, path, status, duration, and client.
 - **Cost caps:** output tokens are bounded by `MAX_OUTPUT_TOKENS`.
 
-Streaming responses (SSE) are intentionally not implemented yet: they need
-browser-side verification and change the response contract, so they are deferred
-as an enhancement rather than shipped unverified.
+## Streaming SQL generation
+
+`POST /generate/stream` accepts the same JSON body as `POST /generate` and sends
+server-sent events (`text/event-stream`). Each message has an `event:` line and
+a `data:` line with a JSON payload, followed by a blank line.
+
+- `cached` precedes `result` on a cache hit.
+- `retrieval` reports the retrieval mode, selected table count, and elapsed milliseconds.
+- `draft_started` marks the start of an attempt. `draft` reports the responding
+  model, provider, and elapsed milliseconds.
+- `check` reports each evaluated check in order (`json`, `parse`, `read_only`,
+  `bind`) with its pass or fail status and any error. Checks stop at the first failure.
+- `repair` carries the feedback for an attempt that will be retried.
+- `result` carries the same generation output as `/generate` in `data.output`.
+- `error` ends the stream with `status` and `detail`. Status `422` means the retry
+  budget was exhausted, and `502` means all providers failed.
+
+Invalid requests return a regular HTTP `422` before streaming starts.
 
 ## Story job queue
 
@@ -221,6 +236,7 @@ etl/           Access-to-Parquet build (see etl/README.md)
 | `GET /health` | Liveness probe. |
 | `GET /providers` | List selectable models and the default for the picker. |
 | `POST /generate` | Turn a question into validated SQL plus an explanation. |
+| `POST /generate/stream` | Stream SQL generation progress and the result. |
 | `POST /story` | Generate a Story-mode lesson (single or multi-chapter). |
 | `POST /story/jobs`, `GET /story/jobs/{id}` | Queue a Story generation and poll it (needs Redis; see "Story job queue"). |
 
@@ -237,13 +253,18 @@ Response:
 ```json
 { "sql": "SELECT ...",
   "explanation": { "reasoning": [...], "sqlBreakdown": [{"part": "...", "explanation": "..."}], "concepts": [...] },
-  "model": "openai/gpt-oss-120b", "provider": "groq", "attempts": 1 }
+  "model": "openai/gpt-oss-120b", "provider": "groq", "attempts": 1,
+  "cached": false, "timings_ms": { "retrieval": 0.5, "llm": 420.0, "validate": 18.0, "total": 439.0 } }
 ```
 
 The SQL is validated server-side (parsed, checked read-only, every table/column
 confirmed against the schema via a DuckDB bind-check) but executed in the
 browser. A `422` means no valid SQL could be produced within the retry budget; a
 `502` means every provider was unreachable.
+
+`timings_ms` reports retrieval time, total provider time, total validation time,
+and overall generation time. Cache hits set `cached` to `true` and retain the
+original generation timings.
 
 `POST /story` takes `{ mode: "single" | "multi", elements, skills, difficulty,
 model?, apiKey? }` and returns a lesson whose every step `solution` is validated

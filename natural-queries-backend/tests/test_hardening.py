@@ -92,9 +92,7 @@ def test_request_id_header_present():
 
 def test_rate_limit_middleware_returns_429():
     app = FastAPI()
-    app.add_middleware(
-        RateLimitMiddleware, limiter=RateLimiter(limit=2), protected_paths={"/x"}
-    )
+    app.add_middleware(RateLimitMiddleware, limiter=RateLimiter(limit=2), protected_paths={"/x"})
 
     @app.get("/x")
     def x():

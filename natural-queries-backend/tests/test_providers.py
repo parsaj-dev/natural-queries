@@ -86,8 +86,9 @@ def _patch(monkeypatch, settings: Settings, providers: dict[str, Provider]):
 
 
 def test_primary_success_uses_server_key(monkeypatch):
-    settings = Settings(groq_api_key="server-groq", default_model="openai/gpt-oss-120b",
-                        fallback_models="")
+    settings = Settings(
+        groq_api_key="server-groq", default_model="openai/gpt-oss-120b", fallback_models=""
+    )
     groq = FakeProvider("groq", reply="SELECT 1")
     _patch(monkeypatch, settings, {"groq": groq})
 
@@ -101,14 +102,19 @@ def test_primary_success_uses_server_key(monkeypatch):
 
 
 def test_byo_key_overrides_for_chosen_model(monkeypatch):
-    settings = Settings(anthropic_api_key="", default_model="openai/gpt-oss-120b",
-                        fallback_models="")
+    settings = Settings(
+        anthropic_api_key="", default_model="openai/gpt-oss-120b", fallback_models=""
+    )
     anthropic = FakeProvider("anthropic", reply="SELECT 2")
     _patch(monkeypatch, settings, {"anthropic": anthropic})
 
     result = asyncio.run(
-        generate("sys", [Message(role="user", content="q")],
-                 model="claude-sonnet-4-6", api_key="user-key")
+        generate(
+            "sys",
+            [Message(role="user", content="q")],
+            model="claude-sonnet-4-6",
+            api_key="user-key",
+        )
     )
 
     assert result.provider == "anthropic"
@@ -116,9 +122,12 @@ def test_byo_key_overrides_for_chosen_model(monkeypatch):
 
 
 def test_falls_back_to_next_provider_on_error(monkeypatch):
-    settings = Settings(groq_api_key="gk", google_api_key="gg",
-                        default_model="openai/gpt-oss-120b",
-                        fallback_models="gemini-3.1-flash-lite")
+    settings = Settings(
+        groq_api_key="gk",
+        google_api_key="gg",
+        default_model="openai/gpt-oss-120b",
+        fallback_models="gemini-3.1-flash-lite",
+    )
     groq = FakeProvider("groq", error=ProviderError("groq", "boom"))
     google = FakeProvider("google", reply="SELECT 3")
     _patch(monkeypatch, settings, {"groq": groq, "google": google})
@@ -130,8 +139,7 @@ def test_falls_back_to_next_provider_on_error(monkeypatch):
 
 
 def test_raises_when_all_candidates_fail(monkeypatch):
-    settings = Settings(groq_api_key="gk", default_model="openai/gpt-oss-120b",
-                        fallback_models="")
+    settings = Settings(groq_api_key="gk", default_model="openai/gpt-oss-120b", fallback_models="")
     groq = FakeProvider("groq", error=ProviderError("groq", "boom"))
     _patch(monkeypatch, settings, {"groq": groq})
 
@@ -141,8 +149,7 @@ def test_raises_when_all_candidates_fail(monkeypatch):
 
 def test_skips_model_with_no_key(monkeypatch):
     # No groq key and BYO-only fallback with no user key -> nothing usable.
-    settings = Settings(groq_api_key="", default_model="openai/gpt-oss-120b",
-                        fallback_models="")
+    settings = Settings(groq_api_key="", default_model="openai/gpt-oss-120b", fallback_models="")
     groq = FakeProvider("groq", reply="never")
     _patch(monkeypatch, settings, {"groq": groq})
 

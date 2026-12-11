@@ -98,9 +98,7 @@ def _render_table(table: Table) -> str:
         desc = f"  -- {col.description}" if col.description else ""
         lines.append(f"  {col.name} {col.type}{flag_str}{desc}")
     for fk in table.foreign_keys:
-        lines.append(
-            f"  FK {fk.column} -> {fk.references_table}.{fk.references_column}"
-        )
+        lines.append(f"  FK {fk.column} -> {fk.references_table}.{fk.references_column}")
     return "\n".join(lines)
 
 
@@ -122,9 +120,7 @@ def render_schema(table_names: list[str] | None = None, *, include_examples: boo
     rendered = "\n\n".join(blocks)
 
     if include_examples and schema.examples:
-        example_blocks = [
-            f"-- Q: {ex.question}\n{ex.sql}" for ex in schema.examples
-        ]
+        example_blocks = [f"-- Q: {ex.question}\n{ex.sql}" for ex in schema.examples]
         rendered += "\n\n-- Example questions and the SQL that answers them:\n\n"
         rendered += "\n\n".join(example_blocks)
 

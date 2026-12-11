@@ -1,6 +1,7 @@
 .panel {
-  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
-  height: 100%;
+  border: 1px solid var(--nq-line);
+  border-radius: 4px;
+  background: var(--nq-surface);
   overflow: hidden;
 }
 
@@ -8,7 +9,81 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--mantine-spacing-sm);
-  padding: var(--mantine-spacing-md);
-  border-bottom: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+  gap: 1rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--nq-line);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--nq-ink-soft);
+}
+
+.summary strong {
+  color: var(--nq-ink);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.close {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--nq-ink-soft);
+  cursor: pointer;
+}
+
+.scroll {
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--nq-surface);
+  box-shadow: inset 0 -1px 0 var(--nq-line);
+  text-align: left;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.4375rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--nq-line) 55%, transparent);
+  white-space: nowrap;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--nq-blue) 6%, transparent);
+}
+
+.table [data-numeric] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--nq-ink-soft);
 }

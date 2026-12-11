@@ -1,0 +1,96 @@
+import { Link } from 'react-router-dom';
+import classes from './About.module.css';
+
+// The path of one question, split by where each step runs.
+const path = [
+  { where: 'browser', title: 'You type a question', text: 'Plain English, up to 1,000 characters.' },
+  { where: 'api', title: 'The API reads the schema', text: 'Table and column descriptions go into the prompt. The data never does.' },
+  { where: 'api', title: 'A model writes one query', text: 'Groq, Gemini or Claude, with a fallback chain if a provider is down.' },
+  { where: 'api', title: 'Three checks', text: 'It parses as DuckDB SQL. It is a single read-only SELECT. It binds against the real schema. A failure goes back to the model with the exact error, up to three drafts.' },
+  { where: 'browser', title: 'Your browser runs it', text: 'DuckDB compiled to WebAssembly reads the Parquet files over HTTP and fetches only the columns the query touches.' },
+  { where: 'browser', title: 'Rows, next to the SQL', text: 'So the answer can be checked instead of trusted.' },
+] as const;
+
+const facts = [
+  { value: '8.8 million', label: 'rows of well records' },
+  { value: '17', label: 'tables, 13 foreign keys kept intact' },
+  { value: '2 GB to 84 MB', label: 'Access database to Parquet' },
+  { value: '0', label: 'database servers' },
+];
+
+export function AboutPage() {
+  return (
+    <article className={classes.page}>
+      <h1 className={classes.headline}>How it works</h1>
+      <p className={classes.lede}>
+        Alberta publishes its water well records as a 2 GB Microsoft Access file. Natural Queries
+        makes that file answerable: you ask in English, a model writes SQL, the SQL is checked, and
+        your own browser runs it.
+      </p>
+
+      <dl className={classes.facts}>
+        {facts.map((fact) => (
+          <div key={fact.label}>
+            <dt>{fact.value}</dt>
+            <dd>{fact.label}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <h2>The path of a question</h2>
+      <div className={classes.lanes}>
+        <div className={classes.laneHead} data-where="browser">In your browser</div>
+        <div className={classes.laneHead} data-where="api">The API</div>
+        {path.map((step, index) => (
+          <div key={step.title} className={classes.step} data-where={step.where} style={{ gridRow: index + 2 }}>
+            <strong>{step.title}</strong>
+            <span>{step.text}</span>
+          </div>
+        ))}
+      </div>
+
+      <h2>Why the database is in your browser</h2>
+      <p>
+        The usual design puts a database behind the API. This one does not have a database server
+        at all. The records are public and read-only, so they are served as static Parquet files
+        and queried by DuckDB running in the page. The API only ever sees your question and the
+        schema, so it has no data to leak and nothing to damage, and the whole thing runs on free
+        hosting.
+      </p>
+      <p>
+        The cost of that choice is size: the data has to be small enough to serve as files. The
+        build converts the Access database into 17 compressed Parquet files, 84 MB in total, and
+        the browser downloads only the parts a query needs.
+      </p>
+
+      <h2>What the checks prove, and what they do not</h2>
+      <p>
+        The three checks prove that a query is valid DuckDB SQL, that it cannot change anything, and
+        that every table and column it names exists. They do not prove that it answers the question
+        you meant. That is why the SQL and a plain explanation are always shown beside the rows, and
+        why you can edit the query and run it again.
+      </p>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>The API runs on a free tier that sleeps when idle. The first question after a quiet spell waits for it to wake, usually under a minute.</li>
+        <li>Results are capped at 1,000 rows in the page. Add your own LIMIT or aggregate to see a different slice.</li>
+        <li>The data is a snapshot. The conversion from the Access file is run by hand, not on a schedule.</li>
+        <li>Free model quotas are shared by everyone using the page. If one provider is exhausted the API falls back to the next.</li>
+      </ul>
+
+      <h2>The rest of the project</h2>
+      <p>
+        The repository also holds the Access to Parquet build, a container image scanned in CI, a
+        Helm chart tested on a kind cluster, Terraform for Azure Container Apps, Prometheus metrics
+        with a Grafana dashboard, and a Redis Streams job queue with retries and a dead-letter
+        queue. Those are built and tested but are not part of this live page, which uses only the
+        static site and the small API.
+      </p>
+      <p>
+        <a href="https://github.com/parsaj-dev/natural-queries">Read the source on GitHub</a>, or{' '}
+        <Link to="/">go back and ask something</Link>.
+      </p>
+    </article>
+  );
+}

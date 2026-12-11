@@ -1,13 +1,18 @@
 .title {
-  font-size: rem(34px);
-  font-weight: 900;
-  background: #b48ead;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin: 1rem 0 0;
+  font-size: clamp(2rem, 5.2vw, 3.75rem);
+  font-weight: 700;
+  font-stretch: 122%;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
 
-  @media (max-width: $mantine-breakpoint-sm) {
-    font-size: rem(28px);
-  }
+.lede {
+  margin: 1.25rem 0 2rem;
+  max-width: 58ch;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--nq-ink-soft);
 }
 
 .setupPanel {
@@ -67,7 +72,7 @@
 .solutionPanel {
   background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
   padding: var(--mantine-spacing-md);
-  border-left: 4px solid #b48ead;
+  border-left: 4px solid var(--nq-blue);
 }
 
 .solutionCode {
@@ -109,7 +114,7 @@
   padding: var(--mantine-spacing-lg);
 
   &::before {
-    background-color: #b48ead;
+    background-color: var(--nq-blue);
   }
 }
 
@@ -141,7 +146,7 @@
   height: 32px;
   background-color: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
   border-radius: var(--mantine-radius-sm);
-  color: light-dark(#5e81ac, #d08770);
+  color: var(--nq-blue);
   display: flex;
   align-items: center;
   justify-content: center;

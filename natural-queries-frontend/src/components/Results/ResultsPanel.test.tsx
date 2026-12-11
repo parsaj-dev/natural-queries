@@ -22,7 +22,7 @@ describe('ResultsPanel', () => {
     render(<ResultsPanel rows={rows} columns={columns} />);
 
     expect(screen.getByText('Well_ID')).toBeInTheDocument();
-    expect(screen.getByText('2 Records Found')).toBeInTheDocument();
+    expect(screen.getByText('2 rows')).toBeInTheDocument();
     // Custom renderer uppercases the material.
     expect(screen.getByText('SAND')).toBeInTheDocument();
     expect(screen.getByText('CLAY')).toBeInTheDocument();

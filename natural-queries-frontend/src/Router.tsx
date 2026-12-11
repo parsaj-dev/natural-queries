@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { LoadingOverlay } from '@mantine/core';
 
 // Lazy load components
@@ -7,16 +7,16 @@ const AppShellLayout = lazy(() => import('./components/Layout/AppShellLayout').t
   default: module.AppShellLayout
 })));
 
-const HomePage = lazy(() => import('./pages/Home.page').then(module => ({
-  default: module.HomePage
+const AskPage = lazy(() => import('./pages/Ask.page').then(module => ({
+  default: module.AskPage
+})));
+
+const AboutPage = lazy(() => import('./pages/About.page').then(module => ({
+  default: module.AboutPage
 })));
 
 const StoryMode = lazy(() => import('./pages/StoryMode.page').then(module => ({
   default: module.StoryMode
-})));
-
-const PlaygroundMode = lazy(() => import('./pages/PlaygroundMode.page').then(module => ({
-  default: module.PlaygroundMode
 })));
 
 // Loading fallback component
@@ -25,7 +25,7 @@ const PageLoader = () => (
     zIndex={1000}
     visible
     overlayProps={{ radius: 'sm', blur: 2 }}
-    loaderProps={{ color: '#8fbcbb', type: 'bars', size: 'lg' }}
+    loaderProps={{ type: 'bars', size: 'md' }}
   />
 );
 
@@ -42,18 +42,12 @@ const router = createBrowserRouter([
     path: '/',
     element: withSuspense(AppShellLayout),
     children: [
-      {
-        index: true,
-        element: withSuspense(HomePage),
-      },
-      {
-        path: 'story/*',
-        element: withSuspense(StoryMode),
-      },
-      {
-        path: 'playground',
-        element: withSuspense(PlaygroundMode),
-      },
+      { index: true, element: withSuspense(AskPage) },
+      { path: 'learn/*', element: withSuspense(StoryMode) },
+      { path: 'about', element: withSuspense(AboutPage) },
+      // Old addresses, kept so existing links still land somewhere sensible.
+      { path: 'playground', element: <Navigate to="/" replace /> },
+      { path: 'story/*', element: <Navigate to="/learn" replace /> },
     ],
   },
 ]);
@@ -61,19 +55,3 @@ const router = createBrowserRouter([
 export function Router() {
   return <RouterProvider router={router} />;
 }
-
-// Enable webpack/vite preloading hints
-const preloadRoute = (route: string) => {
-  const routes = {
-    home: () => import('./pages/Home.page'),
-    story: () => import('./pages/StoryMode.page'),
-    playground: () => import('./pages/PlaygroundMode.page'),
-  };
-
-  if (route in routes) {
-    routes[route as keyof typeof routes]();
-  }
-};
-
-// Export preload function for manual route preloading
-export { preloadRoute };

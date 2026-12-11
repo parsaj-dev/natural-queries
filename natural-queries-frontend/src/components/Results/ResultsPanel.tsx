@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { ActionIcon, Badge, Group, Paper, ScrollArea, Table, Text } from '@mantine/core';
-import { IconCircleCheck, IconX } from '@tabler/icons-react';
+import { IconX } from '@tabler/icons-react';
 import classes from './ResultsPanel.module.css';
 
 export interface ResultsColumn<T> {
@@ -8,6 +7,8 @@ export interface ResultsColumn<T> {
   header: string;
   // Custom cell renderer. Falls back to the row value at `key` when omitted.
   render?: (row: T) => ReactNode;
+  // Right-align numeric columns so digits line up.
+  numeric?: boolean;
 }
 
 interface ResultsPanelProps<T> {
@@ -18,57 +19,67 @@ interface ResultsPanelProps<T> {
   height?: number | string;
   // When provided, renders a close button in the header.
   onClose?: () => void;
+  // Extra text after the row count, for example the query time.
+  meta?: string;
+  // Buttons shown on the right of the header.
+  actions?: ReactNode;
 }
 
-// Shared query-results table used by both Playground and Story modes.
+const countLabel = (count: number) => `${count.toLocaleString('en-CA')} ${count === 1 ? 'row' : 'rows'}`;
+
+// Shared query-results table used by the Ask and Learn pages.
 export function ResultsPanel<T>({
   rows,
   columns,
-  title = 'Query Results',
+  title = 'Results',
   height,
   onClose,
+  meta,
+  actions,
 }: ResultsPanelProps<T>) {
   return (
-    <Paper withBorder className={classes.panel}>
+    <section className={classes.panel} aria-label={title}>
       <div className={classes.header}>
-        <Text fw={500} size="sm">
-          {title}
-        </Text>
-        <Group gap="xs" wrap="nowrap">
-          <Badge variant="light" color="teal" leftSection={<IconCircleCheck size={12} />}>
-            {rows.length} Records Found
-          </Badge>
+        <p className={classes.summary}>
+          <strong>{countLabel(rows.length)}</strong>
+          {meta && <span>{meta}</span>}
+        </p>
+        <div className={classes.actions}>
+          {actions}
           {onClose && (
-            <ActionIcon variant="subtle" size="sm" onClick={onClose} aria-label="Hide results">
+            <button type="button" className={classes.close} onClick={onClose} aria-label="Hide results">
               <IconX size={16} />
-            </ActionIcon>
+            </button>
           )}
-        </Group>
+        </div>
       </div>
-      <ScrollArea h={height}>
-        <Table>
-          <Table.Thead>
-            <Table.Tr>
+      <div className={classes.scroll} style={{ maxHeight: height }}>
+        <table className={classes.table}>
+          <thead>
+            <tr>
               {columns.map((column) => (
-                <Table.Th key={column.key}>{column.header}</Table.Th>
+                <th key={column.key} scope="col" data-numeric={column.numeric || undefined}>
+                  {column.header}
+                </th>
               ))}
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
+            </tr>
+          </thead>
+          <tbody>
             {rows.map((row, rowIndex) => (
-              <Table.Tr key={rowIndex}>
+              <tr key={rowIndex}>
                 {columns.map((column) => (
-                  <Table.Td key={column.key}>
+                  <td key={column.key} data-numeric={column.numeric || undefined}>
                     {column.render
                       ? column.render(row)
                       : ((row[column.key as keyof T] as ReactNode) ?? 'NULL')}
-                  </Table.Td>
+                  </td>
                 ))}
-              </Table.Tr>
+              </tr>
             ))}
-          </Table.Tbody>
-        </Table>
-      </ScrollArea>
-    </Paper>
+          </tbody>
+        </table>
+        {rows.length === 0 && <p className={classes.empty}>The query ran and matched no rows.</p>}
+      </div>
+    </section>
   );
 }

@@ -85,8 +85,7 @@ INVALID_QUERIES = [
     ("unknown table", "SELECT * FROM Aquifers"),
     (
         "sql-server dateadd",
-        "SELECT * FROM Chemical_Analysis "
-        "WHERE Sample_Date >= DATEADD(month, -6, GETDATE())",
+        "SELECT * FROM Chemical_Analysis WHERE Sample_Date >= DATEADD(month, -6, GETDATE())",
     ),
     ("write statement", "DELETE FROM Wells"),
     ("two statements", "SELECT 1; DROP TABLE Wells"),
