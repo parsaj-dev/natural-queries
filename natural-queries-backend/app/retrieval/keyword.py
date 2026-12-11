@@ -17,10 +17,46 @@ from app.schema import Schema, get_schema
 
 # Common words that carry no schema signal.
 _STOPWORDS = {
-    "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "by", "with",
-    "show", "me", "list", "find", "get", "give", "all", "how", "many", "much",
-    "what", "which", "where", "is", "are", "was", "were", "count", "number",
-    "each", "per", "from", "that", "have", "has", "do", "does", "their",
+    "the",
+    "a",
+    "an",
+    "of",
+    "in",
+    "on",
+    "for",
+    "to",
+    "and",
+    "or",
+    "by",
+    "with",
+    "show",
+    "me",
+    "list",
+    "find",
+    "get",
+    "give",
+    "all",
+    "how",
+    "many",
+    "much",
+    "what",
+    "which",
+    "where",
+    "is",
+    "are",
+    "was",
+    "were",
+    "count",
+    "number",
+    "each",
+    "per",
+    "from",
+    "that",
+    "have",
+    "has",
+    "do",
+    "does",
+    "their",
 }
 
 _TOKEN_RE = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
@@ -70,10 +106,7 @@ class KeywordRetriever:
             return None
 
         index = _table_tokens()
-        scored = [
-            (name, len(question_tokens & tokens))
-            for name, tokens in index.items()
-        ]
+        scored = [(name, len(question_tokens & tokens)) for name, tokens in index.items()]
         hits = [(name, score) for name, score in scored if score > 0]
         if not hits:
             return None

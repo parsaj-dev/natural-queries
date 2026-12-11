@@ -5,19 +5,21 @@ routes: health, provider catalog, SQL generation, and Story mode.
 """
 
 import json
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from redis.exceptions import RedisError
 
 from app.config import get_settings
 from app.metrics import MetricsMiddleware, metrics_endpoint
 from app.observability import RateLimitMiddleware, RequestContextMiddleware, setup_logging
-from app.pipeline import GenerationFailedError, GenerationOutput, generate_sql
+from app.pipeline import GenerationFailedError, GenerationOutput, generate_sql, generate_sql_events
 from app.providers import AllProvidersFailedError, ModelInfo, list_models
 from app.providers.base import close_client
 from app.queue import keys, producer
@@ -50,7 +52,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
 
 # The expensive endpoints worth protecting from abuse.
-_RATE_LIMITED_PATHS = {"/generate", "/story", "/story/jobs"}
+_RATE_LIMITED_PATHS = {"/generate", "/generate/stream", "/story", "/story/jobs"}
 
 # Middleware runs outermost-first in reverse order of registration, so add the
 # rate limiter first (innermost), then request logging, then CORS last so it is
@@ -108,13 +110,7 @@ class GenerateRequest(BaseModel):
     api_key: str | None = Field(default=None, alias="apiKey")
 
 
-@app.post("/generate")
-async def generate(request: GenerateRequest) -> GenerationOutput:
-    """Turn an English question into validated, runnable DuckDB SQL.
-
-    The SQL is validated server-side but executed in the browser. A 422 means we
-    could not produce valid SQL; a 502 means every provider was unreachable.
-    """
+def _validate_generate_request(request: GenerateRequest) -> str:
     question = request.question.strip()
     if not question:
         raise HTTPException(status_code=422, detail="question must not be empty")
@@ -123,6 +119,17 @@ async def generate(request: GenerateRequest) -> GenerationOutput:
             status_code=422,
             detail=f"question is too long (max {settings.max_question_chars} characters)",
         )
+    return question
+
+
+@app.post("/generate")
+async def generate(request: GenerateRequest) -> GenerationOutput:
+    """Turn an English question into validated, runnable DuckDB SQL.
+
+    The SQL is validated server-side but executed in the browser. A 422 means we
+    could not produce valid SQL; a 502 means every provider was unreachable.
+    """
+    question = _validate_generate_request(request)
 
     try:
         return await generate_sql(
@@ -137,6 +144,38 @@ async def generate(request: GenerateRequest) -> GenerationOutput:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AllProvidersFailedError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+def _sse_message(event_type: str, data: dict[str, object]) -> str:
+    return f"event: {event_type}\ndata: {json.dumps(data)}\n\n"
+
+
+@app.post("/generate/stream", response_class=StreamingResponse)
+async def generate_stream(request: GenerateRequest) -> StreamingResponse:
+    """Stream SQL generation progress and the final result as SSE."""
+    question = _validate_generate_request(request)
+
+    async def stream() -> AsyncIterator[str]:
+        try:
+            async for event in generate_sql_events(
+                question,
+                model=request.model,
+                api_key=request.api_key,
+                max_tokens=settings.max_output_tokens,
+                use_cache=settings.cache_enabled,
+                retriever=get_retriever(settings.retrieval_mode),
+            ):
+                yield _sse_message(str(event["type"]), event)
+        except GenerationFailedError as exc:
+            yield _sse_message("error", {"status": 422, "detail": str(exc)})
+        except AllProvidersFailedError as exc:
+            yield _sse_message("error", {"status": 502, "detail": str(exc)})
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 class StoryRequest(BaseModel):

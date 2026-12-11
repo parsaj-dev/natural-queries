@@ -76,7 +76,7 @@ def test_generation_failure_is_422(monkeypatch):
     async def fake_generate(
         mode, elements, skills, difficulty, *, model=None, api_key=None, **kwargs
     ):
-        raise StoryGenerationError(["task \"x\": unknown table"])
+        raise StoryGenerationError(['task "x": unknown table'])
 
     monkeypatch.setattr(main, "generate_story", fake_generate)
     resp = client.post(

@@ -14,7 +14,9 @@ LIMIT 100
 
 
 def test_valid_multi_join_query_passes():
-    assert validate_sql(IRON_QUERY).ok
+    result = validate_sql(IRON_QUERY)
+    assert result.ok
+    assert result.check is None
 
 
 def test_trailing_semicolon_is_fine():
@@ -29,28 +31,40 @@ def test_quoted_reserved_column_passes():
 def test_unknown_table_is_rejected():
     result = validate_sql("SELECT * FROM Aquifers")
     assert not result.ok
+    assert result.check == "bind"
     assert "Aquifers" in result.error
 
 
 def test_unknown_column_is_rejected():
     result = validate_sql("SELECT Nonexistent_Column FROM Wells")
     assert not result.ok
+    assert result.check == "bind"
 
 
 def test_write_statements_are_rejected():
     for sql in ["DROP TABLE Wells", "DELETE FROM Wells", "INSERT INTO Wells VALUES (1)"]:
         result = validate_sql(sql)
         assert not result.ok
+        assert result.check == "read_only"
         assert "read-only" in result.error
 
 
 def test_multiple_statements_are_rejected():
     result = validate_sql("SELECT 1; SELECT 2")
     assert not result.ok
+    assert result.check == "read_only"
 
 
 def test_empty_is_rejected():
-    assert not validate_sql("   ").ok
+    result = validate_sql("   ")
+    assert not result.ok
+    assert result.check == "parse"
+
+
+def test_sql_parse_error_is_rejected():
+    result = validate_sql("SELECT (")
+    assert not result.ok
+    assert result.check == "parse"
 
 
 def test_cte_query_passes():

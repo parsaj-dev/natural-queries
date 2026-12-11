@@ -37,10 +37,11 @@ _WRITE_NODES = (
 class ValidationResult:
     ok: bool
     error: str | None = None
+    check: str | None = None
 
     @classmethod
-    def failure(cls, message: str) -> "ValidationResult":
-        return cls(ok=False, error=message)
+    def failure(cls, message: str, check: str) -> "ValidationResult":
+        return cls(ok=False, error=message, check=check)
 
 
 @lru_cache
@@ -71,19 +72,19 @@ def _bind_check(sql: str) -> str | None:
 def validate_sql(sql: str) -> ValidationResult:
     sql = sql.strip().rstrip(";").strip()
     if not sql:
-        return ValidationResult.failure("the query is empty")
+        return ValidationResult.failure("the query is empty", "parse")
 
     try:
         statements = [s for s in sqlglot.parse(sql, dialect="duckdb") if s is not None]
     except sqlglot.errors.ParseError as exc:
-        return ValidationResult.failure(f"could not parse SQL: {exc}")
+        return ValidationResult.failure(f"could not parse SQL: {exc}", "parse")
 
     if len(statements) != 1:
-        return ValidationResult.failure("provide exactly one SQL statement")
+        return ValidationResult.failure("provide exactly one SQL statement", "read_only")
     statement = statements[0]
 
     if statement.find(*_WRITE_NODES) is not None or statement.find(exp.Select) is None:
-        return ValidationResult.failure("only read-only SELECT queries are allowed")
+        return ValidationResult.failure("only read-only SELECT queries are allowed", "read_only")
 
     known = {name.lower() for name in get_schema().table_names}
     # CTE names look like table references but are defined inline, so allow them.
@@ -91,10 +92,10 @@ def validate_sql(sql: str) -> ValidationResult:
     for table in statement.find_all(exp.Table):
         name = table.name.lower() if table.name else ""
         if name and name not in known and name not in cte_names:
-            return ValidationResult.failure(f"unknown table: {table.name}")
+            return ValidationResult.failure(f"unknown table: {table.name}", "bind")
 
     error = _bind_check(sql)
     if error is not None:
-        return ValidationResult.failure(error)
+        return ValidationResult.failure(error, "bind")
 
     return ValidationResult(ok=True)
