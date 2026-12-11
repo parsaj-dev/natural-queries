@@ -4,6 +4,10 @@ import evalRun from '@/data/eval.json';
 import { DATA_DATE } from '@/data/freshness';
 import classes from './About.module.css';
 
+// Typed here because the list is empty in a perfect run, and an empty JSON
+// array has no element type to infer.
+const MISSES: { question: string; status: string }[] = evalRun.misses;
+
 // The path of one question, split by where each step runs.
 const path = [
   { where: 'browser', title: 'You type a question', text: 'Plain English, up to 1,000 characters.' },
@@ -164,11 +168,11 @@ export function AboutPage() {
             written before any change and never used for tuning. The API gets{' '}
             {evalRun.holdout.correct} of those right.
           </p>
-          {evalRun.misses.length > 0 && (
+          {MISSES.length > 0 && (
             <>
               <p>What it still gets wrong:</p>
               <ul>
-                {evalRun.misses.map((miss) => (
+                {MISSES.map((miss) => (
                   <li key={miss.question}>
                     {miss.question} ({MISS_LABELS[miss.status] ?? miss.status})
                   </li>
