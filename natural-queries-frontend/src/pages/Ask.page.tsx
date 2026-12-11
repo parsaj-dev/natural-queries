@@ -305,7 +305,7 @@ export function AskPage() {
           )}
           <button type="button" className={classes.textButton} onClick={openSchema}>
             <IconTable size={15} aria-hidden="true" />
-            Browse the 17 tables
+            Browse the tables
           </button>
         </div>
       </section>

@@ -1,315 +1,190 @@
-import React, { useCallback, useState } from 'react';
-import {
-  IconChevronDown,
-  IconChevronRight,
-  IconGitBranch,
-  IconKey,
-  IconSearch,
-  IconTable,
-} from '@tabler/icons-react';
-import {
-  ActionIcon,
-  Badge,
-  Group,
-  Input,
-  Modal,
-  Paper,
-  ScrollArea,
-  Tabs,
-  Text,
-  Tooltip,
-  rem,
-} from '@mantine/core';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { IconArrowLeft } from '@tabler/icons-react';
+import { Modal } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { schemaData, TableData } from './schemaData';
-import ERDiagram from './ERDiagram';
+import { referencesTo, searchTables, TABLES, TOTAL_ROWS, type SchemaTable } from './schema';
 import classes from './SchemaViewer.module.css';
-
-interface TreeNodeProps {
-  name: string;
-  data: TableData;
-  level?: number;
-  expanded: Record<string, boolean>;
-  onToggle: (name: string) => void;
-  searchTerm: string;
-}
 
 interface SchemaViewerProps {
   opened: boolean;
   onClose: () => void;
 }
 
-const getFieldStats = (fields: Record<string, any>) => {
-  const stats = {
-    primaryKeys: 0,
-    foreignKeys: 0,
-    totalFields: Object.keys(fields).length
-  };
+const count = (value: number) => value.toLocaleString('en-CA');
+const INCOMING = referencesTo(TABLES);
 
-  Object.entries(fields).forEach(([fieldName, fieldData]) => {
-    if (fieldName.toLowerCase().includes('_id')) {
-      if (fieldData.description.toLowerCase().includes('primary key')) {
-        stats.primaryKeys++;
-      } else {
-        stats.foreignKeys++;
-      }
-    }
-  });
+function TableDetail({ table, onOpen }: { table: SchemaTable; onOpen: (name: string) => void }) {
+  const incoming = INCOMING.get(table.name) ?? [];
+  const heading = useRef<HTMLHeadingElement>(null);
 
-  return stats;
-};
-
-const formatDataType = (type: string) => {
-  const baseType = type.toLowerCase();
-  switch (baseType) {
-    case 'long_integer':
-      return 'Integer';
-    case 'numeric':
-      return 'Number';
-    case 'datetime':
-      return 'DateTime';
-    case 'boolean':
-      return 'Boolean';
-    case 'text':
-      return 'String';
-    default:
-      return type;
-  }
-};
-
-const TreeNode: React.FC<TreeNodeProps> = ({ name, data, level = 0, expanded, onToggle, searchTerm }) => {
-  const indent = level * 16;
-  const isExpandable = data.fields && Object.keys(data.fields).length > 0;
-  const fieldStats = isExpandable ? getFieldStats(data.fields) : null;
-
-  const isMatch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    data.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    Object.entries(data.fields).some(([fieldName, fieldData]) =>
-      fieldName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      fieldData.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-  if (searchTerm && !isMatch) {
-    return null;
-  }
-
-  const handleKeyPress = useCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (isExpandable) {
-        onToggle(name);
-      }
-    }
-  }, [isExpandable, name, onToggle]);
+  // Opening a table moves focus to its name, so the change is announced.
+  useEffect(() => {
+    heading.current?.focus();
+  }, [table.name]);
 
   return (
-    <div
-      role="treeitem"
-      aria-expanded={expanded[name]}
-      aria-selected={false}
-      aria-level={level + 1}
-      className={classes.treeNode}
-    >
-      <div
-        role="button"
-        tabIndex={0}
-        className={classes.nodeHeader}
-        style={{ paddingLeft: `${indent + 12}px` }}
-        onClick={() => isExpandable && onToggle(name)}
-        onKeyDown={handleKeyPress}
-      >
-        <Group gap="sm" style={{ flex: 1 }}>
-          {isExpandable && (
-            <ActionIcon
-              variant="subtle"
-              color="blue"
-              className={classes.expandButton}
-            >
-              {expanded[name] ? <IconChevronDown size={18} /> : <IconChevronRight size={18} />}
-            </ActionIcon>
-          )}
-          <div style={{ flex: 1 }}>
-            <Group justify="space-between" align="flex-start">
-              <div>
-                <Text size="sm" fw={600} className={classes.tableName}>
-                  {name}
-                </Text>
-                <Text size="xs" c="dimmed" mt={4}>
-                  {data.description}
-                </Text>
-              </div>
-              {fieldStats && (
-                <Group gap="xs" wrap="nowrap" className={classes.tableStats}>
-                  <Tooltip label="Total Fields">
-                    <Badge size="sm" variant="light">
-                      {fieldStats.totalFields} fields
-                    </Badge>
-                  </Tooltip>
-                  {fieldStats.primaryKeys > 0 && (
-                    <Tooltip label="Primary Keys">
-                      <Badge size="sm" variant="light" color="green" leftSection={<IconKey size={12} />}>
-                        {fieldStats.primaryKeys}
-                      </Badge>
-                    </Tooltip>
+    <article className={classes.detail} aria-labelledby="schema-table-name">
+      <h3 id="schema-table-name" ref={heading} tabIndex={-1} className={classes.tableName}>
+        {table.name}
+      </h3>
+      <p className={classes.facts}>
+        {table.rows !== null && `${count(table.rows)} rows, `}
+        {table.columns.length} columns
+      </p>
+      {table.description && <p className={classes.description}>{table.description}</p>}
+
+      <div className={classes.scroll}>
+        <table className={classes.columns}>
+          <thead>
+            <tr>
+              <th scope="col">Column</th>
+              <th scope="col">Type</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.columns.map((column) => (
+              <tr key={column.name}>
+                <th scope="row">{column.name}</th>
+                <td className={classes.type}>{column.type}</td>
+                <td>
+                  {column.key && !/primary key/i.test(column.note ?? '') && (
+                    <span className={classes.key}>Primary key. </span>
                   )}
-                  {fieldStats.foreignKeys > 0 && (
-                    <Tooltip label="Foreign Keys">
-                      <Badge size="sm" variant="light" color="grape" leftSection={<IconKey size={12} />}>
-                        {fieldStats.foreignKeys}
-                      </Badge>
-                    </Tooltip>
+                  {column.joins && (
+                    <>
+                      Joins to{' '}
+                      <button type="button" className={classes.link} onClick={() => onOpen(column.joins!.table)}>
+                        {column.joins.table}.{column.joins.column}
+                      </button>
+                      .{' '}
+                    </>
                   )}
-                </Group>
-              )}
-            </Group>
-          </div>
-        </Group>
+                  {column.note}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {expanded[name] && data.fields && (
-        <div
-          role="group"
-          aria-label={`Fields of ${name}`}
-          className={classes.nodeContent}
-        >
-          {Object.entries(data.fields).map(([fieldName, fieldData]) => (
-            <div
-              key={fieldName}
-              role="treeitem"
-              aria-level={level + 2}
-              aria-selected={false}
-              tabIndex={0}
-              className={classes.fieldRow}
-              style={{ paddingLeft: `${indent + 24}px` }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                }
-              }}
-            >
-              <Group justify="space-between" align="flex-start">
-                <div style={{ flex: 1 }}>
-                  <Group gap="xs" wrap="nowrap">
-                    <Text size="sm" fw={500} className={classes.fieldName}>
-                      {fieldName}
-                    </Text>
-                    <Badge
-                      size="sm"
-                      className={classes.fieldType}
-                      variant="light"
-                    >
-                      {formatDataType(fieldData.type)}
-                    </Badge>
-                    {fieldName.toLowerCase().includes('_id') && (
-                      <Badge
-                        size="sm"
-                        className={classes.keyBadge}
-                        variant="light"
-                        color={fieldData.description.toLowerCase().includes('primary key') ? 'green' : 'grape'}
-                      >
-                        {fieldData.description.toLowerCase().includes('primary key') ? 'Primary Key' : 'Foreign Key'}
-                      </Badge>
-                    )}
-                  </Group>
-                  <Text size="xs" className={classes.fieldDescription}>
-                    {fieldData.description}
-                  </Text>
-                </div>
-              </Group>
-            </div>
-          ))}
-        </div>
+      {incoming.length > 0 && (
+        <section className={classes.incoming} aria-label={`Tables that join to ${table.name}`}>
+          <h4 className={classes.smallTitle}>Tables that join to this one</h4>
+          <ul>
+            {incoming.map((reference) => (
+              <li key={`${reference.table}.${reference.column}`}>
+                <button type="button" className={classes.link} onClick={() => onOpen(reference.table)}>
+                  {reference.table}
+                </button>{' '}
+                through {reference.column}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-    </div>
+    </article>
   );
-};
+}
 
-const SchemaViewer: React.FC<SchemaViewerProps> = ({ opened, onClose }) => {
-  const [activeTab, setActiveTab] = useState<string>('browser');
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const [searchTerm, setSearchTerm] = useState('');
-  const isMobile = useMediaQuery('(max-width: 48em)');
+export default function SchemaViewer({ opened, onClose }: SchemaViewerProps) {
+  const isNarrow = useMediaQuery('(max-width: 48em)');
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
 
-  const toggleNode = useCallback((nodeName: string) => {
-    setExpanded((prev) => ({
-      ...prev,
-      [nodeName]: !prev[nodeName],
-    }));
-  }, []);
+  const matches = useMemo(() => searchTables(TABLES, search), [search]);
+  const table = TABLES.find((item) => item.name === selected) ?? null;
+  // A phone shows one pane at a time: the list, or the table that was opened.
+  const showList = !isNarrow || !table;
+  const showDetail = !isNarrow || table;
 
   return (
     <Modal
       opened={opened}
       onClose={onClose}
-      fullScreen={isMobile}
-      size="90%"
-      radius="md"
-      padding="lg"
-      classNames={{
-        inner: classes.modalInner,
-        content: classes.modalContent,
-        header: classes.modalHeader,
-        body: classes.modalBody,
-      }}
-      styles={{
-        // On phones the modal goes full screen; otherwise cap the height so it scrolls.
-        content: isMobile ? undefined : { height: '90vh' },
-      }}
-      title={
-        <Group>
-          <IconTable style={{ width: rem(20) }} className={classes.titleIcon} />
-          <Text fw={700}>Database Schema Explorer</Text>
-        </Group>
-      }
+      fullScreen={isNarrow}
+      size="72rem"
+      radius={4}
+      padding={0}
+      title={`The ${TABLES.length} tables`}
+      classNames={{ content: classes.content, header: classes.header, title: classes.title, body: classes.body }}
     >
-      <Tabs
-        value={activeTab}
-        onChange={(value: string | null) => setActiveTab(value || 'browser')}
-        className={classes.tabs}
-      >
-        <Tabs.List>
-          <Tabs.Tab value="browser" leftSection={<IconTable size={16} />}>
-            Schema Browser
-          </Tabs.Tab>
-          <Tabs.Tab value="erd" leftSection={<IconGitBranch size={16} />}>
-            Entity Relationship Diagram
-          </Tabs.Tab>
-        </Tabs.List>
-
-        <Tabs.Panel value="browser" className={classes.tabPanel}>
-          <Input
-            placeholder="Search tables and fields..."
-            leftSection={<IconSearch style={{ width: rem(16) }} />}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.currentTarget.value)}
-            className={classes.searchInput}
+      {showList && (
+        <nav className={classes.list} aria-label="Tables">
+          <input
+            className={classes.search}
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+            placeholder="Find a table or column"
+            aria-label="Find a table or column"
           />
-          <Paper withBorder className={classes.contentPaper}>
-            <ScrollArea className={classes.scrollArea}>
-              <div role="tree" aria-label="Database Schema">
-                {Object.entries(schemaData.tables).map(([tableName, tableData]) => (
-                  <TreeNode
-                    key={tableName}
-                    name={tableName}
-                    data={tableData}
-                    expanded={expanded}
-                    onToggle={toggleNode}
-                    searchTerm={searchTerm}
-                  />
-                ))}
-              </div>
-            </ScrollArea>
-          </Paper>
-        </Tabs.Panel>
+          <ul>
+            {matches.map(({ table: item, columns }) => (
+              <li key={item.name}>
+                <button
+                  type="button"
+                  className={classes.item}
+                  aria-current={item.name === selected ? 'true' : undefined}
+                  onClick={() => setSelected(item.name)}
+                >
+                  <span className={classes.itemName}>{item.name}</span>
+                  {item.rows !== null && <span className={classes.itemRows}>{count(item.rows)}</span>}
+                  {columns.length > 0 && (
+                    <span className={classes.itemColumns}>
+                      {columns.slice(0, 4).join(', ')}
+                      {columns.length > 4 && ` and ${columns.length - 4} more`}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {matches.length === 0 && <p className={classes.none}>No table or column has that in its name.</p>}
+        </nav>
+      )}
 
-        <Tabs.Panel value="erd" className={classes.tabPanel}>
-          <Paper withBorder className={classes.contentPaper}>
-            <ERDiagram />
-          </Paper>
-        </Tabs.Panel>
-      </Tabs>
+      {showDetail && (
+        <div className={classes.pane}>
+          {table ? (
+            <>
+              {isNarrow && (
+                <button type="button" className={classes.back} onClick={() => setSelected(null)}>
+                  <IconArrowLeft size={15} aria-hidden="true" />
+                  All tables
+                </button>
+              )}
+              <TableDetail table={table} onOpen={setSelected} />
+            </>
+          ) : (
+            <div className={classes.welcome}>
+              <p>
+                {count(TOTAL_ROWS)} rows across {TABLES.length} tables, from Alberta&rsquo;s water well
+                reports. Most questions start at one of two tables:
+              </p>
+              <ul>
+                <li>
+                  <button type="button" className={classes.link} onClick={() => setSelected('Wells')}>
+                    Wells
+                  </button>{' '}
+                  holds one row per well and where it is.
+                </li>
+                <li>
+                  <button type="button" className={classes.link} onClick={() => setSelected('Well_Reports')}>
+                    Well_Reports
+                  </button>{' '}
+                  holds how each well was drilled and built. Geology, screens, pump tests and seals
+                  hang off a report.
+                </li>
+              </ul>
+              <p>
+                Pick a table to see its columns and what joins to what. The number beside each table
+                is its row count.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </Modal>
   );
-};
-
-export default SchemaViewer;
+}

@@ -30,7 +30,8 @@ Pages:
       the limits, stated plainly.
 - [x] API status: the free API sleeps; wake it on page load and say so while it
       wakes, instead of a silent 30 second wait.
-- [ ] Schema browser restyled; mobile layout checked at 390px.
+- [x] Schema browser rebuilt from the API's own schema (17 tables, row counts,
+      join links); mobile layout checked at 390px.
 
 ## 2. The API (backend)
 
