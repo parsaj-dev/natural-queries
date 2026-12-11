@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { DATA_DATE } from '@/data/freshness';
 import { useApiStatus } from '@/hooks/useApiStatus';
 import { Header } from './Header';
 import classes from './Layout.module.css';
@@ -15,7 +16,8 @@ export function AppShellLayout() {
       </main>
       <footer className={classes.footer}>
         <span>
-          Data: Alberta Water Well Information Database, published by the Government of Alberta.
+          Data: Alberta Water Well Information Database, published by the Government of Alberta
+          {DATA_DATE ? `, as of ${DATA_DATE}` : ''}.
         </span>
         <a href="https://github.com/parsaj-dev/natural-queries">Source on GitHub</a>
       </footer>

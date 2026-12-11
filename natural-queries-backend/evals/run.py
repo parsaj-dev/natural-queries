@@ -62,7 +62,8 @@ def connect(data_dir: Path) -> duckdb.DuckDBPyConnection:
     if not files:
         raise SystemExit(
             f"no Parquet files in {data_dir}. Download them with:\n"
-            f"  gh release download data-v1 --dir {data_dir} --pattern '*.parquet'"
+            f"  gh release download <newest data-* tag> --dir {data_dir} --pattern '*.parquet'\n"
+            "(list them with: gh release list)"
         )
     con = duckdb.connect(":memory:")
     for file in files:

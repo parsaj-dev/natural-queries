@@ -1,0 +1,146 @@
+name: Data rebuild
+
+# Once a week: download the province's Access database, rebuild the Parquet,
+# check it against the last good build, publish it as a new data-YYYY-MM-DD
+# release and redeploy the site with it. If any check fails nothing ships and
+# the site keeps the previous data.
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays, 09:17 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the source file has not changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # create and prune data releases
+  actions: write # start the deploy workflow
+
+concurrency:
+  group: data-rebuild
+  cancel-in-progress: false
+
+env:
+  SOURCE_URL: https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+  # data-v1 was uploaded by hand before this workflow existed; it is never pruned.
+  KEEP_RELEASES: 4
+
+defaults:
+  run:
+    working-directory: natural-queries-backend
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find the current data release
+        id: previous
+        run: |
+          tag=$(gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("data-"))] | sort_by(.createdAt) | last | .tagName // ""')
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/baseline"
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --dir "$RUNNER_TEMP/baseline" --pattern manifest.json \
+              || gh release download "$tag" --dir "$RUNNER_TEMP/baseline" --pattern '*.parquet'
+          fi
+          echo "Current data release: ${tag:-none}"
+
+      - name: Check whether the source changed
+        id: source
+        run: |
+          headers=$(curl -sSfIL --retry 3 "$SOURCE_URL")
+          modified=$(printf '%s' "$headers" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{v=$2} END{print v}')
+          etag=$(printf '%s' "$headers" | tr -d '\r' | awk -F': ' 'tolower($1)=="etag"{v=$2} END{print v}')
+          date=$(date -u -d "$modified" +%F)
+          jq -n --arg url "$SOURCE_URL" --arg modified "$modified" --arg etag "$etag" --arg date "$date" \
+            '{url: $url, last_modified: $modified, etag: $etag, date: $date}' > "$RUNNER_TEMP/source.json"
+          cat "$RUNNER_TEMP/source.json"
+          previous=$(jq -r '.source.etag // ""' "$RUNNER_TEMP/baseline/manifest.json" 2>/dev/null || true)
+          if [ -n "$etag" ] && [ "$etag" = "$previous" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Source unchanged since the last build; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "date=$date" >> "$GITHUB_OUTPUT"
+
+      - name: Install mdbtools
+        if: steps.source.outputs.changed == 'true'
+        run: sudo apt-get update -q && sudo apt-get install -y -q mdbtools
+
+      - uses: astral-sh/setup-uv@v5
+        if: steps.source.outputs.changed == 'true'
+        with:
+          enable-cache: true
+
+      - name: Download the Access database
+        if: steps.source.outputs.changed == 'true'
+        working-directory: .
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/Well_Reports.zip" "$SOURCE_URL"
+          sha=$(sha256sum "$RUNNER_TEMP/Well_Reports.zip" | cut -d' ' -f1)
+          jq --arg sha "$sha" '. + {sha256: $sha}' "$RUNNER_TEMP/source.json" > "$RUNNER_TEMP/s.json"
+          mv "$RUNNER_TEMP/s.json" "$RUNNER_TEMP/source.json"
+          unzip -o "$RUNNER_TEMP/Well_Reports.zip" Well_Reports.mdb -d .
+          rm "$RUNNER_TEMP/Well_Reports.zip"
+          ls -l Well_Reports.mdb
+
+      - name: Extract to CSV
+        if: steps.source.outputs.changed == 'true'
+        run: uv run --group etl python -m etl.extract
+
+      # The prompts, lessons and eval are written against this schema. A change
+      # upstream needs a person, so stop here and show what changed.
+      - name: Schema unchanged
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          if ! git diff --exit-code -- etl/schema.json; then
+            echo "::error::The source schema changed. Update etl/schema.json by hand before the next rebuild."
+            exit 1
+          fi
+
+      - name: Build Parquet
+        if: steps.source.outputs.changed == 'true'
+        run: uv run --group etl python -m etl.build_parquet
+
+      - name: Check against the last build
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          uv run --group etl python -m etl.verify \
+            --baseline "$RUNNER_TEMP/baseline" --source "$RUNNER_TEMP/source.json"
+
+      - name: Publish the release
+        id: publish
+        if: steps.source.outputs.changed == 'true'
+        working-directory: natural-queries-frontend/public/data
+        run: |
+          tag="data-${{ steps.source.outputs.date }}"
+          rows=$(jq '.total_rows' manifest.json)
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" ./*.parquet manifest.json \
+            --latest=false \
+            --title "Data from the ${{ steps.source.outputs.date }} download" \
+            --notes "Built from $SOURCE_URL by the Data rebuild workflow (run $GITHUB_RUN_ID). $rows rows. See manifest.json for per-table counts and the source checksum."
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Prune old data releases
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("data-")) | select(.tagName != "data-v1")] | sort_by(.createdAt) | reverse | .[env.KEEP_RELEASES | tonumber:] | .[].tagName' \
+            | while read -r tag; do
+                echo "Deleting $tag"
+                gh release delete "$tag" --yes --cleanup-tag
+              done
+
+      - name: Redeploy the site
+        if: steps.source.outputs.changed == 'true'
+        run: gh workflow run deploy.yml --ref main

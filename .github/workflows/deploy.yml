@@ -6,6 +6,8 @@ on:
     paths:
       - 'natural-queries-frontend/**'
       - '.github/workflows/deploy.yml'
+  # Started by the Data rebuild workflow after it publishes new data.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -56,6 +58,41 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # The Parquet (gitignored, served as static assets) comes from the newest
+      # data-* GitHub Release: data-v1 was uploaded by hand, later ones come from
+      # the Data rebuild workflow with a manifest.json of row counts and the
+      # source download date. Tolerant on purpose: without a release the site
+      # still deploys, just without data.
+      - name: Fetch Parquet data
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("data-"))] | sort_by(.createdAt) | last | .tagName // ""')
+          if [ -z "$tag" ]; then
+            echo "No data release found; deploying without data."
+            exit 0
+          fi
+          echo "Using data release $tag"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/data" \
+            --pattern '*.parquet' --pattern manifest.json --clobber || true
+
+      # Row counts and the data date follow the data actually shipped.
+      - name: Apply the data manifest
+        run: |
+          manifest="$RUNNER_TEMP/data/manifest.json"
+          if [ ! -f "$manifest" ]; then
+            echo "No manifest; keeping the committed row counts."
+            exit 0
+          fi
+          jq --slurpfile m "$manifest" \
+            '.tables |= map(.rows = ($m[0].tables[.name].rows // .rows))' \
+            src/data/schema.json > "$RUNNER_TEMP/schema.json"
+          mv "$RUNNER_TEMP/schema.json" src/data/schema.json
+          echo "VITE_DATA_DATE=$(jq -r '.source.date // empty' "$manifest")" >> "$GITHUB_ENV"
+
       - name: Build project
         env:
           # Base URL of the deployed backend. Set a repo Actions variable named
@@ -64,23 +101,11 @@ jobs:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: yarn build
 
-      # Pull the Parquet data (gitignored, served as static assets) from a GitHub
-      # Release into the build output. Create it once with:
-      #   gh release create data-v1 natural-queries-frontend/public/data/*.parquet
-      # Tolerant on purpose: if the release is missing the site still deploys,
-      # just without data, so this never breaks the frontend deploy.
-      - name: Fetch Parquet data
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Add the data to the build
         run: |
           mkdir -p dist/data
-          gh release download data-v1 \
-            --repo "$GITHUB_REPOSITORY" \
-            --dir dist/data \
-            --pattern '*.parquet' \
-            --clobber \
-            || echo "No data-v1 release found; deploying without data."
+          cp "$RUNNER_TEMP"/data/* dist/data/ 2>/dev/null || true
+          ls -l dist/data
 
       - name: Setup 404 page
         run: cp dist/index.html dist/404.html

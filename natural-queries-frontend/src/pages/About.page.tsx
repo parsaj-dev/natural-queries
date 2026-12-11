@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import evalRun from '@/data/eval.json';
+import { DATA_DATE } from '@/data/freshness';
 import classes from './About.module.css';
 
 // The path of one question, split by where each step runs.
@@ -166,7 +167,11 @@ export function AboutPage() {
       <ul>
         <li>The API runs on a free tier that sleeps when idle. The first question after a quiet spell waits for it to wake, usually under a minute.</li>
         <li>Results are capped at 1,000 rows in the page. Add your own LIMIT or aggregate to see a different slice.</li>
-        <li>The data is a snapshot. The conversion from the Access file is run by hand, not on a schedule.</li>
+        <li>
+          {DATA_DATE
+            ? `The data is the province’s download of ${DATA_DATE}, not live. A weekly job downloads it again, rebuilds the Parquet and ships it only if its row counts and joins check out against the last build.`
+            : 'The data is a snapshot of the province’s download, not live.'}
+        </li>
         <li>Free model quotas are shared by everyone using the page. If one provider is exhausted the API falls back to the next.</li>
       </ul>
 
