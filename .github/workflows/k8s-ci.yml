@@ -21,9 +21,9 @@ jobs:
   helm-kind:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
 
       - name: Helm lint
         run: helm lint deploy/helm/natural-queries

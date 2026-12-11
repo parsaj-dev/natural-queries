@@ -29,8 +29,8 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive deploy/terraform
       - name: Validate
         working-directory: ${{ env.TF_DIR }}
@@ -41,7 +41,7 @@ jobs:
       - name: Check Azure vars
         id: azure
         run: echo "ready=${{ vars.AZURE_CLIENT_ID != '' && vars.TF_STATE_STORAGE_ACCOUNT != '' && github.event.pull_request.head.repo.full_name == github.repository }}" >> "$GITHUB_OUTPUT"
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         if: steps.azure.outputs.ready == 'true'
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -64,13 +64,13 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: natural-queries-backend
           push: true
@@ -81,9 +81,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: azure # add required reviewers here if wanted
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - uses: azure/login@v2
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
