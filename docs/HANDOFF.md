@@ -1,10 +1,24 @@
 # Handoff
 
 ## Card
-- Next: section 0 is done (Tables #20, UI pass #22, shots sent). Next: the story queue once Parsa adds Upstash, the parsaj.dev numbers, and a look at the Learn lesson view (after a lesson is written), which no shot covers yet.
-- Needs him: a yes or no on deleting the Azure leftovers.
-- Claims: merged #22 · gate passed (typecheck, lint, stylelint, 59 unit tests, build) · deploy of aa5e0dc started on main
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If Parsa has added an Upstash Redis, put the story queue in the live app at $0. Otherwise: shoot and polish the Learn lesson view (mock a lesson in the shots spec), then update the parsaj.dev case study numbers and mention the Tables map. Re-run the eval only if the /generate prompt changes. Same bar: a real app, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` and `yarn lint` (and `yarn stylelint` on its own) before any frontend PR. Merge your own PRs once checks pass. Wrap at 200k context with a handoff.
+- Next: the planned work is done (queue live #26, Learn lesson view #30, parsaj.dev numbers handed to the site's own run). Left: check the first scheduled data rebuild (Monday 2026-12-14, 09:17 UTC), and on phones the Learn toolbar wraps its three text buttons unevenly.
+- Needs him: nothing.
+- Claims: merged #30 · gate passed (typecheck, lint, stylelint, 74 unit tests, build) · deploy of ee40160 live (Learn bundle has the new strings)
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md. Check the Monday rebuild ran (`gh run list --workflow data-rebuild.yml`) and the live row count moved. Otherwise nothing is queued: ask Parsa what next. Same bar: a real app at $0, `yarn build`, `yarn lint` and `yarn stylelint` before any frontend PR, merge your own once checks pass.
+
+## Done 2026-12-11: the Learn lesson view (#30)
+
+- First shots of a lesson, from a mocked two-chapter course seeded into
+  `localStorage` (`nq.lesson.v1`) in the untracked shots spec
+  (`learn-lesson`, `learn-lesson-ref`).
+- Lesson head gets the eyebrow (level, chapters, tasks). The hint is a dashed
+  blue note under the toolbar (it was a sand box that read like the Not yet
+  verdict); the verdict now sits next to the results. Outline is sticky on
+  wide screens; solved chips carry a tick on phones; chapter goals get a label.
+- parsaj.dev: the site's own run ("Refresh every project on parsaj.dev") owns
+  `trout-sites/parsaj-dev` and wrote the Natural Queries numbers itself
+  (240 back-end, 74 front-end unit, 5 browser tests; eval 70/70; queue live;
+  Tables section). Do not edit that repo from here.
 
 Written 2026-12-10, end of the seventh v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
