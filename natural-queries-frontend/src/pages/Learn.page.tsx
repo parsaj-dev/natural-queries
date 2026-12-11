@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { IconArrowLeft, IconArrowRight, IconPlayerPlay, IconTable } from '@tabler/icons-react';
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBulb,
+  IconCheck,
+  IconPlayerPlay,
+  IconTable,
+} from '@tabler/icons-react';
 import { useOutletContext } from 'react-router-dom';
 import { Button, PasswordInput, Select } from '@mantine/core';
 import { fetchProviders, type ModelInfo } from '@/API/client';
@@ -465,10 +472,16 @@ export function LearnPage() {
   const reference = formatSql(task.step.solution);
   const explanation = task.step.explanation as typeof task.step.explanation | undefined;
   const explanationSteps = explanation?.steps ?? [];
+  const level = DIFFICULTIES.find((option) => option.value === story?.difficulty)?.label;
+  const shape =
+    lesson.chapters.length > 1
+      ? `${lesson.chapters.length} chapters, ${total} tasks`
+      : `${total} ${total === 1 ? 'task' : 'tasks'}`;
 
   return (
     <div className={classes.page}>
       <section className={classes.lessonHead}>
+        <p className={classes.eyebrow}>{[level ? `${level} lesson` : 'Lesson', shape].join(' \u00b7 ')}</p>
         <h1 className={classes.lessonTitle}>{lesson.title}</h1>
         {isFirst && paragraphs(lesson.context).map((text) => <p key={text} className={classes.prose}>{text}</p>)}
         <button type="button" className={classes.textButton} onClick={startOver}>
@@ -501,6 +514,9 @@ export function LearnPage() {
                         onClick={() => goTo(item.position)}
                       >
                         <span className={classes.entryLabel}>
+                          {work[item.key]?.solved && (
+                            <IconCheck size={14} stroke={2.5} className={classes.chipCheck} aria-hidden="true" />
+                          )}
                           Task {item.position + 1}
                           {work[item.key]?.solved && <span className={classes.srOnly}>, solved</span>}
                         </span>
@@ -522,6 +538,9 @@ export function LearnPage() {
               </h2>
               {chapter.introduction &&
                 paragraphs(chapter.introduction).map((text) => <p key={text} className={classes.prose}>{text}</p>)}
+              {chapter.objectives.length > 0 && (
+                <p className={classes.objectivesLabel}>In this chapter</p>
+              )}
               {chapter.objectives.length > 0 && (
                 <ul className={classes.objectives}>
                   {chapter.objectives.map((objective) => (
@@ -581,6 +600,15 @@ export function LearnPage() {
             </div>
           </section>
 
+          {current.hint && (
+            <p className={classes.hint}>
+              <IconBulb size={18} className={classes.hintIcon} aria-hidden="true" />
+              <span>
+                <strong>Hint.</strong> {task.step.hint}
+              </span>
+            </p>
+          )}
+
           <div aria-live="polite">
             {verdict?.kind === 'correct' && (
               <div className={classes.verdict} data-kind="correct">
@@ -601,12 +629,6 @@ export function LearnPage() {
               </div>
             )}
           </div>
-
-          {current.hint && (
-            <p className={classes.note}>
-              <strong>Hint.</strong> {task.step.hint}
-            </p>
-          )}
 
           {results && (
             <ResultsPanel
