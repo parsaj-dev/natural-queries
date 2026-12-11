@@ -7,6 +7,7 @@ routes: health, provider catalog, SQL generation, and Story mode.
 import asyncio
 import contextlib
 import json
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -29,7 +30,7 @@ from app.providers.discovery import refresh_forever
 from app.queue import keys, producer
 from app.queue.client import close_redis, get_redis
 from app.ratelimit import RateLimiter
-from app.retrieval import get_retriever
+from app.retrieval import get_retriever, get_schema_index
 from app.story import (
     ALLOWED_ELEMENTS,
     ALLOWED_SKILLS,
@@ -43,6 +44,7 @@ from app.tracing import setup_tracing
 
 settings = get_settings()
 setup_logging(settings.log_level)
+logger = logging.getLogger("app")
 
 
 def story_queue_mode() -> str:
@@ -51,6 +53,15 @@ def story_queue_mode() -> str:
     if not current.redis_url:
         return "off"
     return "embedded" if current.story_worker_embedded else "external"
+
+
+def warm_retrieval() -> None:
+    try:
+        index = get_schema_index()
+        index.ensure_synced()
+        index.embedder.embed_query("warm up")
+    except Exception:
+        logger.warning("retrieval warm-up failed; the first request will retry", exc_info=True)
 
 
 @asynccontextmanager
@@ -63,6 +74,10 @@ async def lifespan(app: FastAPI):
         worker_task = asyncio.create_task(run_embedded(), name="story-worker")
     # Keep the model list current without holding up startup.
     refresh_task = asyncio.create_task(refresh_forever(), name="model-refresh")
+    if settings.retrieval_mode in ("vector", "hybrid"):
+        # Load the embedding model and check the stored embeddings in the
+        # background, so the first question after a cold start does not wait.
+        asyncio.get_running_loop().run_in_executor(None, warm_retrieval)
     yield
     refresh_task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
