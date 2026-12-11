@@ -53,7 +53,10 @@ Pages:
       a ping every 14 minutes keeps the service up about 744 of the 750 free
       hours Render grants per workspace each month, and Render's support calls
       that abusing the free tier. The wake-up message stays.
-- [ ] Scheduled data rebuild.
+- [x] Scheduled data rebuild (2026-12-10): `data-rebuild.yml` every Monday
+      downloads the province's zip, builds and verifies the Parquet against the
+      last release, publishes `data-<date>` and redeploys. $0: public-repo
+      Actions minutes, data in Releases.
 - [x] Refresh the README, screenshots and the parsaj.dev case study numbers.
 - [x] Display edges: counts with grouped digits, floats graded at two decimals.
 

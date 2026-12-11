@@ -1,46 +1,43 @@
 # Handoff
 
 ## Card
-- Next: plan section 3 is done except the story queue (needs his Upstash Redis) and the scheduled data rebuild. Then deploy the parsaj.dev numbers with the site cutover.
+- Next: plan section 3 is done except the story queue (needs his Upstash Redis). Then deploy the parsaj.dev numbers with the site cutover; the test counts there are now behind (see below).
 - Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
-- Claims: merged #13 · merged #14 · parsaj-dev gate passed e8a4cd6 (local, not deployed)
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If he has added an Upstash Redis, put the story queue in the live app at $0 (worker inside the web process), else take the scheduled data rebuild if it can run at $0 (GitHub Actions on a schedule, Release upload). Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
+- Claims: merged #15 · data rebuild run 48700690199 passed, published data-2026-12-10 · deploy 48701483251 passed
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If he has added an Upstash Redis, put the story queue in the live app at $0 (worker inside the web process). Otherwise check the Monday data rebuild ran green, then take small polish from "Known rough edges". Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
 
-Written 2026-12-10, end of the fourth v2 session. The plan is `docs/PLAN.md`;
+Written 2026-12-10, end of the fifth v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
 
 ## State
 
-- `main` is at the merge of PR #14. Live at naturalqueries.parsaj.dev with the
-  API on Render free. Running cost is still $0.
-- Gate on 2026-12-10: backend `uv run --group etl pytest -q` 221 passed.
-  Frontend typecheck and lint clean, 56 unit tests, `yarn build` clean,
-  5 Playwright specs passed locally.
+- `main` is at the merge of PR #15 plus this docs PR. Live at
+  naturalqueries.parsaj.dev with the API on Render free. Running cost is still $0.
+- Live data: release `data-2026-12-10`, 9,931,790 rows (+53,732 on `data-v1`),
+  0 orphans on all 13 keys, 84.7 MB. The live manifest is at
+  `https://naturalqueries.parsaj.dev/data/manifest.json`.
+- Gate on 2026-12-10: backend `uv run --group etl pytest -q` 225 passed.
+  Frontend typecheck and lint clean, 58 unit tests, `yarn build` clean.
 
 ## Done this session
 
-- **Counts** (`src/db/format.ts`, `isCountColumn`): computed integer columns
-  show grouped digits (175,498). Ids, years, decades, codes and any column
-  named like a stored schema column stay plain. The CSV keeps plain numbers.
-- **Grading floats** (`src/db/grade.ts`): when the reference has float
-  columns, both sides round them to two decimals before `EXCEPT ALL`, the
-  eval's 0.005. A Playwright test grades an average written another way; it
-  fails with the tolerance off.
-- **READMEs**: root, frontend and backend describe Ask, Learn and How it
-  works; no "Playground" or "Story mode" left. Screenshots in `docs/img/`
-  (`ask.png`, `learn.png`, `schema.png`) were taken with a real streamed answer
-  and a real lesson captured from the live API, replayed through a temporary
-  Playwright spec (deleted after).
-- **parsaj.dev** (`~/Programming/trout-sites/parsaj-dev`, no remote): commit
-  `e8a4cd6` on its main (branch `nq-numbers`). 9.9M rows, 221 back-end tests,
-  56 unit and 5 browser tests, the eval (69 of 70, holdout 20 of 20), the
-  limit about unmeasured accuracy replaced, plan 3.5 updated first as that
-  repo's rules require, preview image redrawn. Its gate passed. **Not
-  deployed**: that repo deploys only with his yes, and its own handoff has a
-  DNS cutover pending; the numbers ship with that deploy.
-- **Keep-warm ping: decided against.** See the plan entry. $0 either way, but
-  it uses up the workspace's free hours and Render's support discourages it.
-- **Queue**: not started. No Upstash or Redis key in keyvault.
+- **Scheduled data rebuild** (`.github/workflows/data-rebuild.yml`, Mondays
+  09:17 UTC and on demand). Source: the province's daily zip at
+  `https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip`
+  (214 MB, `Well_Reports.mdb` inside). It skips on an unchanged ETag, stops on
+  any change to `etl/schema.json`, builds, runs `etl.verify`, publishes
+  `data-<source date>`, keeps four plus `data-v1`, then dispatches Deploy.
+  A full run takes about 6 minutes. Details in `natural-queries-backend/etl/README.md`.
+- **`etl.verify`**: fails on a missing, empty or >95 MB table, a table down
+  more than 1% of its rows, or more orphans on a key than the last build.
+  Writes `manifest.json`. Four unit tests in `tests/test_etl.py`.
+- **Deploy** takes the newest `data-*` release (not `data-v1` by name), patches
+  the schema browser's row counts from its manifest, sets `VITE_DATA_DATE`, and
+  serves the manifest.
+- **Site**: footer says "as of <date>"; the About limit about the data being a
+  hand-run snapshot now names the date and the weekly job.
+- parsaj.dev numbers to update before that deploy: back-end tests 221 to 225,
+  unit tests 56 to 58. Rows still read 9.9M.
 
 ## Mistakes worth not repeating
 
@@ -73,7 +70,8 @@ this file says where it stopped.
 - **Node** is not on PATH: prepend
   `/nix/store/b71pp6v8i9v6cjv6d3qnhbsb29p73bcz-nodejs-24.22.3/bin` (or another
   from `ls -d /nix/store/*-nodejs-24*/bin`), then `corepack yarn ...`.
-- The data is in feet and inches. Row count is 9,878,058 across 17 tables.
+- The data is in feet and inches. Row count is 9,931,790 across 17 tables
+  (data-2026-12-10); it grows by each weekly rebuild.
 
 ## Known rough edges
 
@@ -82,6 +80,14 @@ this file says where it stopped.
 - Float grading rounds at two decimals, so two values either side of a
   rounding boundary (1.234999 and 1.235001) still differ. Rare.
 - `yarn prettier` reports files; it is not in CI and was already like that.
+- GitHub disables scheduled workflows in a repository with no activity for
+  60 days. If the repo goes quiet, the rebuild stops until someone re-enables
+  it in the Actions tab.
+- `data-v1` is still marked "Latest" release; data releases are created with
+  `--latest=false`. Deploy and the rebuild sort by creation date, so it does
+  not matter, but the repo page shows data-v1 as latest.
+- Actions warn that `actions/checkout@v4` and `astral-sh/setup-uv@v5` run on a
+  deprecated Node 20; bump them in all workflows together.
 - The parsaj.dev case study recording (`nq-ask.mp4`) and its alt text say
   "playground"; re-record from the Ask page some time.
 

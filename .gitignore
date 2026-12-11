@@ -8,3 +8,5 @@
 *.duckdb
 data/raw/
 data/build/
+# Written next to the Parquet by etl.verify; shipped through the data release.
+natural-queries-frontend/public/data/manifest.json
