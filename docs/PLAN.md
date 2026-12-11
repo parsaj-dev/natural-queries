@@ -86,6 +86,13 @@ Pages:
       Actions minutes, data in Releases.
 - [x] Refresh the README, screenshots and the parsaj.dev case study numbers.
 - [x] Display edges: counts with grouped digits, floats graded at two decimals.
+- [x] **Retrieval comparison** (2026-12-11, #33 to #35; build 5 of the
+      portfolio plan): vector (bge-small-en-v1.5 in-process, pgvector on a free
+      Neon Postgres) and hybrid (reciprocal rank fusion with keywords) next to
+      whole and keyword, each scored on the 70-question eval against the live
+      API and offline for table coverage. Hybrid matched whole at 70/70 with
+      about 19% less schema and is the live default; whole is one setting
+      away. Results: `natural-queries-backend/evals/RETRIEVAL.md`.
 
 ## Rules
 
