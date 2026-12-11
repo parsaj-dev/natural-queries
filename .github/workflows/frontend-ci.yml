@@ -47,3 +47,8 @@ jobs:
       # download and the Parquet data, so it is run locally, not in CI.
       - name: Unit tests
         run: yarn test
+
+      # The deploy workflow builds on main; build here too so a broken build is
+      # caught on the pull request instead of after the merge.
+      - name: Build
+        run: yarn vite build
