@@ -3,7 +3,7 @@
 ## Card
 - Next: check the first scheduled data rebuild (Monday 2026-12-14, 09:17 UTC). Small leftover: on phones the Learn toolbar wraps its three text buttons unevenly.
 - Needs him: nothing.
-- Claims: merged #33, #34, #35 · Render live on 51cdf29 with hybrid retrieval by default (retrieval event says mode hybrid, 13 to 14 tables) · backend 253 tests, frontend typecheck, eslint, stylelint, 75 unit tests, build
+- Claims: merged #33, #34, #35 · site live (About.page-DrDiuB8H.js carries the new section) · Render live on 51cdf29 with hybrid retrieval by default (retrieval event says mode hybrid, 13 to 14 tables) · backend 253 tests, frontend typecheck, eslint, stylelint, 75 unit tests, build
 - Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md. Check the Monday 2026-12-14 data rebuild ran (`gh run list --workflow data-rebuild.yml`) and the live row count moved from 9,931,790 (`curl -sL https://naturalqueries.parsaj.dev/data/manifest.json | jq .total_rows`). Then ask Parsa what next.
 
 ## Done 2026-12-11: retrieval comparison (#33, #34, #35)
