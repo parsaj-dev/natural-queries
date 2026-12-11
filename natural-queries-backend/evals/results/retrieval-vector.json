@@ -1,0 +1,1331 @@
+{
+  "run_at": "2026-12-11T16:44:17+00:00",
+  "api": "https://natural-queries-api.onrender.com",
+  "requested_model": "gemini-3.1-flash-lite",
+  "retrieval": "vector",
+  "commit": "6d9f911",
+  "summary": {
+    "correct": 69,
+    "total": 70,
+    "accuracy": 0.9857,
+    "statuses": {
+      "correct": 69,
+      "wrong_result": 1
+    },
+    "by_split": {
+      "dev": {
+        "correct": 50,
+        "total": 50
+      },
+      "holdout": {
+        "correct": 19,
+        "total": 20
+      }
+    },
+    "by_category": {
+      "basic": {
+        "correct": 12,
+        "total": 12
+      },
+      "aggregate": {
+        "correct": 16,
+        "total": 17
+      },
+      "join": {
+        "correct": 14,
+        "total": 14
+      },
+      "date": {
+        "correct": 10,
+        "total": 10
+      },
+      "domain": {
+        "correct": 11,
+        "total": 11
+      },
+      "advanced": {
+        "correct": 6,
+        "total": 6
+      }
+    },
+    "by_model": {
+      "gemini-3.1-flash-lite": {
+        "correct": 59,
+        "total": 59
+      },
+      "gemini-3.5-flash-lite": {
+        "correct": 10,
+        "total": 10
+      },
+      "qwen/qwen3.8-27b": {
+        "correct": 0,
+        "total": 1
+      }
+    },
+    "valid_first_try": 68,
+    "needed_repair": 2,
+    "median_latency_ms": 1899
+  },
+  "results": [
+    {
+      "id": "wells-total",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many wells are in the database?",
+      "sql": "SELECT count(*) AS total_wells FROM Wells",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 7106
+    },
+    {
+      "id": "artesian-reports",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many well reports recorded artesian flow?",
+      "sql": "SELECT count(*) AS artesian_report_count FROM Well_Reports WHERE Artesian_Flow_Flag;",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 62105
+    },
+    {
+      "id": "active-drillers",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many drillers are currently active?",
+      "sql": "SELECT count(*) AS active_driller_count FROM Drillers WHERE Is_Active_Flag = TRUE",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 3588
+    },
+    {
+      "id": "cable-tool-reports",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many well reports used the Cable Tool drilling method?",
+      "sql": "SELECT count(*) AS cable_tool_report_count FROM Well_Reports WHERE upper(Drilling_Method) = 'CABLE TOOL'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 34702
+    },
+    {
+      "id": "meridian-5-wells",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many wells are located west of the 5th meridian?",
+      "sql": "SELECT count(*) AS well_count FROM Wells WHERE Meridian = '5'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 15600
+    },
+    {
+      "id": "water-bearing-layers",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many lithology layers were logged as water bearing?",
+      "sql": "SELECT count(*) AS water_bearing_layers_count FROM Lithologies WHERE Water_Bearing = TRUE",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1898
+    },
+    {
+      "id": "log-types",
+      "category": "basic",
+      "split": "dev",
+      "question": "List the distinct types of geophysical log.",
+      "sql": "SELECT DISTINCT Log_Type FROM Geophysical_Logs WHERE Log_Type IS NOT NULL",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 8676
+    },
+    {
+      "id": "far-north-wells",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many wells sit north of 58 degrees latitude?",
+      "sql": "SELECT count(Well_ID) AS well_count FROM Wells WHERE Latitude > 58",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 4395
+    },
+    {
+      "id": "deep-reports",
+      "category": "basic",
+      "split": "dev",
+      "question": "How many well reports have a total depth drilled greater than 300 feet?",
+      "sql": "SELECT count(*) AS report_count FROM Well_Reports WHERE Total_Depth_Drilled > 300;",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 8201
+    },
+    {
+      "id": "type-of-work-top5",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What are the five most common types of work on well reports, and how many reports does each have?",
+      "sql": "SELECT Type_of_Work, count(*) AS report_count FROM Well_Reports WHERE Type_of_Work IS NOT NULL GROUP BY Type_of_Work ORDER BY report_count DESC LIMIT 5",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 1390
+    },
+    {
+      "id": "materials-top5",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "Which five materials appear most often in the lithology records, and how many times each?",
+      "sql": "SELECT Material, count(*) AS frequency FROM Lithologies WHERE Material IS NOT NULL GROUP BY Material ORDER BY frequency DESC LIMIT 5",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 1392
+    },
+    {
+      "id": "casing-top3",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What are the three most common casing materials and their report counts, ignoring reports with no casing material recorded?",
+      "sql": "SELECT Casing_Material, count(*) AS report_count FROM Well_Reports WHERE Casing_Material IS NOT NULL GROUP BY Casing_Material ORDER BY report_count DESC LIMIT 3",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 1274
+    },
+    {
+      "id": "avg-static-level",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What is the average static water level across all pump tests?",
+      "sql": "SELECT avg(Static_Water_Level) AS Average_Static_Water_Level_ft FROM Pump_Tests",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1303
+    },
+    {
+      "id": "methods-over-20k",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "Which drilling methods have more than 20,000 well reports?",
+      "sql": "SELECT Drilling_Method, count(*) AS report_count FROM Well_Reports WHERE Drilling_Method IS NOT NULL GROUP BY Drilling_Method HAVING count(*) > 20000 ORDER BY report_count DESC",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 6,
+        "generated": 6
+      },
+      "status": "correct",
+      "latency_ms": 1392
+    },
+    {
+      "id": "pump-installed-share",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What percentage of well reports have a pump installed?",
+      "sql": "SELECT (sum(CASE WHEN Pump_Installed_Flag THEN 1 ELSE 0 END) * 100.0) / count(*) AS percentage_with_pump FROM Well_Reports",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 5492
+    },
+    {
+      "id": "elevation-stats",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What are the minimum, maximum and average elevation of wells that have an elevation recorded?",
+      "sql": "SELECT min(Elevation) AS min_elevation, max(Elevation) AS max_elevation, avg(Elevation) AS avg_elevation FROM Wells WHERE Elevation IS NOT NULL",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1181
+    },
+    {
+      "id": "avg-depth-by-use-top5",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "For the five well uses with the most reports, what is the average total depth drilled?",
+      "sql": "SELECT Well_Use, avg(Total_Depth_Drilled) AS avg_total_depth FROM Well_Reports WHERE Well_Use IN (SELECT Well_Use FROM Well_Reports WHERE Well_Use IS NOT NULL GROUP BY Well_Use ORDER BY count(*) DESC LIMIT 5) GROUP BY Well_Use ORDER BY avg_total_depth DESC",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 1900
+    },
+    {
+      "id": "water-bearing-material",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "What is the most common material among water-bearing lithology layers?",
+      "sql": "SELECT Material, count(*) AS frequency FROM Lithologies WHERE Water_Bearing = TRUE GROUP BY Material ORDER BY frequency DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1397
+    },
+    {
+      "id": "meridian-summary",
+      "category": "aggregate",
+      "split": "dev",
+      "question": "For each meridian, how many wells are there and what is their average elevation?",
+      "sql": "SELECT Meridian, count(Well_ID) AS well_count, avg(Elevation) AS avg_elevation_ft FROM Wells WHERE Meridian IS NOT NULL GROUP BY Meridian ORDER BY Meridian",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 1668
+    },
+    {
+      "id": "top-driller",
+      "category": "join",
+      "split": "dev",
+      "question": "Which driller has filed the most well reports? Give their first name, last name and the number of reports.",
+      "sql": "SELECT d.First_Name, d.Last_Name, count(wr.Well_Report_ID) AS report_count FROM Drillers d JOIN Well_Reports wr ON d.Driller_ID = wr.Driller_ID GROUP BY d.First_Name, d.Last_Name ORDER BY report_count DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1499
+    },
+    {
+      "id": "top-companies",
+      "category": "join",
+      "split": "dev",
+      "question": "Which five drilling companies have filed the most well reports? Show each company name with its report count.",
+      "sql": "SELECT dc.Company_Name, count(wr.Well_Report_ID) AS report_count FROM Drilling_Companies dc JOIN Well_Reports wr ON dc.Drilling_Company_ID = wr.Drilling_Company_ID GROUP BY dc.Company_Name ORDER BY report_count DESC LIMIT 5",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 2572
+    },
+    {
+      "id": "analyses-meridian-6",
+      "category": "join",
+      "split": "dev",
+      "question": "How many chemical analyses were done on wells west of the 6th meridian?",
+      "sql": "SELECT count(ca.Chemical_Analysis_ID) AS analysis_count FROM Chemical_Analysis ca JOIN Wells w ON ca.Well_ID = w.Well_ID WHERE w.Meridian = '6'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1874
+    },
+    {
+      "id": "multi-report-wells",
+      "category": "join",
+      "split": "dev",
+      "question": "How many wells have more than one well report?",
+      "sql": "SELECT count(*) FROM (SELECT Well_ID FROM Well_Reports GROUP BY Well_ID HAVING count(Well_Report_ID) > 1) AS sub",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1097
+    },
+    {
+      "id": "red-deer-companies",
+      "category": "join",
+      "split": "dev",
+      "question": "List the names of the drilling companies based in Red Deer.",
+      "sql": "SELECT Company_Name FROM Drilling_Companies WHERE upper(City) = 'RED DEER'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 9,
+        "generated": 9
+      },
+      "status": "correct",
+      "latency_ms": 1175
+    },
+    {
+      "id": "irrigation-pump-tests",
+      "category": "join",
+      "split": "dev",
+      "question": "How many pump tests were run on reports whose well use is Irrigation?",
+      "sql": "SELECT count(pt.Pump_Test_ID) AS irrigation_pump_test_count FROM Pump_Tests pt JOIN Well_Reports wr ON pt.Well_Report_ID = wr.Well_Report_ID WHERE upper(wr.Well_Use) = 'IRRIGATION'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1195
+    },
+    {
+      "id": "top-sampled-wells",
+      "category": "join",
+      "split": "dev",
+      "question": "Which five wells have the most chemical analyses? Show the well id and the number of analyses.",
+      "sql": "SELECT Well_ID, count(*) AS analysis_count FROM Chemical_Analysis GROUP BY Well_ID ORDER BY analysis_count DESC LIMIT 5",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 1588
+    },
+    {
+      "id": "gas-by-method",
+      "category": "join",
+      "split": "dev",
+      "question": "For reports that encountered gas, how many are there for each drilling method? Leave out reports with no method recorded.",
+      "sql": "SELECT Drilling_Method, count(*) AS report_count FROM Well_Reports WHERE Encounter_Gas_Flag = TRUE AND Drilling_Method IS NOT NULL GROUP BY Drilling_Method ORDER BY report_count DESC",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 13,
+        "generated": 13
+      },
+      "status": "correct",
+      "latency_ms": 1501
+    },
+    {
+      "id": "municipal-screens",
+      "category": "join",
+      "split": "dev",
+      "question": "How many screen intervals were installed on reports whose well use is Municipal?",
+      "sql": "SELECT count(*) AS screen_interval_count\nFROM Screens s\nJOIN Well_Reports wr ON wr.Well_Report_ID = s.Well_Report_ID\nWHERE upper(wr.Well_Use) = 'MUNICIPAL';",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 5578
+    },
+    {
+      "id": "idle-drillers",
+      "category": "join",
+      "split": "dev",
+      "question": "How many drillers have never filed a well report?",
+      "sql": "SELECT count(*) AS unused_driller_count\nFROM Drillers d\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM Well_Reports wr\n    WHERE wr.Driller_ID = d.Driller_ID\n)",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 61885
+    },
+    {
+      "id": "tested-and-sampled-wells",
+      "category": "join",
+      "split": "dev",
+      "question": "How many wells have both a pump test and a chemical analysis?",
+      "sql": "SELECT count(DISTINCT w.Well_ID) AS well_count FROM Wells w JOIN Chemical_Analysis ca ON w.Well_ID = ca.Well_ID JOIN Well_Reports wr ON w.Well_ID = wr.Well_ID JOIN Pump_Tests pt ON wr.Well_Report_ID = pt.Well_Report_ID",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 8993
+    },
+    {
+      "id": "reports-by-decade",
+      "category": "date",
+      "split": "dev",
+      "question": "How many well reports finished drilling in each decade? Leave out reports with no drilling end date.",
+      "sql": "SELECT (year(Drilling_End_Date) // 10) * 10 AS decade, count(*) AS report_count FROM Well_Reports WHERE Drilling_End_Date IS NOT NULL GROUP BY decade ORDER BY decade",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 13,
+        "generated": 13
+      },
+      "status": "correct",
+      "latency_ms": 2261
+    },
+    {
+      "id": "reports-1985",
+      "category": "date",
+      "split": "dev",
+      "question": "How many well reports finished drilling in 1985?",
+      "sql": "SELECT count(*) AS report_count FROM Well_Reports WHERE date_part('year', Drilling_End_Date) = 1985",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1287
+    },
+    {
+      "id": "busiest-year",
+      "category": "date",
+      "split": "dev",
+      "question": "In which year did the most well reports finish drilling?",
+      "sql": "SELECT extract(year FROM Drilling_End_Date) AS drilling_year, count(*) AS report_count FROM Well_Reports WHERE Drilling_End_Date IS NOT NULL GROUP BY drilling_year ORDER BY report_count DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1193
+    },
+    {
+      "id": "samples-1990s",
+      "category": "date",
+      "split": "dev",
+      "question": "How many water samples were collected in the 1990s?",
+      "sql": "SELECT count(*) AS sample_count FROM Chemical_Analysis WHERE Sample_Date >= '1990-01-01' AND Sample_Date < '2000-01-01'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1197
+    },
+    {
+      "id": "avg-drilling-days",
+      "category": "date",
+      "split": "dev",
+      "question": "What is the average number of days between drilling start and drilling end, for reports that have both dates?",
+      "sql": "SELECT avg(date_diff('day', Drilling_Start_Date, Drilling_End_Date)) AS avg_days_to_drill FROM Well_Reports WHERE Drilling_Start_Date IS NOT NULL AND Drilling_End_Date IS NOT NULL",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1284
+    },
+    {
+      "id": "received-2015-monthly",
+      "category": "date",
+      "split": "dev",
+      "question": "How many well reports were received in each month of 2015?",
+      "sql": "SELECT month(Date_Received) AS Month, count(*) AS Report_Count FROM Well_Reports WHERE year(Date_Received) = 2015 GROUP BY month(Date_Received) ORDER BY Month",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 12,
+        "generated": 12
+      },
+      "status": "correct",
+      "latency_ms": 1600
+    },
+    {
+      "id": "deepest-year",
+      "category": "date",
+      "split": "dev",
+      "question": "Which drilling end year has the highest average total depth drilled, counting only years with at least 1000 reports?",
+      "sql": "SELECT extract(year from Drilling_End_Date) AS end_year, avg(Total_Depth_Drilled) AS avg_depth FROM Well_Reports WHERE Drilling_End_Date IS NOT NULL GROUP BY end_year HAVING count(*) >= 1000 ORDER BY avg_depth DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1381
+    },
+    {
+      "id": "nitrate-readings",
+      "category": "domain",
+      "split": "dev",
+      "question": "How many nitrate readings are there?",
+      "sql": "SELECT count(*) FROM Analysis_Items WHERE Element_Symbol = 'NO3'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 39500
+    },
+    {
+      "id": "avg-ph",
+      "category": "domain",
+      "split": "dev",
+      "question": "What is the average pH across all readings?",
+      "sql": "SELECT avg(Value) AS average_ph FROM Analysis_Items WHERE Element_Symbol = 'PH';",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 985
+    },
+    {
+      "id": "avg-iron",
+      "category": "domain",
+      "split": "dev",
+      "question": "What is the average iron concentration across all lab iron readings?",
+      "sql": "SELECT avg(Value) AS Average_Iron_Concentration_mg_L FROM Analysis_Items WHERE Element_Symbol = 'FE'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 4602
+    },
+    {
+      "id": "high-chloride-wells",
+      "category": "domain",
+      "split": "dev",
+      "question": "How many distinct wells have had a chloride reading above 1000 mg/L?",
+      "sql": "SELECT count(DISTINCT ca.Well_ID) AS distinct_well_count FROM Chemical_Analysis ca JOIN Analysis_Items ai ON ca.Chemical_Analysis_ID = ai.Chemical_Analysis_ID WHERE ai.Element_Symbol = 'CL' AND ai.Value > 1000",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1287
+    },
+    {
+      "id": "max-fluoride-well",
+      "category": "domain",
+      "split": "dev",
+      "question": "What is the highest fluoride reading, and which well id did it come from?",
+      "sql": "SELECT ca.Well_ID, ai.Value AS Fluoride_mg_L FROM Analysis_Items ai JOIN Chemical_Analysis ca ON ai.Chemical_Analysis_ID = ca.Chemical_Analysis_ID WHERE ai.Element_Symbol = 'F' ORDER BY ai.Value DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 2088
+    },
+    {
+      "id": "deep-perforations",
+      "category": "domain",
+      "split": "dev",
+      "question": "How many perforation intervals start deeper than 100 feet?",
+      "sql": "SELECT count(*) AS count FROM Perforations WHERE \"From\" > 100;",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 2078
+    },
+    {
+      "id": "total-screen-length",
+      "category": "domain",
+      "split": "dev",
+      "question": "What is the total length of screen installed across all screen intervals, in feet?",
+      "sql": "SELECT sum(\"To\" - \"From\") AS total_screen_length_ft FROM Screens",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 2,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 14802
+    },
+    {
+      "id": "sodium-by-lab",
+      "category": "domain",
+      "split": "dev",
+      "question": "What is the average sodium reading for samples analysed by the laboratory with code AE?",
+      "sql": "SELECT avg(ai.Value) AS avg_sodium_mg_L FROM Analysis_Items ai JOIN Chemical_Analysis ca ON ai.Chemical_Analysis_ID = ca.Chemical_Analysis_ID WHERE ai.Element_Symbol = 'NA' AND upper(ca.Laboratory) = 'AE'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1496
+    },
+    {
+      "id": "median-new-well-depth",
+      "category": "advanced",
+      "split": "dev",
+      "question": "What is the median total depth drilled for reports whose type of work is New Well?",
+      "sql": "SELECT median(Total_Depth_Drilled) AS median_total_depth_ft FROM Well_Reports WHERE upper(Type_of_Work) = 'NEW WELL'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1144
+    },
+    {
+      "id": "deepest-company",
+      "category": "advanced",
+      "split": "dev",
+      "question": "Among drilling companies with at least 100 well reports, which one has the greatest average total depth drilled? Give the company name.",
+      "sql": "SELECT dc.Company_Name FROM Drilling_Companies dc JOIN Well_Reports wr ON dc.Drilling_Company_ID = wr.Drilling_Company_ID GROUP BY dc.Company_Name HAVING count(wr.Well_Report_ID) >= 100 ORDER BY avg(wr.Total_Depth_Drilled) DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 7080
+    },
+    {
+      "id": "water-bearing-share-by-material",
+      "category": "advanced",
+      "split": "dev",
+      "question": "For each of the five most common lithology materials, what percentage of its layers are water bearing?",
+      "sql": "WITH MaterialCounts AS (\n    SELECT \n        Material, \n        count(*) as total_layers, \n        sum(CASE WHEN Water_Bearing THEN 1 ELSE 0 END) as water_bearing_layers\n    FROM Lithologies\n    WHERE Material IS NOT NULL\n    GROUP BY Material\n),\nTopFiveMaterials AS (\n    SELECT Material\n    FROM MaterialCounts\n    ORDER BY total_layers DESC\n    LIMIT 5\n)\nSELECT \n    mc.Material, \n    (mc.water_bearing_layers * 100.0 / mc.total_layers) AS percentage_water_bearing\nFROM MaterialCounts mc\nJOIN TopFiveMaterials tfm ON mc.Material = tfm.Material\nORDER BY mc.total_layers DESC;",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 5,
+        "generated": 5
+      },
+      "status": "correct",
+      "latency_ms": 3516
+    },
+    {
+      "id": "drawdown-by-removal",
+      "category": "advanced",
+      "split": "dev",
+      "question": "For pump tests where both levels are recorded, what is the average drawdown (end water level minus static water level) for each of the water removal types Air, Pump and Bailer?",
+      "sql": "SELECT Water_Removal_Type, avg(End_Water_Level - Static_Water_Level) AS avg_drawdown FROM Pump_Tests WHERE Water_Removal_Type IN ('Air', 'Pump', 'Bailer') AND End_Water_Level IS NOT NULL AND Static_Water_Level IS NOT NULL GROUP BY Water_Removal_Type",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 6391
+    },
+    {
+      "id": "layers-per-report",
+      "category": "advanced",
+      "split": "dev",
+      "question": "Among well reports that have at least one lithology layer, what is the average number of layers per report?",
+      "sql": "SELECT avg(layer_count) AS avg_layers_per_report FROM (SELECT count(*) AS layer_count FROM Lithologies GROUP BY Well_Report_ID) AS subquery",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1282
+    },
+    {
+      "id": "h-active-companies",
+      "category": "basic",
+      "split": "holdout",
+      "question": "How many drilling companies are currently active?",
+      "sql": "SELECT count(*) AS active_company_count FROM Drilling_Companies WHERE Is_Active_Flag = TRUE",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1066
+    },
+    {
+      "id": "h-calgary-owners",
+      "category": "basic",
+      "split": "holdout",
+      "question": "How many well owner records have Calgary as the city?",
+      "sql": "SELECT count(*) FROM Well_Owners WHERE upper(City) = 'CALGARY';",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1103
+    },
+    {
+      "id": "h-top-method",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "What is the single most common drilling method?",
+      "sql": "SELECT Drilling_Method, count(*) AS count FROM Well_Reports WHERE Drilling_Method IS NOT NULL GROUP BY Drilling_Method ORDER BY count DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1589
+    },
+    {
+      "id": "h-top-colour",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "Which lithology colour is logged most often, ignoring layers with no colour?",
+      "sql": "SELECT Colour, count(*) AS frequency FROM Lithologies WHERE Colour IS NOT NULL AND upper(Colour) != 'NONE' GROUP BY Colour ORDER BY frequency DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1395
+    },
+    {
+      "id": "h-use-depth-summary",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "For the well uses Domestic, Stock and Industrial, how many reports does each have and what is its average finished well depth?",
+      "sql": "SELECT Well_Use, count(*) AS report_count, avg(Finished_Well_Depth) AS avg_finished_depth_ft FROM Well_Reports WHERE Well_Use IN ('Domestic', 'Stock', 'Industrial') GROUP BY Well_Use",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 2092
+    },
+    {
+      "id": "h-avg-borehole-diameter",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "What is the average borehole diameter?",
+      "sql": "SELECT avg(Diameter) AS avg_diameter_ft FROM Boreholes;",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 6894
+    },
+    {
+      "id": "h-high-rate-tests",
+      "category": "basic",
+      "split": "holdout",
+      "question": "How many pump tests have a water removal rate above 100?",
+      "sql": "SELECT count(*) AS test_count FROM Pump_Tests WHERE Water_Removal_Rate > 100",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 6388
+    },
+    {
+      "id": "h-top-seal-types",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "What are the three most common types of other seal, and how many of each are there?",
+      "sql": "SELECT Other_Seal_Type, count(*) AS count\nFROM Other_Seals\nWHERE Other_Seal_Type IS NOT NULL\nGROUP BY Other_Seal_Type\nORDER BY count DESC\nLIMIT 3",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "correct",
+      "latency_ms": 2979
+    },
+    {
+      "id": "h-logs-taken-share",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "For each geophysical log type, what percentage of its records were actually taken?",
+      "sql": "SELECT Log_Type, count(*) AS total_records, count(Log_Taken_Flag) AS taken_records, round(100.0 * count(Log_Taken_Flag) / count(*), 2) AS pct_taken FROM Geophysical_Logs GROUP BY Log_Type ORDER BY pct_taken DESC;",
+      "model": "qwen/qwen3.8-27b",
+      "provider": "groq",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 3,
+        "generated": 3
+      },
+      "status": "wrong_result",
+      "latency_ms": 9118
+    },
+    {
+      "id": "h-top-laboratory",
+      "category": "aggregate",
+      "split": "holdout",
+      "question": "Which laboratory code has analysed the most samples?",
+      "sql": "SELECT Laboratory, count(*) AS sample_count FROM Chemical_Analysis WHERE Laboratory IS NOT NULL GROUP BY Laboratory ORDER BY sample_count DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 2485
+    },
+    {
+      "id": "h-edmonton-owner-wells",
+      "category": "join",
+      "split": "holdout",
+      "question": "How many distinct wells have an owner whose city is Edmonton?",
+      "sql": "SELECT count(DISTINCT w.Well_ID) AS distinct_wells_count\nFROM Wells w\nJOIN Well_Owners wo ON wo.Well_ID = w.Well_ID\nWHERE upper(wo.City) = 'EDMONTON';",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 2497
+    },
+    {
+      "id": "h-alken-reports",
+      "category": "join",
+      "split": "holdout",
+      "question": "How many well reports were filed by Alken Basin Drilling Ltd.?",
+      "sql": "SELECT count(wr.Well_Report_ID) AS report_count FROM Well_Reports wr JOIN Drilling_Companies dc ON wr.Drilling_Company_ID = dc.Drilling_Company_ID WHERE upper(dc.Company_Name) = 'ALKEN BASIN DRILLING LTD.'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1195
+    },
+    {
+      "id": "h-heavily-sampled-wells",
+      "category": "join",
+      "split": "holdout",
+      "question": "How many wells have had more than 10 chemical analyses?",
+      "sql": "SELECT count(*) FROM (SELECT Well_ID FROM Chemical_Analysis GROUP BY Well_ID HAVING count(Chemical_Analysis_ID) > 10) AS subquery",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 4687
+    },
+    {
+      "id": "h-readings-per-test",
+      "category": "advanced",
+      "split": "holdout",
+      "question": "Among pump tests that have at least one reading, what is the average number of readings per test?",
+      "sql": "SELECT avg(reading_count) AS avg_readings_per_test\nFROM (\n  SELECT Pump_Test_ID, count(*) AS reading_count\n  FROM Pump_Test_Items\n  GROUP BY Pump_Test_ID\n) t",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 4695
+    },
+    {
+      "id": "h-samples-by-decade",
+      "category": "date",
+      "split": "holdout",
+      "question": "How many chemical analyses were sampled in each decade? Leave out analyses with no sample date.",
+      "sql": "SELECT (year(Sample_Date) // 10) * 10 AS Decade, count(*) AS Analysis_Count FROM Chemical_Analysis WHERE Sample_Date IS NOT NULL GROUP BY Decade ORDER BY Decade",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 12,
+        "generated": 12
+      },
+      "status": "correct",
+      "latency_ms": 1179
+    },
+    {
+      "id": "h-plastic-since-2001",
+      "category": "date",
+      "split": "holdout",
+      "question": "How many well reports with Plastic casing finished drilling in 2001 or later?",
+      "sql": "SELECT count(*) AS report_count FROM Well_Reports WHERE Casing_Material = 'Plastic' AND Drilling_End_Date >= '2001-01-01 00:00:00'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1486
+    },
+    {
+      "id": "h-busiest-test-year",
+      "category": "date",
+      "split": "holdout",
+      "question": "In which year were the most pump tests carried out, going by test date?",
+      "sql": "SELECT extract(year FROM Test_Date) AS test_year, count(*) AS test_count FROM Pump_Tests WHERE Test_Date IS NOT NULL GROUP BY test_year ORDER BY test_count DESC LIMIT 1",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 1197
+    },
+    {
+      "id": "h-avg-calcium",
+      "category": "domain",
+      "split": "holdout",
+      "question": "What is the average calcium reading?",
+      "sql": "SELECT avg(Value) AS Average_Calcium_mg_L FROM Analysis_Items WHERE Element_Symbol = 'CA';",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 4082
+    },
+    {
+      "id": "h-deepest-gravel",
+      "category": "domain",
+      "split": "holdout",
+      "question": "What is the greatest depth at which a layer of Gravel was logged?",
+      "sql": "SELECT max(Depth) AS max_gravel_depth FROM Lithologies WHERE upper(Material) = 'GRAVEL'",
+      "model": "gemini-3.1-flash-lite",
+      "provider": "google",
+      "attempts": 1,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 3394
+    },
+    {
+      "id": "h-wide-perforations",
+      "category": "domain",
+      "split": "holdout",
+      "question": "How many perforation intervals are longer than 10 feet from start to end?",
+      "sql": "SELECT count(*) FROM Perforations WHERE (\"To\" - \"From\") > 10",
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "attempts": 2,
+      "cached": false,
+      "error": null,
+      "rows": {
+        "reference": 1,
+        "generated": 1
+      },
+      "status": "correct",
+      "latency_ms": 7678
+    }
+  ]
+}

@@ -101,6 +101,16 @@ def pick_k(make, questions: list[dict], all_tables: list[str]) -> tuple[int, dic
     return best, sweep
 
 
+def ranking_recall(rank, questions: list[dict]) -> dict[int, int]:
+    """Questions whose gold tables all sit in the top k of a ranking, before
+    any foreign-key neighbours are added. This is the ranking on its own."""
+    out = {}
+    rankings = {q["id"]: [name for name, _ in rank(q["question"])] for q in questions}
+    for k in K_CHOICES:
+        out[k] = sum(q["gold"] <= set(rankings[q["id"]][:k]) for q in questions)
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--database", help="Postgres URL with pgvector (default: in memory)")
@@ -144,6 +154,14 @@ def main() -> int:
             f"  fallbacks {s['all']['fallbacks']}  median {s['median_ms']} ms"
         )
     print(f"top_k chosen on dev: vector {vector_k}, hybrid {hybrid_k}")
+    n_tables = len(all_tables)
+    raw = {
+        "keyword": ranking_recall(KeywordRetriever().rank, questions),
+        "vector": ranking_recall(lambda q: index.rank(q, n_tables), questions),
+    }
+    for mode, by_k in raw.items():
+        cells = ", ".join(f"k={k}: {v}/{len(questions)}" for k, v in by_k.items())
+        print(f"{mode} ranking alone, all gold tables in top k: {cells}")
 
     if args.out:
         payload = {
@@ -154,6 +172,7 @@ def main() -> int:
             "schema_tables": len(all_tables),
             "top_k": {"vector": vector_k, "hybrid": hybrid_k},
             "k_sweep_dev": {"vector": vector_sweep, "hybrid": hybrid_sweep},
+            "ranking_recall": raw,
             "results": results,
         }
         args.out.write_text(json.dumps(payload, indent=2) + "\n")

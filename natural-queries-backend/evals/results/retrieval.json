@@ -1,0 +1,7245 @@
+{
+  "run_at": "2026-12-11T16:08:41+00:00",
+  "commit": "6eefca0",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "store": "pgvector",
+  "schema_tables": 17,
+  "top_k": {
+    "vector": 5,
+    "hybrid": 3
+  },
+  "k_sweep_dev": {
+    "vector": {
+      "1": {
+        "questions": 50,
+        "covered": 47,
+        "mean_tables": 6.94,
+        "mean_schema_chars": 7423,
+        "fallbacks": 0
+      },
+      "2": {
+        "questions": 50,
+        "covered": 49,
+        "mean_tables": 9.52,
+        "mean_schema_chars": 8697,
+        "fallbacks": 0
+      },
+      "3": {
+        "questions": 50,
+        "covered": 49,
+        "mean_tables": 11.56,
+        "mean_schema_chars": 9600,
+        "fallbacks": 0
+      },
+      "4": {
+        "questions": 50,
+        "covered": 49,
+        "mean_tables": 12.34,
+        "mean_schema_chars": 9936,
+        "fallbacks": 0
+      },
+      "5": {
+        "questions": 50,
+        "covered": 50,
+        "mean_tables": 12.74,
+        "mean_schema_chars": 10112,
+        "fallbacks": 0
+      }
+    },
+    "hybrid": {
+      "1": {
+        "questions": 50,
+        "covered": 47,
+        "mean_tables": 7.52,
+        "mean_schema_chars": 7638,
+        "fallbacks": 0
+      },
+      "2": {
+        "questions": 50,
+        "covered": 49,
+        "mean_tables": 10.14,
+        "mean_schema_chars": 9056,
+        "fallbacks": 0
+      },
+      "3": {
+        "questions": 50,
+        "covered": 50,
+        "mean_tables": 11.7,
+        "mean_schema_chars": 9851,
+        "fallbacks": 0
+      },
+      "4": {
+        "questions": 50,
+        "covered": 50,
+        "mean_tables": 12.54,
+        "mean_schema_chars": 10177,
+        "fallbacks": 0
+      },
+      "5": {
+        "questions": 50,
+        "covered": 50,
+        "mean_tables": 13.18,
+        "mean_schema_chars": 10447,
+        "fallbacks": 0
+      }
+    }
+  },
+  "ranking_recall": {
+    "keyword": {
+      "1": 47,
+      "2": 55,
+      "3": 63,
+      "4": 64,
+      "5": 65
+    },
+    "vector": {
+      "1": 54,
+      "2": 65,
+      "3": 66,
+      "4": 66,
+      "5": 67
+    }
+  },
+  "results": {
+    "whole": {
+      "summary": {
+        "all": {
+          "questions": 70,
+          "covered": 70,
+          "mean_tables": 17,
+          "mean_schema_chars": 11944,
+          "fallbacks": 70
+        },
+        "dev": {
+          "questions": 50,
+          "covered": 50,
+          "mean_tables": 17,
+          "mean_schema_chars": 11944,
+          "fallbacks": 50
+        },
+        "holdout": {
+          "questions": 20,
+          "covered": 20,
+          "mean_tables": 17,
+          "mean_schema_chars": 11944,
+          "fallbacks": 20
+        },
+        "median_ms": 0.0
+      },
+      "questions": [
+        {
+          "id": "wells-total",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "artesian-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "active-drillers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Drillers"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "cable-tool-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "meridian-5-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "water-bearing-layers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "log-types",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "far-north-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "deep-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "type-of-work-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "materials-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "casing-top3",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "avg-static-level",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "methods-over-20k",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "pump-installed-share",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "elevation-stats",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "avg-depth-by-use-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "water-bearing-material",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "meridian-summary",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "top-driller",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "top-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "analyses-meridian-6",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Wells"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "multi-report-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "red-deer-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "irrigation-pump-tests",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "top-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "gas-by-method",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "municipal-screens",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Screens",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "idle-drillers",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "tested-and-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "reports-by-decade",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "reports-1985",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "busiest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "samples-1990s",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "avg-drilling-days",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "received-2015-monthly",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "deepest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "nitrate-readings",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "avg-ph",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "avg-iron",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "high-chloride-wells",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "max-fluoride-well",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "deep-perforations",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "total-screen-length",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Screens"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "sodium-by-lab",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "median-new-well-depth",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "deepest-company",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "water-bearing-share-by-material",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "drawdown-by-removal",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "layers-per-report",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-active-companies",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-calgary-owners",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-top-method",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-top-colour",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-use-depth-summary",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-avg-borehole-diameter",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Boreholes"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-high-rate-tests",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-top-seal-types",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Other_Seals"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-logs-taken-share",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-top-laboratory",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-edmonton-owner-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-alken-reports",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-heavily-sampled-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-readings-per-test",
+          "split": "holdout",
+          "category": "advanced",
+          "gold": [
+            "Pump_Test_Items"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-samples-by-decade",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-plastic-since-2001",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-busiest-test-year",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-avg-calcium",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-deepest-gravel",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        },
+        {
+          "id": "h-wide-perforations",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.0
+        }
+      ]
+    },
+    "keyword": {
+      "summary": {
+        "all": {
+          "questions": 70,
+          "covered": 70,
+          "mean_tables": 12.8,
+          "mean_schema_chars": 10250,
+          "fallbacks": 1
+        },
+        "dev": {
+          "questions": 50,
+          "covered": 50,
+          "mean_tables": 13.26,
+          "mean_schema_chars": 10564,
+          "fallbacks": 1
+        },
+        "holdout": {
+          "questions": 20,
+          "covered": 20,
+          "mean_tables": 11.65,
+          "mean_schema_chars": 9467,
+          "fallbacks": 0
+        },
+        "median_ms": 0.01
+      },
+      "questions": [
+        {
+          "id": "wells-total",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.03
+        },
+        {
+          "id": "artesian-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.03
+        },
+        {
+          "id": "active-drillers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Drillers"
+          ],
+          "selected": [
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 5,
+          "schema_chars": 6830,
+          "ms": 0.02
+        },
+        {
+          "id": "cable-tool-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.03
+        },
+        {
+          "id": "meridian-5-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.03
+        },
+        {
+          "id": "water-bearing-layers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drillers",
+            "Elements",
+            "Lithologies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9399,
+          "ms": 0.03
+        },
+        {
+          "id": "log-types",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.01
+        },
+        {
+          "id": "far-north-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "deep-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.02
+        },
+        {
+          "id": "type-of-work-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.02
+        },
+        {
+          "id": "materials-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": null,
+          "fallback": true,
+          "covered": true,
+          "missing": [],
+          "tables": 17,
+          "schema_chars": 11944,
+          "ms": 0.01
+        },
+        {
+          "id": "casing-top3",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 0.02
+        },
+        {
+          "id": "avg-static-level",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11619,
+          "ms": 0.01
+        },
+        {
+          "id": "methods-over-20k",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "pump-installed-share",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        },
+        {
+          "id": "elevation-stats",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "avg-depth-by-use-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.01
+        },
+        {
+          "id": "water-bearing-material",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11619,
+          "ms": 0.01
+        },
+        {
+          "id": "meridian-summary",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "top-driller",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 0.01
+        },
+        {
+          "id": "top-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 0.01
+        },
+        {
+          "id": "analyses-meridian-6",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "multi-report-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "red-deer-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "irrigation-pump-tests",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        },
+        {
+          "id": "top-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "gas-by-method",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 0.01
+        },
+        {
+          "id": "municipal-screens",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Screens",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.02
+        },
+        {
+          "id": "idle-drillers",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "tested-and-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 0.01
+        },
+        {
+          "id": "reports-by-decade",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 0.01
+        },
+        {
+          "id": "reports-1985",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "busiest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "samples-1990s",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Lithologies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 10,
+          "schema_chars": 9797,
+          "ms": 0.01
+        },
+        {
+          "id": "avg-drilling-days",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 0.01
+        },
+        {
+          "id": "received-2015-monthly",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "deepest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.02
+        },
+        {
+          "id": "nitrate-readings",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 0.01
+        },
+        {
+          "id": "avg-ph",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 0.01
+        },
+        {
+          "id": "avg-iron",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 0.01
+        },
+        {
+          "id": "high-chloride-wells",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 0.01
+        },
+        {
+          "id": "max-fluoride-well",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9126,
+          "ms": 0.01
+        },
+        {
+          "id": "deep-perforations",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        },
+        {
+          "id": "total-screen-length",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Screens"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.01
+        },
+        {
+          "id": "sodium-by-lab",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9336,
+          "ms": 0.01
+        },
+        {
+          "id": "median-new-well-depth",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        },
+        {
+          "id": "deepest-company",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.02
+        },
+        {
+          "id": "water-bearing-share-by-material",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11619,
+          "ms": 0.01
+        },
+        {
+          "id": "drawdown-by-removal",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11619,
+          "ms": 0.02
+        },
+        {
+          "id": "layers-per-report",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "h-active-companies",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "h-calgary-owners",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 0.01
+        },
+        {
+          "id": "h-top-method",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "h-top-colour",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Lithologies",
+            "Well_Reports"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 2,
+          "schema_chars": 4815,
+          "ms": 0.01
+        },
+        {
+          "id": "h-use-depth-summary",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.01
+        },
+        {
+          "id": "h-avg-borehole-diameter",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Boreholes"
+          ],
+          "selected": [
+            "Boreholes",
+            "Perforations",
+            "Well_Reports"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 3,
+          "schema_chars": 4750,
+          "ms": 0.01
+        },
+        {
+          "id": "h-high-rate-tests",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11619,
+          "ms": 0.01
+        },
+        {
+          "id": "h-top-seal-types",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Other_Seals"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 0.01
+        },
+        {
+          "id": "h-logs-taken-share",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        },
+        {
+          "id": "h-top-laboratory",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8267,
+          "ms": 0.01
+        },
+        {
+          "id": "h-edmonton-owner-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 0.01
+        },
+        {
+          "id": "h-alken-reports",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "h-heavily-sampled-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 0.01
+        },
+        {
+          "id": "h-readings-per-test",
+          "split": "holdout",
+          "category": "advanced",
+          "gold": [
+            "Pump_Test_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Lithologies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 9045,
+          "ms": 0.01
+        },
+        {
+          "id": "h-samples-by-decade",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11754,
+          "ms": 0.01
+        },
+        {
+          "id": "h-plastic-since-2001",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 0.01
+        },
+        {
+          "id": "h-busiest-test-year",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 16,
+          "schema_chars": 11754,
+          "ms": 0.01
+        },
+        {
+          "id": "h-avg-calcium",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 4,
+          "schema_chars": 3597,
+          "ms": 0.01
+        },
+        {
+          "id": "h-deepest-gravel",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 6673,
+          "ms": 0.01
+        },
+        {
+          "id": "h-wide-perforations",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 0.01
+        }
+      ]
+    },
+    "vector": {
+      "summary": {
+        "all": {
+          "questions": 70,
+          "covered": 70,
+          "mean_tables": 12.66,
+          "mean_schema_chars": 10079,
+          "fallbacks": 0
+        },
+        "dev": {
+          "questions": 50,
+          "covered": 50,
+          "mean_tables": 12.74,
+          "mean_schema_chars": 10112,
+          "fallbacks": 0
+        },
+        "holdout": {
+          "questions": 20,
+          "covered": 20,
+          "mean_tables": 12.45,
+          "mean_schema_chars": 9996,
+          "fallbacks": 0
+        },
+        "median_ms": 50.14
+      },
+      "questions": [
+        {
+          "id": "wells-total",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 46.85
+        },
+        {
+          "id": "artesian-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.31
+        },
+        {
+          "id": "active-drillers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Drillers"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 42.96
+        },
+        {
+          "id": "cable-tool-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.43
+        },
+        {
+          "id": "meridian-5-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 47.78
+        },
+        {
+          "id": "water-bearing-layers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.47
+        },
+        {
+          "id": "log-types",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 44.46
+        },
+        {
+          "id": "far-north-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 47.03
+        },
+        {
+          "id": "deep-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 49.17
+        },
+        {
+          "id": "type-of-work-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 54.53
+        },
+        {
+          "id": "materials-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.81
+        },
+        {
+          "id": "casing-top3",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 55.12
+        },
+        {
+          "id": "avg-static-level",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9201,
+          "ms": 52.57
+        },
+        {
+          "id": "methods-over-20k",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 50.15
+        },
+        {
+          "id": "pump-installed-share",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 46.44
+        },
+        {
+          "id": "elevation-stats",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 51.63
+        },
+        {
+          "id": "avg-depth-by-use-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.13
+        },
+        {
+          "id": "water-bearing-material",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 10679,
+          "ms": 47.99
+        },
+        {
+          "id": "meridian-summary",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 49.6
+        },
+        {
+          "id": "top-driller",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 50.32
+        },
+        {
+          "id": "top-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 51.92
+        },
+        {
+          "id": "analyses-meridian-6",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 45.35
+        },
+        {
+          "id": "multi-report-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 48.89
+        },
+        {
+          "id": "red-deer-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 48.32
+        },
+        {
+          "id": "irrigation-pump-tests",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 49.43
+        },
+        {
+          "id": "top-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 51.85
+        },
+        {
+          "id": "gas-by-method",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.58
+        },
+        {
+          "id": "municipal-screens",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Screens",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.08
+        },
+        {
+          "id": "idle-drillers",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 46.94
+        },
+        {
+          "id": "tested-and-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11429,
+          "ms": 48.64
+        },
+        {
+          "id": "reports-by-decade",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 56.36
+        },
+        {
+          "id": "reports-1985",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.01
+        },
+        {
+          "id": "busiest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 46.69
+        },
+        {
+          "id": "samples-1990s",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9201,
+          "ms": 47.38
+        },
+        {
+          "id": "avg-drilling-days",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 57.79
+        },
+        {
+          "id": "received-2015-monthly",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 46.16
+        },
+        {
+          "id": "deepest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 53.24
+        },
+        {
+          "id": "nitrate-readings",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 10,
+          "schema_chars": 9460,
+          "ms": 46.44
+        },
+        {
+          "id": "avg-ph",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9201,
+          "ms": 50.27
+        },
+        {
+          "id": "avg-iron",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Elements",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8367,
+          "ms": 52.85
+        },
+        {
+          "id": "high-chloride-wells",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 52.95
+        },
+        {
+          "id": "max-fluoride-well",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11272,
+          "ms": 53.45
+        },
+        {
+          "id": "deep-perforations",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Other_Seals",
+            "Perforations",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 8205,
+          "ms": 47.0
+        },
+        {
+          "id": "total-screen-length",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Screens"
+          ],
+          "selected": [
+            "Boreholes",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Reports"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 6334,
+          "ms": 53.33
+        },
+        {
+          "id": "sodium-by-lab",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Elements",
+            "Geophysical_Logs",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 8707,
+          "ms": 53.08
+        },
+        {
+          "id": "median-new-well-depth",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 57.51
+        },
+        {
+          "id": "deepest-company",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 52.3
+        },
+        {
+          "id": "water-bearing-share-by-material",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10354,
+          "ms": 52.27
+        },
+        {
+          "id": "drawdown-by-removal",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 9351,
+          "ms": 58.18
+        },
+        {
+          "id": "layers-per-report",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 54.23
+        },
+        {
+          "id": "h-active-companies",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 51.57
+        },
+        {
+          "id": "h-calgary-owners",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 8260,
+          "ms": 47.76
+        },
+        {
+          "id": "h-top-method",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 47.61
+        },
+        {
+          "id": "h-top-colour",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 8625,
+          "ms": 50.32
+        },
+        {
+          "id": "h-use-depth-summary",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 53.56
+        },
+        {
+          "id": "h-avg-borehole-diameter",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Boreholes"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.17
+        },
+        {
+          "id": "h-high-rate-tests",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 10836,
+          "ms": 47.21
+        },
+        {
+          "id": "h-top-seal-types",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Other_Seals"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 50.09
+        },
+        {
+          "id": "h-logs-taken-share",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 49.78
+        },
+        {
+          "id": "h-top-laboratory",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 48.66
+        },
+        {
+          "id": "h-edmonton-owner-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 49.46
+        },
+        {
+          "id": "h-alken-reports",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 51.07
+        },
+        {
+          "id": "h-heavily-sampled-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 50.7
+        },
+        {
+          "id": "h-readings-per-test",
+          "split": "holdout",
+          "category": "advanced",
+          "gold": [
+            "Pump_Test_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Geophysical_Logs",
+            "Other_Seals",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 8775,
+          "ms": 51.32
+        },
+        {
+          "id": "h-samples-by-decade",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Elements",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 11137,
+          "ms": 53.99
+        },
+        {
+          "id": "h-plastic-since-2001",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 58.21
+        },
+        {
+          "id": "h-busiest-test-year",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 15,
+          "schema_chars": 10971,
+          "ms": 58.45
+        },
+        {
+          "id": "h-avg-calcium",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Elements",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 8626,
+          "ms": 50.06
+        },
+        {
+          "id": "h-deepest-gravel",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 8625,
+          "ms": 54.69
+        },
+        {
+          "id": "h-wide-perforations",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Other_Seals",
+            "Perforations",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 9,
+          "schema_chars": 8205,
+          "ms": 50.48
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "all": {
+          "questions": 70,
+          "covered": 70,
+          "mean_tables": 11.46,
+          "mean_schema_chars": 9662,
+          "fallbacks": 0
+        },
+        "dev": {
+          "questions": 50,
+          "covered": 50,
+          "mean_tables": 11.7,
+          "mean_schema_chars": 9851,
+          "fallbacks": 0
+        },
+        "holdout": {
+          "questions": 20,
+          "covered": 20,
+          "mean_tables": 10.85,
+          "mean_schema_chars": 9190,
+          "fallbacks": 0
+        },
+        "median_ms": 50.94
+      },
+      "questions": [
+        {
+          "id": "wells-total",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 47.23
+        },
+        {
+          "id": "artesian-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 46.94
+        },
+        {
+          "id": "active-drillers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Drillers"
+          ],
+          "selected": [
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 5,
+          "schema_chars": 6830,
+          "ms": 46.41
+        },
+        {
+          "id": "cable-tool-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.18
+        },
+        {
+          "id": "meridian-5-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 47.89
+        },
+        {
+          "id": "water-bearing-layers",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Lithologies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8538,
+          "ms": 45.74
+        },
+        {
+          "id": "log-types",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.68
+        },
+        {
+          "id": "far-north-wells",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 48.74
+        },
+        {
+          "id": "deep-reports",
+          "split": "dev",
+          "category": "basic",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 49.43
+        },
+        {
+          "id": "type-of-work-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.9
+        },
+        {
+          "id": "materials-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 51.75
+        },
+        {
+          "id": "casing-top3",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.31
+        },
+        {
+          "id": "avg-static-level",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 50.35
+        },
+        {
+          "id": "methods-over-20k",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 48.95
+        },
+        {
+          "id": "pump-installed-share",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 50.97
+        },
+        {
+          "id": "elevation-stats",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 51.11
+        },
+        {
+          "id": "avg-depth-by-use-top5",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 53.38
+        },
+        {
+          "id": "water-bearing-material",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 58.32
+        },
+        {
+          "id": "meridian-summary",
+          "split": "dev",
+          "category": "aggregate",
+          "gold": [
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 53.07
+        },
+        {
+          "id": "top-driller",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 54.3
+        },
+        {
+          "id": "top-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 54.93
+        },
+        {
+          "id": "analyses-meridian-6",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Wells"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 47.1
+        },
+        {
+          "id": "multi-report-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.0
+        },
+        {
+          "id": "red-deer-companies",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 5,
+          "schema_chars": 6743,
+          "ms": 53.95
+        },
+        {
+          "id": "irrigation-pump-tests",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 49.51
+        },
+        {
+          "id": "top-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 50.22
+        },
+        {
+          "id": "gas-by-method",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.98
+        },
+        {
+          "id": "municipal-screens",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Screens",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 49.36
+        },
+        {
+          "id": "idle-drillers",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Drillers",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.44
+        },
+        {
+          "id": "tested-and-sampled-wells",
+          "split": "dev",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis",
+            "Pump_Tests",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 9011,
+          "ms": 49.55
+        },
+        {
+          "id": "reports-by-decade",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 48.01
+        },
+        {
+          "id": "reports-1985",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.52
+        },
+        {
+          "id": "busiest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.52
+        },
+        {
+          "id": "samples-1990s",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Elements",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8132,
+          "ms": 47.15
+        },
+        {
+          "id": "avg-drilling-days",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.41
+        },
+        {
+          "id": "received-2015-monthly",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 47.68
+        },
+        {
+          "id": "deepest-year",
+          "split": "dev",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 51.69
+        },
+        {
+          "id": "nitrate-readings",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 8,
+          "schema_chars": 9011,
+          "ms": 47.32
+        },
+        {
+          "id": "avg-ph",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 54.2
+        },
+        {
+          "id": "avg-iron",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 48.25
+        },
+        {
+          "id": "high-chloride-wells",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 53.9
+        },
+        {
+          "id": "max-fluoride-well",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Other_Seals",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8176,
+          "ms": 53.87
+        },
+        {
+          "id": "deep-perforations",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.24
+        },
+        {
+          "id": "total-screen-length",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Screens"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 52.88
+        },
+        {
+          "id": "sodium-by-lab",
+          "split": "dev",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items",
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 58.66
+        },
+        {
+          "id": "median-new-well-depth",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 53.2
+        },
+        {
+          "id": "deepest-company",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 56.13
+        },
+        {
+          "id": "water-bearing-share-by-material",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 54.88
+        },
+        {
+          "id": "drawdown-by-removal",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 59.33
+        },
+        {
+          "id": "layers-per-report",
+          "split": "dev",
+          "category": "advanced",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 57.79
+        },
+        {
+          "id": "h-active-companies",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Drilling_Companies"
+          ],
+          "selected": [
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 5,
+          "schema_chars": 6830,
+          "ms": 47.8
+        },
+        {
+          "id": "h-calgary-owners",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 7179,
+          "ms": 49.92
+        },
+        {
+          "id": "h-top-method",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 146.59
+        },
+        {
+          "id": "h-top-colour",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Chemical_Analysis",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8095,
+          "ms": 48.42
+        },
+        {
+          "id": "h-use-depth-summary",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 89.98
+        },
+        {
+          "id": "h-avg-borehole-diameter",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Boreholes"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 75.15
+        },
+        {
+          "id": "h-high-rate-tests",
+          "split": "holdout",
+          "category": "basic",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 79.26
+        },
+        {
+          "id": "h-top-seal-types",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Other_Seals"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 81.02
+        },
+        {
+          "id": "h-logs-taken-share",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Geophysical_Logs"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 49.41
+        },
+        {
+          "id": "h-top-laboratory",
+          "split": "holdout",
+          "category": "aggregate",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drilling_Companies",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 7,
+          "schema_chars": 8267,
+          "ms": 57.97
+        },
+        {
+          "id": "h-edmonton-owner-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Well_Owners"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.77
+        },
+        {
+          "id": "h-alken-reports",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Drilling_Companies",
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Driller_Drilling_Company",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10489,
+          "ms": 57.0
+        },
+        {
+          "id": "h-heavily-sampled-wells",
+          "split": "holdout",
+          "category": "join",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 51.8
+        },
+        {
+          "id": "h-readings-per-test",
+          "split": "holdout",
+          "category": "advanced",
+          "gold": [
+            "Pump_Test_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 6,
+          "schema_chars": 8177,
+          "ms": 54.68
+        },
+        {
+          "id": "h-samples-by-decade",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Chemical_Analysis"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10947,
+          "ms": 52.83
+        },
+        {
+          "id": "h-plastic-since-2001",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Well_Reports"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 51.83
+        },
+        {
+          "id": "h-busiest-test-year",
+          "split": "holdout",
+          "category": "date",
+          "gold": [
+            "Pump_Tests"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Test_Items",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 14,
+          "schema_chars": 10646,
+          "ms": 53.41
+        },
+        {
+          "id": "h-avg-calcium",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Analysis_Items"
+          ],
+          "selected": [
+            "Analysis_Items",
+            "Chemical_Analysis",
+            "Elements",
+            "Pump_Test_Items",
+            "Pump_Tests"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 5,
+          "schema_chars": 3787,
+          "ms": 46.91
+        },
+        {
+          "id": "h-deepest-gravel",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Lithologies"
+          ],
+          "selected": [
+            "Boreholes",
+            "Lithologies",
+            "Other_Seals",
+            "Well_Reports"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 4,
+          "schema_chars": 5345,
+          "ms": 49.07
+        },
+        {
+          "id": "h-wide-perforations",
+          "split": "holdout",
+          "category": "domain",
+          "gold": [
+            "Perforations"
+          ],
+          "selected": [
+            "Boreholes",
+            "Chemical_Analysis",
+            "Drillers",
+            "Drilling_Companies",
+            "Geophysical_Logs",
+            "Lithologies",
+            "Other_Seals",
+            "Perforations",
+            "Pump_Tests",
+            "Screens",
+            "Well_Owners",
+            "Well_Reports",
+            "Wells"
+          ],
+          "fallback": false,
+          "covered": true,
+          "missing": [],
+          "tables": 13,
+          "schema_chars": 10164,
+          "ms": 50.1
+        }
+      ]
+    }
+  }
+}
