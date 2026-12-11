@@ -16,7 +16,26 @@ function formatTemporal(value: unknown): string {
   return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso.replace('T', ' ').slice(0, 19);
 }
 
-export function formatCell(value: unknown, type: string): string {
+// Averages and ratios come back with a long binary tail (213.91212121212124).
+// On screen four decimals is plenty; very small values keep three significant
+// digits so they do not round to zero.
+function roundForDisplay(value: number): string {
+  if (Number.isInteger(value)) {
+    return String(value);
+  }
+  const magnitude = Math.abs(value);
+  if (magnitude < 0.001) {
+    return String(Number(value.toPrecision(3)));
+  }
+  return String(Number(value.toFixed(4)));
+}
+
+export interface FormatOptions {
+  // Keep every digit of a float, for example in a CSV export.
+  exact?: boolean;
+}
+
+export function formatCell(value: unknown, type: string, options: FormatOptions = {}): string {
   if (value === null || value === undefined) {
     return 'NULL';
   }
@@ -27,7 +46,10 @@ export function formatCell(value: unknown, type: string): string {
     return value.toString();
   }
   if (typeof value === 'number') {
-    return Number.isFinite(value) ? String(value) : 'NULL';
+    if (!Number.isFinite(value)) {
+      return 'NULL';
+    }
+    return options.exact ? String(value) : roundForDisplay(value);
   }
   if (typeof value === 'boolean') {
     return value ? 'true' : 'false';

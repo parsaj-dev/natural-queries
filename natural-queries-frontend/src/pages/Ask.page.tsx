@@ -19,6 +19,7 @@ import { QueryResult, runQuery, warmUp } from '@/db/duckdb';
 import { formatCell } from '@/db/format';
 import type { ApiStatus } from '@/hooks/useApiStatus';
 import { downloadCSV, toCSV } from '@/lib/csv';
+import { formatSql } from '@/lib/formatSql';
 import { addToHistory, loadHistory, saveHistory, type HistoryItem } from '@/lib/history';
 import { applyEvent, failActive, upsert } from '@/lib/pipelineLog';
 import classes from './Ask.module.css';
@@ -190,15 +191,16 @@ export function AskPage() {
         if (controller.signal.aborted) {
           return;
         }
+        const formatted = formatSql(output.sql);
         setAnswer(output);
-        setSql(output.sql);
+        setSql(formatted);
         setHistory((current) => {
-          const next = addToHistory(current, { question: asked, sql: output.sql, at: Date.now() });
+          const next = addToHistory(current, { question: asked, sql: formatted, at: Date.now() });
           saveHistory(next);
           return next;
         });
         setIsAsking(false);
-        await run(output.sql);
+        await run(formatted);
       } catch (error) {
         if (controller.signal.aborted) {
           return;
@@ -242,7 +244,7 @@ export function AskPage() {
     }
     const headers = results.columns.map((column) => column.name);
     const rows = results.rows.map((row) =>
-      results.columns.map((column) => formatCell(row[column.name], column.type))
+      results.columns.map((column) => formatCell(row[column.name], column.type, { exact: true }))
     );
     downloadCSV('natural-queries-results.csv', toCSV(headers, rows));
   };
