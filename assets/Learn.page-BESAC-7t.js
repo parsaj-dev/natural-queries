@@ -1,4 +1,4 @@
-import{h as c,j as e,S as Pe,P as $e,B as w}from"./mantine-CKvll5tR.js";import{c as Be,a as Se,f as Fe}from"./createReactComponent-BL7BrGzW.js";import{r as J,f as We,i as ze,w as Ye,d as Ke,c as He,a as Ge,b as Ue,R as Ve,I as Qe,S as Je,t as Xe,e as Ze}from"./formatSql-DML8ac0u.js";import{u as es}from"./index-B1HGAEWn.js";import{u as ss}from"./react-vendor-WN81tZb0.js";/**
+import{h as c,j as e,S as Pe,P as $e,B as w}from"./mantine-CKvll5tR.js";import{c as Be,a as Se,f as Fe}from"./createReactComponent-BL7BrGzW.js";import{r as J,f as We,i as ze,w as Ye,d as Ke,c as He,a as Ge,b as Ue,R as Ve,I as Qe,S as Je,t as Xe,e as Ze}from"./formatSql-DML8ac0u.js";import{u as es}from"./index-CLnx2IRY.js";import{u as ss}from"./react-vendor-WN81tZb0.js";/**
  * @license @tabler/icons-react v3.44.0 - MIT
  *
  * This source code is licensed under the MIT license.
