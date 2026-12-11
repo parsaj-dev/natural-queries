@@ -1,25 +1,51 @@
 # Handoff
 
 ## Card
-- Next: plan section 3 is done except the story queue (needs his Upstash Redis). Then deploy the parsaj.dev numbers with the site cutover (see below). Check that the first scheduled rebuild (Monday 2026-12-14, 09:17 UTC) ran green.
+- Next: Parsa's ask (plan section 0). The Tables map shipped; now the UI pass on Ask, Learn and How it works from the list below, then before and after shots (phone and laptop, both themes) with cx share. After that: the story queue once he adds Upstash, and the parsaj.dev numbers.
 - Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
-- Claims: merged #17, #18, #19 · deploys 48702860407 and 48703596234 passed · rebuild dispatch 48703499573 skipped on an unchanged source, as it should
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If he has added an Upstash Redis, put the story queue in the live app at $0 (worker inside the web process). Otherwise check the Monday data rebuild ran green, then take small polish from "Known rough edges". Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
+- Claims: merged #17, #18, #19, #20 · deploys 48702860407, 48703596234 and 48705177670 passed · rebuild dispatch 48703499573 skipped on an unchanged source, as it should
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. First Parsa's UI ask (plan section 0): the UI pass on Ask, Learn and How it works from the handoff's list, keeping flows that work, light and dark, phone and laptop, no AI slop; fix UX that truly hurts and say why. Then send before and after shots (phone and laptop, both themes) with cx share; the before shots are described in the handoff. If he has added an Upstash Redis, then put the story queue in the live app at $0. Re-run the eval only if the /generate prompt changes. Same bar: a real app, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` and `yarn lint` before any frontend PR. Merge your own PRs once checks pass. Wrap at 200k context with a handoff.
 
 Written 2026-12-10, end of the sixth v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
 
 ## State
 
-- `main` is at the merge of PR #19. Live at naturalqueries.parsaj.dev with the
-  API on Render free. Running cost is still $0.
-- Live data: release `data-2026-12-10` (now marked Latest), 9,931,790 rows,
-  0 orphans on all 13 keys, 84.7 MB. Manifest at
-  `https://naturalqueries.parsaj.dev/data/manifest.json`.
-- Gate on 2026-12-10: frontend typecheck and lint clean, 59 unit tests,
-  `yarn build` clean. Backend untouched this session (225 passed last session).
-- No Upstash Redis yet (not in keyvault or the repo secrets), so the queue
-  stays off. No scheduled rebuild has fired yet: the first is Monday.
+- `main` is at the merge of this handoff PR, after #20. Live at
+  naturalqueries.parsaj.dev with the API on Render free. Running cost is $0.
+- Live data: release `data-2026-12-10` (marked Latest), 9,931,790 rows,
+  0 orphans on all 13 keys, 84.7 MB.
+- Gate on 2026-12-10: frontend typecheck, lint (eslint and stylelint) clean,
+  59 unit tests, `yarn build` clean. Backend untouched this session (225).
+- No Upstash Redis yet (not in keyvault or the repo secrets). The first
+  scheduled rebuild fires Monday 2026-12-14, 09:17 UTC: check it.
+
+## The UI pass: what the before shots showed
+
+Before shots (2026-12-10, from main before #20) were taken with the spec
+below. What to fix, in order of what it costs a visitor:
+
+1. **Phone order on Ask hurts**: after asking, the query log and the history
+   come before the SQL and the rows, so the answer is a long scroll down. Put
+   the content first on narrow screens (CSS `order`), the log after.
+2. **Results table**: a 4-digit `decade` column stretches across half the
+   panel and is right-aligned far from its label. Size columns to content
+   (`width: auto`, max width), and consider a thin in-cell bar behind count
+   columns (the counts already know they are counts: `isCountColumn`).
+3. **SQL box** is a flat grey block. Give it a real code surface (line
+   numbers, a darker panel in both themes) and keep the token colours.
+4. **Header**: not sticky; the Tables panel is sticky at `top: 5rem` and
+   would sit better under a sticky header with a blurred backdrop.
+5. **Ask button** in dark mode is light blue with white text: low contrast.
+6. **Query log**: good idea, little weight. Timing bars scaled to the
+   slowest step, and entries that arrive in (motion that shows progress).
+7. **Learn** and **How it works**: consistent section rhythm with Tables
+   (eyebrow, headline, lede); the About "path of a question" boxes could use
+   the family colours. The Learn shot caught only the loader: wait for the
+   h1 (the spec now does).
+8. Tokens added in #20 to reuse: `--nq-line-strong`, `--nq-selected`,
+   `--nq-shadow`, and the family colours `--nq-core`, `--nq-people`,
+   `--nq-construction`, `--nq-samples` (light and dark in `global.css`).
 
 ## Done this session
 
@@ -27,16 +53,21 @@ this file says where it stopped.
   major. `astral-sh/setup-uv` has no floating major tags since v8, so it is
   pinned to `v10.4.2`; bump it by hand. `setup-node` v5+ would cache by the
   `packageManager` field before Corepack is on, so `package-manager-cache:
-  false` is set. No "Node.js 20 is deprecated" warnings left in any run.
-- **Digit grouping by origin** (#18): results keep the SQL that ran, and an
-  integer column gets grouped digits only if that SQL shows it comes from
-  `count()` or `sum()` (`format.ts`, `aggregateAliases`). `elevation_band`
-  now reads 1000, the counts beside it 1,434. A count renamed again through a
-  CTE (`SELECT n AS wells FROM t`) shows plain digits; that is fine.
-- **Latest release** (#19): the rebuild creates each data release with
-  `--latest`; `data-2026-12-10` was marked Latest by hand.
+  false` is set. No "Node.js 20 is deprecated" warnings left.
+- **Digit grouping by origin** (#18): an integer column gets grouped digits
+  only if the SQL that ran shows it comes from `count()` or `sum()`
+  (`format.ts`, `aggregateAliases`).
+- **Latest release** (#19): each data release is created with `--latest`.
+- **Tables page** (#20): `src/pages/Tables.page.tsx`,
+  `src/components/SchemaMap/` (`layout.ts` holds hand-placed positions, the
+  families, the edges and port spreading; `SchemaMap.tsx` is the SVG;
+  `TableDetail.tsx` the panel with sample rows). Two implied links
+  (Analysis_Items.Element_Symbol to Elements, Driller_Drilling_Company.Driller_ID
+  to Drillers) are dashed and labelled "by value"; the schema does not declare
+  them. The lede counts 18 joins (declared edges); About's "13 foreign keys"
+  is the orphan check's count. Different things, both true.
 - parsaj.dev numbers to update before the cutover deploy: back-end tests 221 to
-  225, unit tests 56 to 59. Rows still read 9.9M.
+  225, unit tests 56 to 59, and the case study could mention the Tables map.
 
 ## Mistakes worth not repeating
 
@@ -51,12 +82,16 @@ this file says where it stopped.
 - GitHub Pages caches `index.html` for 10 minutes. A live check straight after
   a deploy can see the old build; confirm with
   `curl -s https://naturalqueries.parsaj.dev/ | grep -o 'assets/index-[^"]*'`.
-- Screenshots: write a temporary spec in `e2e/` (mock `**/health`,
-  `**/providers` and the API routes; a 404 fallback needs
-  `{ detail: 'Not Found' }`), run it with
-  `PLAYWRIGHT_CHROME_PATH=$HOME/.nix-profile/bin/google-chrome-stable corepack yarn playwright test <spec>`,
-  delete it. Port 5173 is often held by another project's dev server, which
-  the config reuses: copy the config with another port and pass `-c`.
+- Screenshots: `natural-queries-frontend/e2e/zz-shots.spec.ts` and
+  `zz-pw.config.ts` (port 5199) are left untracked on purpose: every page at
+  1440 and 390 wide, light and dark, with the API mocked. Run
+  `SHOTS_DIR=<dir> [SHOTS_ONLY=tables,ask-result] PLAYWRIGHT_CHROME_PATH=$HOME/.nix-profile/bin/google-chrome-stable corepack yarn playwright test -c zz-pw.config.ts e2e/zz-shots.spec.ts --workers 4`.
+  Never commit them. Port 5173 is often held by another project's dev server,
+  which the stock config would reuse. A 404 fallback mock needs
+  `{ detail: 'Not Found' }`.
+- `yarn lint` runs eslint then stylelint and stops at the first failure, so a
+  local eslint error hides stylelint errors (#20 failed CI on rem precision
+  that way). Run `corepack yarn stylelint` on its own too.
 
 ## Still true from earlier sessions
 
