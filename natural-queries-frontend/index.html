@@ -9,6 +9,23 @@
     content="Ask questions about 8.8 million Alberta water well records in plain English. The SQL is written by a model, checked three ways, and run in your own browser."
   />
   <title>Natural Queries</title>
+  <script id="start-scheme">
+    // Light unless the visitor chose dark here before, or has not chosen and
+    // their system asks for dark. Set before the first paint so a dark page
+    // never flashes light.
+    (function () {
+      var dark = false;
+      try {
+        var saved = localStorage.getItem('mantine-color-scheme-value');
+        dark =
+          saved === 'dark' ||
+          (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (error) {
+        dark = false;
+      }
+      document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
+    })();
+  </script>
 </head>
 <body>
 <div id="root"></div>

@@ -1,0 +1,77 @@
+.frame {
+  position: relative;
+  height: clamp(22rem, 68vh, 52rem);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.frame[data-full] {
+  height: 100vh;
+  border-radius: 0;
+  background:
+    radial-gradient(
+        circle at 1px 1px,
+        color-mix(in srgb, var(--nq-ink) 9%, transparent) 1px,
+        transparent 0
+      )
+      0 0 / 22px 22px,
+    var(--nq-paper);
+}
+
+.port {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.port:active {
+  cursor: grabbing;
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.tools {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  border: 1px solid var(--nq-line-strong);
+  border-radius: 8px;
+  background: var(--nq-surface);
+  box-shadow: var(--nq-shadow);
+  overflow: hidden;
+}
+
+.tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-left: 1px solid var(--nq-line);
+  background: none;
+  color: var(--nq-ink);
+  cursor: pointer;
+}
+
+.tools button:first-child {
+  border-left: 0;
+}
+
+.tools button:hover {
+  background: var(--nq-code-bg);
+}
+
+.tools button:focus-visible {
+  outline-offset: -2px;
+}

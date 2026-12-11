@@ -165,6 +165,66 @@
     var(--nq-paper);
 }
 
+.mapFrame[data-pannable] {
+  padding: 0.75rem;
+}
+
+.frameHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.frameHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nq-ink-soft);
+}
+
+.views {
+  display: inline-flex;
+  padding: 0.1875rem;
+  border: 1px solid var(--nq-line-strong);
+  border-radius: 8px;
+  background: var(--nq-surface);
+}
+
+.views button {
+  padding: 0.3125rem 0.875rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--nq-ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.views button:hover {
+  color: var(--nq-ink);
+}
+
+.views button[aria-pressed='true'] {
+  background: var(--nq-ink);
+  color: var(--nq-paper);
+}
+
+.phoneViews {
+  margin-bottom: 1.25rem;
+}
+
+.phoneViews .views {
+  display: flex;
+}
+
+.phoneViews .views button {
+  flex: 1;
+  padding-block: 0.5rem;
+}
+
 .mapNote {
   margin: 0.75rem 0 0;
   font-size: 0.8125rem;
