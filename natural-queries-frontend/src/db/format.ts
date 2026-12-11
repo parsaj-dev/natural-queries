@@ -1,5 +1,3 @@
-import schema from '@/data/schema.json';
-
 // Turn the JS values DuckDB-WASM hands back (via Arrow) into display strings.
 // Arrow gives BigInt for 64-bit ints, epoch numbers for timestamps, and typed
 // arrays for the odd column, none of which React can render directly.
@@ -41,20 +39,94 @@ export interface FormatOptions {
 
 const grouping = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
-// Columns stored in the data. A result column with one of these names holds the
-// value as stored (a well id, a depth), so it is shown as is.
-const storedColumns = new Set(
-  schema.tables.flatMap((table) => table.columns.map((column) => column.name.toLowerCase()))
+// An aggregate that adds things up: its integer result reads better with
+// grouped digits (175,498). Unaliased, DuckDB names the column after the call.
+const aggregateName = /^(count|count_star|sum)\(/i;
+const aggregateCall = /\b(count|sum)\s*\(/gi;
+const notAlias = new Set(
+  (
+    'from where group order having limit offset union except intersect join on and or ' +
+    'not is in between like when then else end asc desc nulls window qualify'
+  ).split(' ')
 );
 
-// Computed names that still read as labels rather than amounts.
-const labelLike = /(^|_)(id|year|yr|decade|quarter|month|week|day|hour|code|key|zip)s?$|id$/i;
+// Index just past the parenthesis that closes the one at `open`, skipping
+// quoted text. Returns -1 when the SQL ends first.
+function closeParen(sql: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < sql.length; i += 1) {
+    const ch = sql[i];
+    if (ch === "'" || ch === '"') {
+      const close = sql.indexOf(ch, i + 1);
+      if (close === -1) {
+        return -1;
+      }
+      i = close;
+    } else if (ch === '(') {
+      depth += 1;
+    } else if (ch === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        return i + 1;
+      }
+    }
+  }
+  return -1;
+}
 
-// Does an integer result column hold a count or a total (count(*), well_count,
-// total_wells) that reads better with grouped digits? Ids, years and stored
-// columns do not.
-export function isCountColumn(name: string, type: string): boolean {
-  return /^(Int|Uint)/.test(type) && !storedColumns.has(name.toLowerCase()) && !labelLike.test(name);
+const word = /^\s*("([^"]+)"|[A-Za-z_][A-Za-z0-9_]*)/;
+
+// The output names the SQL gives to count(...) and sum(...) calls, as in
+// `count(*) AS wells` or `sum(n) total`, lower-cased. A FILTER or OVER clause
+// after the call is allowed; arithmetic on the result is not (it is no longer
+// a plain count).
+export function aggregateAliases(sql: string): Set<string> {
+  const aliases = new Set<string>();
+  for (const match of sql.matchAll(aggregateCall)) {
+    let at = closeParen(sql, match.index + match[0].length - 1);
+    for (const clause of ['filter', 'over']) {
+      if (at === -1) {
+        break;
+      }
+      const next = word.exec(sql.slice(at));
+      if (next?.[1].toLowerCase() !== clause) {
+        continue;
+      }
+      at += next[0].length;
+      const rest = sql.slice(at);
+      const paren = rest.search(/\S/);
+      if (rest[paren] === '(') {
+        at = closeParen(sql, at + paren);
+      } else {
+        const windowName = word.exec(rest);
+        at = windowName ? at + windowName[0].length : -1;
+      }
+    }
+    if (at === -1) {
+      continue;
+    }
+    let next = word.exec(sql.slice(at));
+    if (next?.[1].toLowerCase() === 'as') {
+      next = word.exec(sql.slice(at + next[0].length));
+    } else if (next && next[2] === undefined && notAlias.has(next[1].toLowerCase())) {
+      next = null;
+    }
+    if (next) {
+      aliases.add((next[2] ?? next[1]).toLowerCase());
+    }
+  }
+  return aliases;
+}
+
+// Does an integer result column hold a count or a total that reads better with
+// grouped digits? Only when the SQL that made it shows it comes from count()
+// or sum(): a computed integer with any other origin (a year, an id, an
+// elevation band) is shown as is.
+export function isCountColumn(name: string, type: string, sql: string): boolean {
+  if (!/^(Int|Uint)/.test(type)) {
+    return false;
+  }
+  return aggregateName.test(name) || aggregateAliases(sql).has(name.toLowerCase());
 }
 
 export function formatCell(value: unknown, type: string, options: FormatOptions = {}): string {

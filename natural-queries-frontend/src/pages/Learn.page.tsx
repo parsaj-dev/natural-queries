@@ -148,13 +148,15 @@ export function LearnPage() {
 
   const columns = useMemo<ResultsColumn<Record<string, unknown>>[]>(
     () =>
-      (results?.columns ?? []).map((column) => ({
-        key: column.name,
-        header: column.name,
-        numeric: isNumeric(column.type),
-        render: (row) =>
-          formatCell(row[column.name], column.type, { grouped: isCountColumn(column.name, column.type) }),
-      })),
+      (results?.columns ?? []).map((column) => {
+        const grouped = isCountColumn(column.name, column.type, results?.sql ?? '');
+        return {
+          key: column.name,
+          header: column.name,
+          numeric: isNumeric(column.type),
+          render: (row) => formatCell(row[column.name], column.type, { grouped }),
+        };
+      }),
     [results]
   );
 

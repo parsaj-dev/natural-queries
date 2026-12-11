@@ -46,6 +46,8 @@ export interface QueryResult {
   truncated?: boolean;
   // Wall time of the query in the browser, in milliseconds.
   ms?: number;
+  // The SQL that produced it, as given (before the row cap).
+  sql?: string;
 }
 
 // Self-hosted bundles (via Vite ?url imports) instead of a CDN, so the app
@@ -143,5 +145,5 @@ export async function runQuery(sql: string, options: RunOptions = {}): Promise<Q
     rows = rows.slice(0, maxRows);
   }
 
-  return { columns, rows, truncated, ms: performance.now() - started };
+  return { columns, rows, truncated, ms: performance.now() - started, sql };
 }
