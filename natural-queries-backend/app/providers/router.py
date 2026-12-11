@@ -14,7 +14,7 @@ from app.config import Settings, get_settings
 from app.metrics import LLM_CALLS, LLM_LATENCY
 from app.providers.anthropic import AnthropicProvider
 from app.providers.base import GenerationRequest, Message, Provider, ProviderError
-from app.providers.catalog import ModelInfo, get_model
+from app.providers.catalog import ModelInfo, default_model_id, fallback_chain, get_model
 from app.providers.google import GoogleProvider
 from app.providers.groq import GroqProvider
 
@@ -47,10 +47,17 @@ def _server_key(provider: str, settings: Settings) -> str:
     }[provider]
 
 
-def _candidate_models(primary: str, settings: Settings) -> list[str]:
-    """Primary choice first, then the configured fallbacks, without duplicates."""
+def _candidate_models(primary: str | None, settings: Settings) -> list[str]:
+    """Primary choice first, then the fallbacks, without duplicates.
+
+    A primary the catalog no longer has (a retired model in a saved link or an
+    old client) is replaced by the default instead of failing the request.
+    """
+    default = default_model_id(settings.default_model)
+    if primary is None or get_model(primary) is None:
+        primary = default
     ordered = [primary]
-    for model_id in settings.fallback_model_list:
+    for model_id in fallback_chain(settings.fallback_model_list, default):
         if model_id not in ordered:
             ordered.append(model_id)
     return ordered
@@ -71,17 +78,19 @@ async def generate(
     chosen model; fallbacks always use server keys.
     """
     settings = get_settings()
-    primary = model or settings.default_model
     errors: list[str] = []
+    candidates = _candidate_models(model, settings)
+    # A user's own key belongs to the model they chose, not to its stand-in.
+    own_key = api_key if candidates[0] == model else None
 
-    for index, model_id in enumerate(_candidate_models(primary, settings)):
+    for index, model_id in enumerate(candidates):
         info: ModelInfo | None = get_model(model_id)
         if info is None:
             errors.append(f"{model_id}: unknown model")
             continue
 
         is_primary = index == 0
-        key = api_key if (is_primary and api_key) else _server_key(info.provider, settings)
+        key = own_key if (is_primary and own_key) else _server_key(info.provider, settings)
         if not key:
             reason = "BYO key required" if info.byok_only else "no server API key"
             errors.append(f"{model_id}: {reason}")

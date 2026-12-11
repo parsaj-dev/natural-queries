@@ -24,6 +24,8 @@ from app.observability import RateLimitMiddleware, RequestContextMiddleware, set
 from app.pipeline import GenerationFailedError, GenerationOutput, generate_sql, generate_sql_events
 from app.providers import AllProvidersFailedError, ModelInfo, list_models
 from app.providers.base import close_client
+from app.providers.catalog import default_model_id
+from app.providers.discovery import refresh_forever
 from app.queue import keys, producer
 from app.queue.client import close_redis, get_redis
 from app.ratelimit import RateLimiter
@@ -59,7 +61,12 @@ async def lifespan(app: FastAPI):
         from app.queue.worker import run_embedded
 
         worker_task = asyncio.create_task(run_embedded(), name="story-worker")
+    # Keep the model list current without holding up startup.
+    refresh_task = asyncio.create_task(refresh_forever(), name="model-refresh")
     yield
+    refresh_task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await refresh_task
     if worker_task is not None:
         # A job cut off here stays unacked and is recovered after the visibility timeout.
         worker_task.cancel()
@@ -121,7 +128,9 @@ def providers() -> ProvidersResponse:
     The frontend uses this to build its model picker; ``byok_only`` models
     prompt the user for a key.
     """
-    return ProvidersResponse(models=list_models(), default=settings.default_model)
+    return ProvidersResponse(
+        models=list_models(), default=default_model_id(get_settings().default_model)
+    )
 
 
 class GenerateRequest(BaseModel):
