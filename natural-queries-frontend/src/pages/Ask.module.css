@@ -271,6 +271,10 @@
     flex-direction: column;
   }
 
+  .question {
+    flex: none;
+  }
+
   .hint {
     display: none;
   }

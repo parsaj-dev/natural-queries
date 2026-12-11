@@ -26,7 +26,7 @@ export default defineConfig({
         entryFileNames: 'assets/[name]-[hash].js',
         // Split the big vendors out of the app chunk for better caching.
         manualChunks: {
-          mantine: ['@mantine/core', '@mantine/notifications'],
+          mantine: ['@mantine/core', '@mantine/hooks'],
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
         },
       },
