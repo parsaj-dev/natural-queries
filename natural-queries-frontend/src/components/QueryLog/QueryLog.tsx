@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import classes from './QueryLog.module.css';
 
 export type LogState = 'pending' | 'active' | 'pass' | 'fail' | 'note';
@@ -43,6 +44,9 @@ interface QueryLogProps {
 // The query log: one line per pipeline stage, drawn down a depth track the way
 // a driller's log records what was found at each depth.
 export function QueryLog({ entries, title }: QueryLogProps) {
+  // Timing bars share one scale, the slowest step, so the eye sees where the
+  // time went: almost all of it is the model writing the draft.
+  const slowest = Math.max(0, ...entries.map((entry) => entry.ms ?? 0));
   return (
     <section className={classes.log} aria-label={title}>
       <h2 className={classes.title}>{title}</h2>
@@ -58,6 +62,13 @@ export function QueryLog({ entries, title }: QueryLogProps) {
                 </span>
                 {entry.ms !== undefined && <span className={classes.ms}>{formatMs(entry.ms)}</span>}
               </div>
+              {entry.ms !== undefined && slowest > 0 && (
+                <span
+                  className={classes.bar}
+                  style={{ '--nq-share': `${Math.max(1, (entry.ms / slowest) * 100).toFixed(1)}%` } as CSSProperties}
+                  aria-hidden="true"
+                />
+              )}
               {entry.detail && <p className={classes.detail}>{entry.detail}</p>}
             </div>
           </li>

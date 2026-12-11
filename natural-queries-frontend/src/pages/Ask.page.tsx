@@ -46,6 +46,11 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 
 type ResultRow = Record<string, unknown>;
 
+// The largest value in a count column, for sizing its bars. Counts can arrive
+// as bigint; at these sizes Number is exact.
+const largestCount = (rows: ResultRow[], key: string) =>
+  rows.reduce<number>((most, row) => Math.max(most, Number(row[key] ?? 0)), 0);
+
 export function AskPage() {
   const apiStatus = useOutletContext<ApiStatus>();
   const { isOpen, openSchema, closeSchema } = useSchemaViewer();
@@ -89,11 +94,13 @@ export function AskPage() {
     () =>
       (results?.columns ?? []).map((column) => {
         const grouped = isCountColumn(column.name, column.type, results?.sql ?? '');
+        const largest = grouped && (results?.rows.length ?? 0) > 1 ? largestCount(results?.rows ?? [], column.name) : 0;
         return {
           key: column.name,
           header: column.name,
           numeric: isNumeric(column.type),
           render: (row) => formatCell(row[column.name], column.type, { grouped }),
+          bar: largest > 0 ? (row) => Math.max(0, Number(row[column.name] ?? 0)) / largest : undefined,
         };
       }),
     [results]
@@ -313,7 +320,9 @@ export function AskPage() {
         </div>
       </section>
 
-      <div className={classes.workspace}>
+      {/* While a question is in flight the log is the progress, so on a phone it
+          leads; before and after, the examples or the answer lead. */}
+      <div className={classes.workspace} data-asking={isAsking || undefined}>
         <aside className={classes.side}>
           <QueryLog entries={entries} title={started ? 'What happened to your question' : 'What happens to a question'} />
 

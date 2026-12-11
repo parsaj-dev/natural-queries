@@ -1,7 +1,13 @@
 .panel {
+  /* Hug the table: a two-column result should not stretch a year across half
+     the screen. Wide results still scroll inside. */
+  width: fit-content;
+  min-width: min(100%, 30rem);
+  max-width: 100%;
   border: 1px solid var(--nq-line);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--nq-surface);
+  box-shadow: var(--nq-shadow);
   overflow: hidden;
 }
 
@@ -57,9 +63,12 @@
   position: sticky;
   top: 0;
   background: var(--nq-surface);
-  box-shadow: inset 0 -1px 0 var(--nq-line);
+  box-shadow: inset 0 -1px 0 var(--nq-line-strong);
   text-align: left;
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--nq-ink-soft);
   padding: 0.5rem 1rem;
   white-space: nowrap;
 }
@@ -74,12 +83,25 @@
 }
 
 .table tbody tr:hover td {
-  background: color-mix(in srgb, var(--nq-blue) 6%, transparent);
+  background-color: color-mix(in srgb, var(--nq-blue) 6%, transparent);
 }
 
 .table [data-numeric] {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+/* A count draws its share of the largest value behind the number. */
+.table td[data-bar] {
+  min-width: 11rem;
+  background-image: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--nq-blue) 13%, transparent) var(--nq-bar),
+    transparent var(--nq-bar)
+  );
+  background-size: 100% calc(100% - 0.5rem);
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .empty {

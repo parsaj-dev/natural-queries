@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { IconX } from '@tabler/icons-react';
 import classes from './ResultsPanel.module.css';
 
@@ -9,6 +9,9 @@ export interface ResultsColumn<T> {
   render?: (row: T) => ReactNode;
   // Right-align numeric columns so digits line up.
   numeric?: boolean;
+  // Share of the column's largest value, 0 to 1, drawn as a bar behind the
+  // cell. Only for counts, where the length of the bar means something.
+  bar?: (row: T) => number;
 }
 
 interface ResultsPanelProps<T> {
@@ -68,7 +71,12 @@ export function ResultsPanel<T>({
             {rows.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {columns.map((column) => (
-                  <td key={column.key} data-numeric={column.numeric || undefined}>
+                  <td
+                    key={column.key}
+                    data-numeric={column.numeric || undefined}
+                    data-bar={column.bar ? true : undefined}
+                    style={column.bar ? ({ '--nq-bar': `${(column.bar(row) * 100).toFixed(1)}%` } as CSSProperties) : undefined}
+                  >
                     {column.render
                       ? column.render(row)
                       : ((row[column.key as keyof T] as ReactNode) ?? 'NULL')}

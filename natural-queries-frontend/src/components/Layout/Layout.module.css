@@ -5,11 +5,16 @@
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   gap: 2rem;
   padding: 0.875rem clamp(1rem, 4vw, 3rem);
   border-bottom: 1px solid var(--nq-line);
+  background: color-mix(in srgb, var(--nq-paper) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
 }
 
 .brand {
@@ -125,7 +130,9 @@
 }
 
 @media (max-width: 40em) {
+  /* Two rows on a phone: too tall to keep on screen while reading. */
   .header {
+    position: static;
     flex-wrap: wrap;
     gap: 0.5rem 1rem;
   }
