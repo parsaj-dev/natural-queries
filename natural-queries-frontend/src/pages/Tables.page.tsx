@@ -3,14 +3,21 @@ import { IconSearch, IconX } from '@tabler/icons-react';
 import { useSearchParams } from 'react-router-dom';
 import { Drawer } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { CARD_W, DIAGRAM_BY_NAME, DIAGRAM_H, DIAGRAM_W } from '@/components/SchemaMap/diagram';
 import {
   EDGES,
   FAMILIES,
   FAMILY_ORDER,
+  MAP_H,
+  MAP_W,
+  NODE_BY_NAME,
+  NODE_W,
   NODES,
   rowShare,
   shortCount,
 } from '@/components/SchemaMap/layout';
+import { PanZoom } from '@/components/SchemaMap/PanZoom';
+import { SchemaDiagram } from '@/components/SchemaMap/SchemaDiagram';
 import { SchemaMap } from '@/components/SchemaMap/SchemaMap';
 import { TableDetail } from '@/components/SchemaMap/TableDetail';
 import { searchTables, TABLES, TOTAL_ROWS } from '@/components/SchemaViewer/schema';
@@ -19,11 +26,27 @@ import classes from './Tables.module.css';
 
 const JOINS = EDGES.filter((edge) => !edge.implied).length;
 
+type View = 'list' | 'map' | 'diagram';
+const VIEW_LABEL: Record<View, string> = { list: 'List', map: 'Map', diagram: 'Diagram' };
+
+// Where a drawing too big for its frame opens: on the well and its report.
+const wells = DIAGRAM_BY_NAME.get('Wells');
+const DIAGRAM_FOCUS = wells ? { x: wells.x + CARD_W / 2, y: wells.y + wells.h } : undefined;
+const wellsOnMap = NODE_BY_NAME.get('Wells');
+const MAP_FOCUS = wellsOnMap
+  ? { x: wellsOnMap.x + NODE_W / 2, y: wellsOnMap.y + 150 }
+  : undefined;
+
 export function TablesPage() {
   const [params, setParams] = useSearchParams();
   const isPhone = useMediaQuery('(max-width: 48em)');
   const selected = TABLES.some((table) => table.name === params.get('t')) ? params.get('t') : null;
   const search = params.get('find') ?? '';
+  // A phone starts on the list, since a drawing of 17 tables has to be moved
+  // around to be read there; a wider screen starts on the map.
+  const views: View[] = isPhone ? ['list', 'map', 'diagram'] : ['map', 'diagram'];
+  const asked = params.get('view') as View | null;
+  const view = asked && views.includes(asked) ? asked : views[0];
 
   // Start DuckDB while the reader looks at the map, so sample rows come quickly.
   useEffect(() => {
@@ -46,14 +69,48 @@ export function TablesPage() {
       { replace: true }
     );
 
-  const open = (name: string | null) => update({ t: name });
-
   const matches = useMemo(() => {
     if (!search.trim()) {
       return null;
     }
     return new Map(searchTables(TABLES, search).map((match) => [match.table.name, match.columns]));
   }, [search]);
+
+  const open = (name: string | null) => {
+    // The table opens beside the drawing, which full screen would cover.
+    if (name && document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    update({ t: name });
+  };
+
+  const switcher = (
+    <div className={classes.views} role="group" aria-label="How to show the tables">
+      {views.map((item) => (
+        <button
+          key={item}
+          type="button"
+          aria-pressed={view === item}
+          onClick={() => update({ view: item === views[0] ? null : item })}
+        >
+          {VIEW_LABEL[item]}
+        </button>
+      ))}
+    </div>
+  );
+
+  const diagram = (
+    <PanZoom
+      width={DIAGRAM_W}
+      height={DIAGRAM_H}
+      minStart={isPhone ? 0.66 : 0.8}
+      focus={DIAGRAM_FOCUS}
+      label="Entity diagram. Drag to move it, pinch or use the buttons to zoom."
+    >
+      <SchemaDiagram selected={selected} onSelect={open} matches={matches} />
+    </PanZoom>
+  );
+
 
   return (
     <div className={classes.page}>
@@ -105,7 +162,34 @@ export function TablesPage() {
 
       {isPhone ? (
         <>
-          <PhoneList matches={matches} selected={selected} onSelect={open} />
+          <div className={classes.phoneViews}>{switcher}</div>
+          {view === 'list' ? (
+            <PhoneList matches={matches} selected={selected} onSelect={open} />
+          ) : (
+            <div className={classes.mapFrame} data-pannable>
+              {view === 'diagram' ? (
+                diagram
+              ) : (
+                <PanZoom
+                  width={MAP_W}
+                  height={MAP_H}
+                  minStart={0.62}
+                  focus={MAP_FOCUS}
+                  label="Map of the tables. Drag to move it, pinch or use the buttons to zoom."
+                >
+                  <SchemaMap
+                    selected={selected}
+                    onSelect={open}
+                    matches={matches ? new Set(matches.keys()) : null}
+                  />
+                </PanZoom>
+              )}
+              <p className={classes.mapNote}>
+                Drag to move, pinch to zoom, tap a table to open it.
+                {view === 'diagram' && ' PK marks a key, FK a column that joins to another table.'}
+              </p>
+            </div>
+          )}
           <Drawer
             opened={selected !== null}
             onClose={() => open(null)}
@@ -120,15 +204,29 @@ export function TablesPage() {
         </>
       ) : (
         <div className={classes.workspace}>
-          <div className={classes.mapFrame}>
-            <SchemaMap
-              selected={selected}
-              onSelect={open}
-              matches={matches ? new Set(matches.keys()) : null}
-            />
+          <div className={classes.mapFrame} data-pannable={view === 'diagram' || undefined}>
+            <div className={classes.frameHead}>
+              {switcher}
+              <p className={classes.frameHint}>
+                {view === 'map'
+                  ? 'The tables and what joins to what.'
+                  : 'Every table with its keys and first columns. Drag to move, ctrl and scroll to zoom.'}
+              </p>
+            </div>
+            {view === 'map' ? (
+              <SchemaMap
+                selected={selected}
+                onSelect={open}
+                matches={matches ? new Set(matches.keys()) : null}
+              />
+            ) : (
+              diagram
+            )}
             <p className={classes.mapNote}>
-              Lines point from a key to the table it names. Dashed lines match by value; the source
-              does not declare them as keys.
+              {view === 'map'
+                ? 'Lines point from a key to the table it names.'
+                : 'Lines run from the column holding a key (FK) to the key it names (PK).'}{' '}
+              Dashed lines match by value; the source does not declare them as keys.
             </p>
           </div>
           <aside className={classes.panel} aria-live="polite">

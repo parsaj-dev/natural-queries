@@ -15,6 +15,12 @@ dark, phone and laptop. Fix UX that truly hurts and say why.
       map (families, joins, hover lights neighbours), a detail panel with
       columns, joins and 25 sample rows read by DuckDB in the browser, column
       search, `?t=` links, phone list with a bottom sheet. Plain SVG.
+- [x] **Diagram view on Tables** (2026-12-11): the entity diagram the first
+      version drew with Mermaid, back as plain SVG from `schema.json`. Each
+      card lists its keys and first columns, lines run column to column, and
+      it pans, zooms and goes full screen. Phones get List, Map and Diagram.
+      The site opens light unless the system or a saved choice says dark
+      (`index.html`, before first paint).
 - [x] **UI pass on Ask, Learn and How it works** (2026-12-10, PR #22):
       answer first on phones (the one UX fix), results that hug their
       columns with count bars, a dark code surface with line numbers, the
