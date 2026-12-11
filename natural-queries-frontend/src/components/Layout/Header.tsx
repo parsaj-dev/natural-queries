@@ -1,57 +1,66 @@
-import { AppShell, Avatar, Burger, Button, Group, Text, useMantineColorScheme } from '@mantine/core';
-import { Link, useLocation } from 'react-router-dom';
-import { ColorSchemeToggle } from '@/components/ColorSchemeToggle/ColorSchemeToggle';
-import { brand, nord } from '@/theme/colors';
-import { useAccentColor } from '@/theme/useAccentColor';
-import { navLinks } from './navLinks';
+import { IconMoon, IconSun } from '@tabler/icons-react';
+import { NavLink } from 'react-router-dom';
+import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
+import type { ApiStatus } from '@/hooks/useApiStatus';
+import classes from './Layout.module.css';
 
-interface HeaderProps {
-  opened: boolean;
-  toggle: () => void;
-}
+const links = [
+  { to: '/', label: 'Ask', end: true },
+  { to: '/learn', label: 'Learn', end: false },
+  { to: '/about', label: 'How it works', end: false },
+];
 
-export function Header({ opened, toggle }: HeaderProps) {
-  const location = useLocation();
-  const { colorScheme } = useMantineColorScheme();
-  const accent = useAccentColor();
+const STATUS_TEXT: Record<ApiStatus, string> = {
+  checking: 'Checking the API',
+  waking: 'API is waking up',
+  ready: 'API ready',
+  down: 'API unreachable',
+};
+
+export function Header({ apiStatus }: { apiStatus: ApiStatus }) {
+  const { setColorScheme } = useMantineColorScheme();
+  const scheme = useComputedColorScheme('light');
 
   return (
-    <AppShell.Header bg={colorScheme === 'light' ? nord.snow1 : nord.night1}>
-      <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-        <Group gap="sm" wrap="nowrap">
-          {/* Burger only shows below the navbar breakpoint, where the drawer takes over */}
-          <Burger opened={opened} onClick={toggle} size="sm" hiddenFrom="sm" />
-          <Avatar src="/favicon.jpeg" alt="Natural Queries logo" radius="sm" />
-          <Text
-            variant="gradient"
-            component="span"
-            gradient={{ from: brand.playground, to: brand.accentDark }}
-            size="xl"
-            fw={800}
-            style={{ whiteSpace: 'nowrap' }}
-          >
-            Natural Queries
-          </Text>
-        </Group>
+    <header className={classes.header}>
+      <NavLink to="/" className={classes.brand}>
+        {/* Four strata of a well log. */}
+        <svg viewBox="0 0 16 20" width="16" height="20" aria-hidden="true">
+          <rect x="0" y="0" width="16" height="3" fill="currentColor" />
+          <rect x="0" y="5" width="16" height="6" fill="var(--nq-sand)" />
+          <rect x="0" y="13" width="16" height="2" fill="currentColor" />
+          <rect x="0" y="17" width="16" height="3" fill="var(--nq-blue)" />
+        </svg>
+        Natural Queries
+      </NavLink>
 
-        <Group gap="sm" wrap="nowrap">
-          <Group gap="sm" visibleFrom="sm">
-            {navLinks.map((link) => (
-              <Button
-                key={link.to}
-                component={Link}
-                to={link.to}
-                variant={location.pathname.startsWith(link.match) ? 'filled' : 'light'}
-                radius="md"
-                color={accent}
-              >
-                {link.label}
-              </Button>
-            ))}
-          </Group>
-          <ColorSchemeToggle />
-        </Group>
-      </Group>
-    </AppShell.Header>
+      <nav className={classes.nav} aria-label="Main">
+        {links.map((link) => (
+          <NavLink
+            key={link.to}
+            to={link.to}
+            end={link.end}
+            className={({ isActive }) => (isActive ? `${classes.link} ${classes.active}` : classes.link)}
+          >
+            {link.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className={classes.tools}>
+        <span className={classes.status} data-status={apiStatus} role="status">
+          <span className={classes.dot} aria-hidden="true" />
+          <span className={classes.statusText}>{STATUS_TEXT[apiStatus]}</span>
+        </span>
+        <button
+          type="button"
+          className={classes.themeButton}
+          onClick={() => setColorScheme(scheme === 'dark' ? 'light' : 'dark')}
+          aria-label={scheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+        >
+          {scheme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
+        </button>
+      </div>
+    </header>
   );
 }

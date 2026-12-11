@@ -14,9 +14,9 @@ function loadMermaid() {
       mermaid.initialize({
         theme: 'neutral',
         themeVariables: {
-          primaryColor: '#5e81ac',
-          lineColor: '#81a1c1',
-          textColor: '#2e3440',
+          primaryColor: '#0e6ba8',
+          lineColor: '#4a5d62',
+          textColor: '#14262b',
           fontSize: '16px',
         },
         securityLevel: 'loose',
@@ -115,7 +115,7 @@ const ERDiagram = () => {
         {isLoading && (
           <div className={classes.overlay}>
             <Stack align="center" gap="xs">
-              <Loader color="#5e81ac" />
+              <Loader color="#0e6ba8" />
               <Text size="sm" c="dimmed">
                 Generating diagram...
               </Text>

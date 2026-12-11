@@ -174,8 +174,8 @@ export function StoryMode() {
     setSelectedSkills(skills);
 
     notifications.show({
-      title: 'Random Selection',
-      message: 'Elements and skills have been randomly selected based on difficulty',
+      title: 'Picked',
+      message: 'Data and skills chosen to suit the difficulty',
       color: brand.story,
     });
   };
@@ -405,13 +405,13 @@ export function StoryMode() {
             {currentStep === 0 && currentChapter === 0 && multiStory && (
               <Alert
                 icon={<IconAlertCircle size={16} />}
-                title="Story Overview"
+                title="Overview"
                 color={brand.story}
                 className={classes.overviewAlert}
               >
                 <Text className={classes.storyContext}>{currentStoryContext}</Text>
                 <Text size="lg" fw={500} mt="md" mb="xs">
-                  Story Elements:
+                  Data covered:
                 </Text>
                 <List>
                   {multiStory.elements.map((element) => (
@@ -649,13 +649,13 @@ export function StoryMode() {
     <Paper className={classes.setupPanel} withBorder>
       <Stack>
         <Title order={3} mb="md">
-          Create Your Adventure
+          Set up the lesson
         </Title>
 
         <div className={classes.selectionGroup}>
           <Group justify="space-between" mb="xs">
             <Text size="sm" fw={500}>
-              Database Elements
+              Part of the data
             </Text>
             <ThemeIcon variant="light" color={brand.story}>
               <IconDatabase size={16} />
@@ -690,7 +690,7 @@ export function StoryMode() {
 
         <div className={classes.selectionGroup}>
           <Text size="sm" fw={500} mb="xs">
-            Story Complexity
+            Difficulty
           </Text>
           <SegmentedControl
             fullWidth
@@ -737,7 +737,7 @@ export function StoryMode() {
 
         <Group mt="md">
           <Button leftSection={<IconWand size={16} />} variant="light" color={brand.story} onClick={handleRandomSelection}>
-            Random Selection
+            Pick for me
           </Button>
           <Button
             color={brand.story}
@@ -745,7 +745,7 @@ export function StoryMode() {
             disabled={selectedElements.length === 0 || selectedSkills.length === 0}
             loading={isGenerating}
           >
-            Generate Story
+            Write the lesson
           </Button>
         </Group>
       </Stack>
@@ -753,12 +753,13 @@ export function StoryMode() {
   );
 
   return (
-    <Container size="xl" py={{ base: 'md', sm: 'xl' }}>
-      <Title className={classes.title} ta="center" mb="xl">
-        <Text inherit component="span" c={brand.story}>
-          SQL Learning Adventure
-        </Text>
-      </Title>
+    <Container size="lg" px={0} py={{ base: 'md', sm: 'xl' }}>
+      <Title className={classes.title}>Learn SQL on the real records</Title>
+      <Text className={classes.lede}>
+        Pick a part of the data and the skills to practise. A model writes a short lesson, and each
+        answer is graded by running your query and the reference query in your browser and
+        comparing the rows.
+      </Text>
 
       {!singleStory && !multiStory ? (
         <Tabs
@@ -768,10 +769,10 @@ export function StoryMode() {
         >
           <Tabs.List grow>
             <Tabs.Tab value="single" leftSection={<IconBook2 size={16} />}>
-              Single Adventure
+              One lesson
             </Tabs.Tab>
             <Tabs.Tab value="multi" leftSection={<IconBooks size={16} />}>
-              Multi-Chapter Saga
+              A course in chapters
             </Tabs.Tab>
           </Tabs.List>
 
@@ -801,7 +802,7 @@ export function StoryMode() {
           {renderStoryContent()}
           <Group mt="md">
             <Button variant="subtle" color={brand.story} leftSection={<IconRefresh size={16} />} onClick={resetStory}>
-              Start New Adventure
+              Start a new lesson
             </Button>
           </Group>
         </Box>

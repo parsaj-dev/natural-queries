@@ -1,16 +1,16 @@
 import { expect, test } from '@playwright/test';
 import { PROVIDERS, STORY } from './fixtures';
 
-test('Story mode generates a lesson and grades a correct answer', async ({ page }) => {
+test('Learn page generates a lesson and grades a correct answer', async ({ page }) => {
   await page.route('**/providers', (route) => route.fulfill({ json: PROVIDERS }));
   await page.route('**/story', (route) => route.fulfill({ json: STORY }));
 
-  await page.goto('/story');
+  await page.goto('/learn');
 
   // Random Selection fills the required elements/skills, enabling generation.
   // Both tab panels render the same buttons; the first (visible) one is fine.
-  await page.getByRole('button', { name: 'Random Selection' }).first().click();
-  await page.getByRole('button', { name: 'Generate Story' }).first().click();
+  await page.getByRole('button', { name: 'Pick for me' }).first().click();
+  await page.getByRole('button', { name: 'Write the lesson' }).first().click();
 
   await expect(page.getByText('List five wells by id.')).toBeVisible();
 

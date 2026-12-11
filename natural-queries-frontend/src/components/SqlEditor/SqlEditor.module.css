@@ -1,0 +1,71 @@
+.editor {
+  position: relative;
+  background: var(--nq-code-bg);
+  border: 1px solid var(--nq-line);
+  border-radius: 4px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.editor:focus-within {
+  border-color: var(--nq-blue);
+}
+
+.mirror,
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 0;
+  font: inherit;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.mirror {
+  color: var(--nq-ink);
+  pointer-events: none;
+  scrollbar-width: none;
+}
+
+.input {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--nq-ink);
+  resize: none;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--nq-ink-soft);
+}
+
+.keyword {
+  color: var(--nq-blue);
+  font-weight: 600;
+}
+
+.string {
+  color: var(--nq-sand);
+}
+
+.number {
+  color: var(--nq-pass);
+}
+
+.comment {
+  color: var(--nq-ink-soft);
+  font-style: italic;
+}
+
+.function {
+  color: var(--nq-ink);
+  font-weight: 600;
+}
+
+.plain {
+  color: inherit;
+}

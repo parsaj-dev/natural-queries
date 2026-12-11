@@ -8,3 +8,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+declare module '@fontsource-variable/archivo/wdth.css';
+declare module '@fontsource-variable/jetbrains-mono';

@@ -677,6 +677,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/archivo@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "@fontsource-variable/archivo@npm:5.3.1"
+  checksum: 10c0/1e1a996bf90f06bdf207bf5c40fb4aae839445403481787c1324f2be5abec407845ebcf62cdb767edfe08ba9d5abfe3e8778f581746c20f5375858cb5a139142
+  languageName: node
+  linkType: hard
+
+"@fontsource-variable/jetbrains-mono@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "@fontsource-variable/jetbrains-mono@npm:5.3.1"
+  checksum: 10c0/e313eeae23b6d27a61305ed928c425e2d359517f73c2d2a8e391accc6d26b9a8ea29bdec69bebe1157ba7eba52e94bb71aac8f7dce620cde3eba059177a85bec
+  languageName: node
+  linkType: hard
+
 "@humanfs/core@npm:^0.19.2":
   version: 0.19.2
   resolution: "@humanfs/core@npm:0.19.2"
@@ -5214,6 +5228,8 @@ __metadata:
   dependencies:
     "@duckdb/duckdb-wasm": "npm:1.33.1-dev45.0"
     "@eslint/js": "npm:^9.15.0"
+    "@fontsource-variable/archivo": "npm:^5.3.1"
+    "@fontsource-variable/jetbrains-mono": "npm:^5.3.1"
     "@ianvs/prettier-plugin-sort-imports": "npm:^4.4.0"
     "@mantine/core": "npm:^7.14.0"
     "@mantine/hooks": "npm:^7.14.0"

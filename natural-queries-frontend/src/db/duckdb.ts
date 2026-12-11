@@ -42,6 +42,10 @@ export interface ResultColumn {
 export interface QueryResult {
   columns: ResultColumn[];
   rows: Record<string, unknown>[];
+  // True when maxRows cut the result short.
+  truncated?: boolean;
+  // Wall time of the query in the browser, in milliseconds.
+  ms?: number;
 }
 
 // Self-hosted bundles (via Vite ?url imports) instead of a CDN, so the app
@@ -102,16 +106,31 @@ export function warmUp(): void {
   });
 }
 
-export async function runQuery(sql: string): Promise<QueryResult> {
+export interface RunOptions {
+  // Cap on rows pulled into the page. The cap is applied inside the engine, so
+  // a query that matches millions of rows cannot freeze the tab.
+  maxRows?: number;
+}
+
+export async function runQuery(sql: string, options: RunOptions = {}): Promise<QueryResult> {
   const conn = await getConnection();
-  const table = await conn.query(sql);
+  const started = performance.now();
+  const { maxRows } = options;
+  // Ask for one row more than the cap so we can tell "exactly the cap" from
+  // "more than the cap". The inner SQL sits on its own line so a trailing line
+  // comment cannot swallow the closing paren.
+  const statement =
+    maxRows === undefined
+      ? sql
+      : `SELECT * FROM (\n${sql.trim().replace(/;\s*$/, '')}\n) AS _capped LIMIT ${maxRows + 1}`;
+  const table = await conn.query(statement);
 
   const columns: ResultColumn[] = table.schema.fields.map((field) => ({
     name: field.name,
     type: String(field.type),
   }));
 
-  const rows = table.toArray().map((row) => {
+  let rows = table.toArray().map((row) => {
     const record: Record<string, unknown> = {};
     for (const column of columns) {
       record[column.name] = row[column.name];
@@ -119,5 +138,10 @@ export async function runQuery(sql: string): Promise<QueryResult> {
     return record;
   });
 
-  return { columns, rows };
+  const truncated = maxRows !== undefined && rows.length > maxRows;
+  if (truncated) {
+    rows = rows.slice(0, maxRows);
+  }
+
+  return { columns, rows, truncated, ms: performance.now() - started };
 }

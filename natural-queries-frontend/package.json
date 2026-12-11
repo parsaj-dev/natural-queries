@@ -22,6 +22,8 @@
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "1.33.1-dev45.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@mantine/core": "^7.14.0",
     "@mantine/hooks": "^7.14.0",
     "@mantine/notifications": "^7.14.0",

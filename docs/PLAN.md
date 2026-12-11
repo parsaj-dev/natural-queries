@@ -20,28 +20,28 @@ stays quiet.
 
 Pages:
 
-- [ ] **Ask** (`/`, replaces Playground): question box with real example
+- [x] **Ask** (`/`, replaces Playground): question box with real example
       questions, the query log, the SQL (highlighted, editable), results that run
       automatically, row cap, timing, CSV download, real history in localStorage,
       shareable `?q=` link. Removes the mocked history and the dead Saved button.
 - [ ] **Learn** (`/learn`, replaces Story): same lessons, plainer names, same
       grading, new layout.
-- [ ] **How it works** (`/about`): the architecture, the measured accuracy, and
+- [x] **How it works** (`/about`): the architecture, the measured accuracy, and
       the limits, stated plainly.
-- [ ] API status: the free API sleeps; wake it on page load and say so while it
+- [x] API status: the free API sleeps; wake it on page load and say so while it
       wakes, instead of a silent 30 second wait.
 - [ ] Schema browser restyled; mobile layout checked at 390px.
 
 ## 2. The API (backend)
 
-- [ ] `POST /generate/stream`: server-sent events for each pipeline stage, so
+- [x] `POST /generate/stream`: server-sent events for each pipeline stage, so
       the query log shows real progress. `/generate` stays as is.
-- [ ] Each of the three checks reported by name (parse, read-only, bind).
+- [x] Each of the three checks reported by name (parse, read-only, bind).
 - [ ] **Accuracy eval**: a fixed set of questions with reference SQL, run
       against the real Parquet with DuckDB, scored by comparing result sets.
       Results committed under `evals/` and quoted on the About page. This is the
       measurement the project was missing.
-- [ ] Result row cap enforced in the browser, not trusted to the model.
+- [x] Result row cap enforced in the browser, not trusted to the model.
 
 ## 3. Later sessions
 

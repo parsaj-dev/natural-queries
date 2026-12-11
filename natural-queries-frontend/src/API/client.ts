@@ -19,6 +19,8 @@ export interface GenerateResponse {
   model: string;
   provider: string;
   attempts: number;
+  cached?: boolean;
+  timings_ms?: Record<string, number>;
 }
 
 export interface ModelInfo {
@@ -56,7 +58,10 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
     // fetch only rejects on a network-level failure (server down, DNS, CORS).
     throw new Error('Could not reach the server. Is the backend running?');
   }
@@ -92,4 +97,107 @@ export interface GenerateParams {
 
 export function generateQuery({ question, model, apiKey }: GenerateParams): Promise<GenerateResponse> {
   return postJSON<GenerateResponse>('/generate', { question, model, apiKey });
+}
+
+// One message from POST /generate/stream. The backend emits these as the
+// question moves through the pipeline, so the UI can show real progress.
+export type PipelineEvent =
+  | { type: 'cached' }
+  | { type: 'retrieval'; mode: string; tables: number; ms: number }
+  | { type: 'draft_started'; attempt: number }
+  | { type: 'draft'; attempt: number; model: string; provider: string; ms: number }
+  | {
+      type: 'check';
+      attempt: number;
+      name: 'json' | 'parse' | 'read_only' | 'bind';
+      ok: boolean;
+      error: string | null;
+    }
+  | { type: 'repair'; attempt: number; error: string }
+  | { type: 'result'; output: GenerateResponse }
+  | { type: 'error'; status: number; detail: string };
+
+// Split a text/event-stream buffer into complete messages, returning the
+// unfinished tail so the caller can prepend it to the next chunk.
+export function parseSSE(buffer: string): { events: PipelineEvent[]; rest: string } {
+  const blocks = buffer.split(/\r?\n\r?\n/);
+  const rest = blocks.pop() ?? '';
+  const events: PipelineEvent[] = [];
+  for (const block of blocks) {
+    let type = '';
+    const data: string[] = [];
+    for (const line of block.split(/\r?\n/)) {
+      if (line.startsWith('event:')) {
+        type = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        data.push(line.slice(5).trim());
+      }
+    }
+    if (!type || data.length === 0) {
+      continue;
+    }
+    try {
+      events.push({ ...JSON.parse(data.join('\n')), type } as PipelineEvent);
+    } catch {
+      // A malformed message is skipped; the final result or error still decides.
+    }
+  }
+  return { events, rest };
+}
+
+// Generate SQL while reporting each pipeline stage through onEvent. Resolves
+// with the validated result, or rejects with the server's reason.
+export async function streamGenerate(
+  { question, model, apiKey }: GenerateParams,
+  onEvent: (event: PipelineEvent) => void,
+  signal?: AbortSignal
+): Promise<GenerateResponse> {
+  const response = await request('/generate/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify({ question, model, apiKey }),
+    signal,
+  });
+  if (!response.body) {
+    throw new Error('The server sent an empty response.');
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let result: GenerateResponse | null = null;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const parsed = parseSSE(done ? `${buffer}\n\n` : buffer);
+    buffer = parsed.rest;
+    for (const event of parsed.events) {
+      onEvent(event);
+      if (event.type === 'result') {
+        result = event.output;
+      } else if (event.type === 'error') {
+        throw new Error(event.detail);
+      }
+    }
+    if (done) {
+      break;
+    }
+  }
+
+  if (!result) {
+    throw new Error('The server closed the connection before answering.');
+  }
+  return result;
+}
+
+// The API runs on a free tier that sleeps when idle. Calling this on page load
+// starts the wake-up while the visitor is still reading or typing.
+export async function pingHealth(signal?: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_URL}/health`, { signal });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }

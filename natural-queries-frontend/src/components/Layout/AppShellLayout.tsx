@@ -1,29 +1,24 @@
-import { AppShell } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { Outlet } from 'react-router-dom';
+import { useApiStatus } from '@/hooks/useApiStatus';
 import { Header } from './Header';
-import { Navbar } from './Navbar';
+import classes from './Layout.module.css';
 
 export function AppShellLayout() {
-  const [opened, { toggle, close }] = useDisclosure();
+  // Pinging here wakes the sleeping API as soon as any page opens.
+  const apiStatus = useApiStatus();
 
   return (
-    <AppShell
-      header={{ height: 60 }}
-      navbar={{
-        width: 240,
-        breakpoint: 'sm',
-        // The navbar is only a mobile menu. On desktop the nav lives in the header,
-        // so it is collapsed there.
-        collapsed: { mobile: !opened, desktop: true },
-      }}
-      padding="md"
-    >
-      <Header opened={opened} toggle={toggle} />
-      <Navbar onNavigate={close} />
-      <AppShell.Main>
-        <Outlet />
-      </AppShell.Main>
-    </AppShell>
+    <div className={classes.shell}>
+      <Header apiStatus={apiStatus} />
+      <main className={classes.main}>
+        <Outlet context={apiStatus} />
+      </main>
+      <footer className={classes.footer}>
+        <span>
+          Data: Alberta Water Well Information Database, published by the Government of Alberta.
+        </span>
+        <a href="https://github.com/parsaj-dev/natural-queries">Source on GitHub</a>
+      </footer>
+    </div>
   );
 }
