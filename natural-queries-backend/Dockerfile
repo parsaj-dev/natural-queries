@@ -25,6 +25,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
 RUN uv sync --frozen --no-dev
 
+# The embedding model for vector retrieval, baked in so a cold start downloads
+# nothing (about 130 MB). Only loaded if a request asks for vector or hybrid.
+RUN .venv/bin/python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/models')"
+
 
 FROM python:3.12-slim AS runtime
 
@@ -34,7 +38,8 @@ RUN useradd --create-home --uid 10001 app
 WORKDIR /app
 COPY --from=builder --chown=app:app /app /app
 
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 \
+    EMBEDDING_CACHE_DIR=/app/models HF_HUB_OFFLINE=1
 
 USER app
 EXPOSE 8000

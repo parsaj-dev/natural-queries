@@ -16,6 +16,8 @@ dependencies = [
     "opentelemetry-instrumentation-fastapi>=0.67b1",
     "opentelemetry-instrumentation-httpx>=0.67b1",
     "redis>=5",
+    "fastembed>=0.7",
+    "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]

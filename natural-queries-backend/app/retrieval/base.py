@@ -10,4 +10,6 @@ from typing import Protocol
 
 
 class Retriever(Protocol):
+    mode: str
+
     def select(self, question: str) -> list[str] | None: ...

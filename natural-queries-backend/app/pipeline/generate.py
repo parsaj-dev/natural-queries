@@ -17,7 +17,7 @@ from app.pipeline.prompts import build_system_prompt, repair_prompt
 from app.pipeline.validate import validate_sql
 from app.providers import Message
 from app.providers import generate as provider_generate
-from app.retrieval import KeywordRetriever, Retriever, WholeSchemaRetriever
+from app.retrieval import Retriever, WholeSchemaRetriever
 from app.schema import get_schema, render_schema
 from app.tracing import tracer
 
@@ -72,10 +72,11 @@ def _lenient_explanation(data: dict) -> Explanation:
 _RESULT_CACHE: LRUCache[GenerationOutput] = LRUCache(256)
 
 
-def _cache_key(question: str, model: str | None) -> str:
+def _cache_key(question: str, model: str | None, mode: str = "whole") -> str:
     # Normalize whitespace and case so trivially different phrasings of the same
-    # question share a cache entry.
-    return f"{model or 'default'}\n{' '.join(question.split()).lower()}"
+    # question share a cache entry. The retrieval mode is part of the key: a
+    # different schema in the prompt can give different SQL.
+    return f"{model or 'default'}\n{mode}\n{' '.join(question.split()).lower()}"
 
 
 def _elapsed_ms(started: float) -> float:
@@ -93,7 +94,8 @@ async def generate_sql_events(
     retriever: Retriever | None = None,
 ) -> AsyncIterator[dict[str, object]]:
     started = perf_counter()
-    key = _cache_key(question, model)
+    retriever = retriever or WholeSchemaRetriever()
+    key = _cache_key(question, model, getattr(retriever, "mode", "whole"))
     if use_cache:
         cached = _RESULT_CACHE.get(key)
         CACHE_LOOKUPS.labels("hit" if cached is not None else "miss").inc()
@@ -105,7 +107,6 @@ async def generate_sql_events(
 
     retrieval_started = perf_counter()
     with tracer.start_as_current_span("pipeline.retrieval"):
-        retriever = retriever or WholeSchemaRetriever()
         selected = retriever.select(question)
         schema_text = render_schema(selected)
         system = build_system_prompt(schema_text)
@@ -113,7 +114,7 @@ async def generate_sql_events(
     timings = {"retrieval": _elapsed_ms(retrieval_started), "llm": 0.0, "validate": 0.0}
     yield {
         "type": "retrieval",
-        "mode": "keyword" if isinstance(retriever, KeywordRetriever) else "whole",
+        "mode": getattr(retriever, "mode", "whole"),
         "tables": table_count,
         "ms": timings["retrieval"],
     }
