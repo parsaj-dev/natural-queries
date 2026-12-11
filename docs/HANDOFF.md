@@ -1,114 +1,104 @@
 # Handoff
 
 ## Card
-- Next: rebuild the Learn page (`/learn`) to match Ask, then run the Playwright specs, then the two display fixes (format one-line SQL, round floats).
+- Next: refresh the README, its screenshots and the parsaj.dev case study numbers (plan section 3), then the small display edges below.
 - Needs him: a fresh Groq key in keyvault (the stored one is expired), a free Upstash Redis for the queue, and a yes or no on deleting the Azure leftovers.
-- Claims: merged #7 · merged #8
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. In order: (1) rebuild the Learn page (natural-queries-frontend/src/pages/StoryMode.page.tsx) in the Ask page's style: no toasts, no Tabs/Stepper/Accordion, inline hint and grading feedback, keep the lesson API and src/db/grade.ts, fix "Pick for me" which does nothing above Beginner; (2) run the Playwright specs with the Nix Chrome (executablePath gated on PLAYWRIGHT_CHROME_PATH, never `playwright install`) and fix what breaks; (3) format one-line SQL before showing it and round float cells; (4) re-run the eval if the prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
+- Claims: merged #10 · merged #11 · deploy passed f80e695 · live site checked end to end
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. Plan section 1 and 2 are done and live. In order: (1) refresh both READMEs and their screenshots to the current app (Ask, Learn, schema browser; "Story mode" wording is stale) and update the parsaj.dev case study numbers listed in the handoff; (2) display edges: thousands separators for integer result cells that are counts, a float tolerance in src/db/grade.ts like the eval's 0.005; (3) keep-warm ping for the API only if it stays at $0; (4) the story queue only if he has added an Upstash Redis. Re-run the eval only if the /generate prompt changes. Same bar: a real app, no AI slop, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` before any frontend PR. Merge your own PRs once checks pass, send screenshots with cx share. Wrap at 200k context with a handoff.
 
-Written 2026-12-10, end of the second v2 session. The plan is `docs/PLAN.md`;
+Written 2026-12-10, end of the third v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
-
-## What the next session is for
-
-Building. Plan section 1: the Learn page and the schema browser/mobile check.
-Then the rough edges below.
 
 ## State
 
-- `main` is at the merge of PR #8. Tree clean, no open PRs. Live at
-  naturalqueries.parsaj.dev (GitHub Pages) with the API on Render free.
+- `main` is at the merge of PR #11 (`f80e695`). Tree clean, no open PRs. Live
+  at naturalqueries.parsaj.dev (GitHub Pages) with the API on Render free.
   Running cost is still $0.
-- Done this session: the accuracy eval (plan section 2 is now fully ticked),
-  four prompt rules and corrected schema notes that came out of it, the
-  measured-accuracy section on the About page, the row count correction.
-- Gate as run on 2026-12-10: backend `uv run --group etl pytest -q` 219 passed,
-  `ruff check app tests evals` clean. Frontend 33 unit tests passed, `yarn lint`
-  and `yarn build` clean. `yarn prettier` reports 27 files; it is not in CI and
-  was already like that.
+- Plan sections 1 (the app) and 2 (the API) are fully ticked. Section 3 is what
+  is left.
+- Gate as run on 2026-12-10: backend `uv run --group etl pytest -q` 221 passed,
+  `ruff check app tests evals` clean. Frontend typecheck and `yarn lint` clean,
+  52 unit tests, `yarn build` clean, 4 Playwright specs passed locally.
+- Live check on 2026-12-10 after the deploy, driven with Playwright against the
+  real site and API: a lesson was written (drilling, grouping), its reference
+  query graded as correct in the browser, the schema browser opened with 17
+  tables, and an example question on Ask returned rows.
 
-## Already built, do not rebuild
+## Done this session
 
-- **The eval** lives in `natural-queries-backend/evals/`. Read its `README.md`.
-  `questions.toml` (70 questions, 20 marked `split = "holdout"`), `run.py`
-  (asks `POST /generate`, runs both queries on the Parquet, compares),
-  `compare.py` (the matching rules, pinned by `tests/test_eval_compare.py`),
-  `report.py` (writes `evals/RESULTS.md` and
-  `natural-queries-frontend/src/data/eval.json`, which the About page renders).
-- Numbers on 2026-12-10: live API 69/70 (58/70 before the prompt rules), 20/20
-  on the holdout. Gemini 3.1 Flash Lite alone 70/70. The one live miss is
-  `sodium-by-lab` (gpt-oss matched `'AE'` exactly and missed six rows spelled
-  `'ae'`).
-- **Never tune the prompt against holdout questions.** If a holdout question
-  fails, fix the general cause or leave it failing. Dev failures are fair game.
-- To re-run after a prompt or model change: deploy, then
+- **Learn page rebuilt** (`src/pages/Learn.page.tsx`, `Learn.module.css`,
+  `src/lib/lessons.ts`, `src/lib/lessonStore.ts`). Plain form with checkboxes
+  and radios, inline hint, verdict and run errors, a task outline on the query
+  log's track, the lesson in progress kept in localStorage (`nq.lesson.v1`).
+  "Pick for me" works at every level. No toasts are left anywhere and
+  `@mantine/notifications` is removed.
+- **Grading** (`src/db/grade.ts`): columns are lined up by name when every
+  reference column is present, so extra columns and a different order pass.
+  Otherwise it compares by position as before.
+- **SQL formatting** (`src/lib/formatSql.ts`): one-line SQL is laid out over
+  several lines, whitespace only. SQL that already has line breaks is left as
+  is. **Float cells** show four decimals; the CSV export keeps every digit.
+- **Schema browser rebuilt** (`src/components/SchemaViewer/`). It reads
+  `src/data/schema.json`, which is generated from the API's schema with
+  `uv run python -m app.schema.export` (run from the backend; it also reads row
+  counts from `natural-queries-frontend/public/data/*.parquet`).
+  `tests/test_schema_export.py` fails if the committed JSON drifts. The Mermaid
+  diagram, `mermaid` and `react-zoom-pan-pinch` are gone.
+- **Lesson prompts** (`app/story/prompts.py`): every LIMIT needs an ORDER BY
+  that fixes the rows, and depths are in feet. Not verified that Render has
+  redeployed the API with this; the live lesson seen after the merge had an
+  ORDER BY but no unique tiebreak.
+- **Playwright** runs with `PLAYWRIGHT_CHROME_PATH=/home/user/.nix-profile/bin/google-chrome-stable corepack yarn playwright test`,
+  outside the Bash sandbox. Frontend CI now also runs the production build.
+
+## Mistakes worth not repeating
+
+- Removing a dependency broke `vite.config.ts` (`manualChunks` named it), and
+  the deploy on main failed after PR #10 until PR #11 fixed it. The site stayed
+  on the old build meanwhile. CI builds now, but run `yarn build` locally after
+  any dependency change.
+- `git rm` stages the deletion at once, so the next `git commit` takes it even
+  if you staged other paths for an unrelated commit. Two commits on main carry
+  deletions that belong to their neighbour. Commit with explicit paths
+  (`git commit -- <paths>`) when a deletion is staged.
+- GitHub Pages caches `index.html` for 10 minutes. A live check straight after
+  a deploy can see the old build; confirm with
+  `curl -s https://naturalqueries.parsaj.dev/ | grep -o 'assets/index-[^"]*'`.
+- Screenshots: write a temporary spec in `e2e/` (mock `**/health`,
+  `**/providers` and the API routes), run it with the command above, delete it.
+
+## Still true from earlier sessions
+
+- **The eval** lives in `natural-queries-backend/evals/` (read its README).
+  Live API 69/70, holdout 20/20 on 2026-12-10. Never tune the prompt against
+  holdout questions. Re-run after any `/generate` prompt or model change:
+  deploy, then
   `uv run python -m evals.run --api https://natural-queries-api.onrender.com --out evals/results/live.json`
-  and `uv run python -m evals.report`, commit both outputs.
-
-## Things this session learned that the repo does not say elsewhere
-
-- **The Groq key in keyvault (`groq`) is expired** (Groq answers
-  `expired_api_key`), and the stored value is the key pasted twice. The live
-  API has its own working key in Render. For local work use the Gemini key:
-  start the API with only `GOOGLE_API_KEY` set and pass
-  `--model gemini-3.1-flash-lite` to the eval. `scripts/dev-api.sh` still
-  exports the dead Groq key, which only costs a failed call per request.
-- **Groq's free tier is small.** The prompt is about 3,200 tokens, so
-  gpt-oss-120b runs out within a couple of dozen questions and the API falls
-  back to Gemini. The live eval was answered 25 by gpt-oss, 45 by Gemini. The
-  About page says so. A pure gpt-oss number is not obtainable on the free tier
-  in one sitting.
-- **The data is in feet and inches, not metres.** Calgary wells have a median
-  elevation of 3,430. The schema notes and prompt now say feet.
-- **Row count is 9,878,058**, not 8.8 million. Fixed on Ask, About and the
-  README.
-- The result cache stores a fallback model's answer under the requested
-  model's key, so a repeat question reports `cached` with the fallback's SQL.
-  Harmless, but it means the eval cannot be repeated against one live process
-  to get fresh answers. A deploy clears it.
-- **Playwright on this machine (NixOS):** the downloaded Chromium cannot run.
-  Use `/home/user/.nix-profile/bin/google-chrome-stable` through
-  `launchOptions.executablePath` (with `--no-sandbox`), set only when an env
-  var such as `PLAYWRIGHT_CHROME_PATH` is present so CI is unaffected. Chrome
-  must be started outside the Bash sandbox. The Playwright MCP server works for
-  screenshots without any of this.
-- **Node** is not on PATH. `ls -d /nix/store/*-nodejs-24*/bin` and prepend one
-  that holds a real `node` (this session used
-  `/nix/store/b71pp6v8i9v6cjv6d3qnhbsb29p73bcz-nodejs-24.22.3/bin`), then
-  `corepack yarn ...`.
-
-## Notes for the Learn page rebuild
-
-Read while planning it, not yet acted on:
-
-- `src/pages/StoryMode.page.tsx` is 813 lines of Mantine Tabs, Stepper,
-  Accordion, Timeline, Alert and toasts. The Ask page (`Ask.page.tsx`,
-  `Ask.module.css`) is the model to follow: plain sections, the query log
-  strip, inline errors, `SqlEditor`, `ResultsPanel`.
-- The hint, the grading verdict, run errors and "API unreachable" are all
-  toasts today. They belong inline next to the editor.
-- `getRandomSelection` in `src/API/StoryModeAPI.ts` returns empty lists for
-  Intermediate and Advanced, so "Pick for me" silently does nothing there. The
-  unused `schemaElements` and `sqlSkills` exports in that file are dead.
-- `src/db/grade.ts` insists on the same column count as the solution. The
-  eval's rule (extra columns allowed) is kinder; consider matching it.
-- `e2e/story.spec.ts` depends on the button names "Pick for me", "Write the
-  lesson", "Execute Query", the placeholder "Write your SQL query here" and the
-  text "Correct!". Update the spec with the page.
-- Lesson prompts in `natural-queries-backend/app/story/prompts.py` have not
-  been checked for the metres claim or the new prompt rules.
+  and `uv run python -m evals.report`, commit both outputs. This session did
+  not touch the `/generate` prompt, so the numbers stand.
+- **The Groq key in keyvault (`groq`) is expired.** The live API has its own
+  working key in Render. For local work start the API with only
+  `GOOGLE_API_KEY` set.
+- **Node** is not on PATH: prepend
+  `/nix/store/b71pp6v8i9v6cjv6d3qnhbsb29p73bcz-nodejs-24.22.3/bin` (or another
+  from `ls -d /nix/store/*-nodejs-24*/bin`), then `corepack yarn ...`.
+- The data is in feet and inches. Row count is 9,878,058 across 17 tables.
 
 ## Known rough edges
 
-- Playwright specs have still never been run (see above for how).
-- Models often return SQL on one line; format it before showing it.
-- Float cells show full precision (213.91212121212124); round for display.
-- Schema browser not restyled; mobile layout not checked at 390px.
+- Both READMEs still say "Story mode" and "Playground" in places, and their
+  screenshots predate the v2 interface.
+- Integer cells have no thousands separators (175498). Fine for ids, harder to
+  read for counts.
+- Grading compares floats exactly (`EXCEPT ALL`). Two correct queries that
+  average in a different order could differ in the last digits. The eval allows
+  0.005.
+- `yarn prettier` reports files; it is not in CI and was already like that.
 - The parsaj.dev case study
   (`/home/user/Programming/trout-sites/parsaj-dev/src/content/work/natural-queries.mdx`)
   quotes numbers that changed: rows 8.8 million to 9.9 million, backend tests
-  131 to 219, and it can now quote the accuracy (69 of 70 on 2026-12-10). Not
-  edited from here.
+  131 to 221, frontend 52 unit tests and 4 browser tests, and it can quote the
+  accuracy (69 of 70 on 2026-12-10). Not edited from here.
 
 ## Open decisions for Parsa
 
