@@ -34,7 +34,7 @@ jobs:
         run: uv python install 3.12
 
       - name: Lint
-        run: uv run ruff check app tests
+        run: uv run ruff check app tests evals
 
       # The etl group is needed because tests/test_etl.py imports the ETL code.
       # All tests run offline (providers are mocked), so no API keys are required.

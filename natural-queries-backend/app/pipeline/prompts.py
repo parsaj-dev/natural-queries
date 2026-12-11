@@ -18,6 +18,19 @@ Rules:
 - Join through the foreign keys shown in the schema.
 - Add a sensible LIMIT (for example 100) when a question could return many rows
   and does not aggregate.
+- Return the shape the question asks for. "Which one", "the most common" or "the
+  highest" is one row (LIMIT 1). "The top five" is exactly five rows.
+- Aggregates such as avg() and count(column) already skip NULLs. Do not add an
+  IS NOT NULL filter on a measured column unless the question asks to leave
+  those rows out, because the filter also changes every other count in the
+  query.
+- In DuckDB "/" always returns a decimal, even between integers. Use "//" for
+  integer division, for example (year(d) // 10) * 10 for a decade.
+- Names, cities and other free text are mostly stored in upper case. Compare
+  them case-insensitively, for example upper(City) = 'LEDUC'. Category columns
+  such as Drilling_Method, Well_Use and Material use the spelling shown in the
+  schema notes.
+- Depths, water levels and elevations are in feet.
 - If a measured element is involved, filter Analysis_Items.Element_Symbol (for
   example 'FE' for iron) rather than guessing column names.
 

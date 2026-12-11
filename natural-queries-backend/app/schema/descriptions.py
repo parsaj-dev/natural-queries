@@ -109,9 +109,17 @@ COLUMN_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "GOA_Well_Tag_Number": "Government of Alberta well tag number.",
         "Latitude": "Decimal degrees (positive, Alberta is ~49 to 60 N).",
         "Longitude": "Decimal degrees (negative in Alberta, ~ -110 to -120).",
-        "Elevation": "Ground elevation in metres.",
+        "Elevation": "Ground elevation in feet.",
         "LSD": "Legal subdivision, part of the Alberta township survey location.",
-        "Meridian": "Survey meridian (W of the 4th, 5th, 6th).",
+        "Meridian": "Survey meridian the well lies west of: '4', '5' or '6'.",
+    },
+    "Well_Owners": {
+        "Owner_Name": "Stored in upper case.",
+        "City": "Stored in upper case, e.g. 'RED DEER'.",
+    },
+    "Drilling_Companies": {
+        "Company_Name": "Mostly upper case, e.g. 'AARON DRILLING INC.'. Match it with upper().",
+        "City": "Stored in upper case, e.g. 'LEDUC'.",
     },
     "Well_Reports": {
         "Well_Report_ID": "Primary key. Referenced by the detail tables (Lithologies, Screens).",
@@ -119,8 +127,8 @@ COLUMN_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "Drilling_Method": "How the well was drilled, e.g. 'Rotary', 'Cable Tool', 'Auger'.",
         "Type_of_Work": "What the report covers, e.g. 'New Well', 'Deepening', 'Reconditioning'.",
         "Well_Use": "Intended use, e.g. 'Domestic', 'Stock', 'Irrigation', 'Observation'.",
-        "Total_Depth_Drilled": "Depth drilled, in metres.",
-        "Finished_Well_Depth": "Final completed well depth, in metres.",
+        "Total_Depth_Drilled": "Depth drilled, in feet.",
+        "Finished_Well_Depth": "Final completed well depth, in feet.",
         "Drilling_Start_Date": "When drilling began.",
         "Drilling_End_Date": "When drilling finished.",
         "Artesian_Flow_Flag": "True if the well flowed under natural artesian pressure.",
@@ -129,6 +137,7 @@ COLUMN_DESCRIPTIONS: dict[str, dict[str, str]] = {
         "Chemical_Analysis_ID": "Primary key. Referenced by Analysis_Items.",
         "Well_ID": "The sampled well (FK to Wells).",
         "Sample_Date": "When the water sample was collected.",
+        "Laboratory": "Short laboratory code, e.g. 'UA'.",
         "Aquifer": "Name/label of the aquifer sampled, when recorded.",
     },
     "Analysis_Items": {
@@ -144,22 +153,23 @@ COLUMN_DESCRIPTIONS: dict[str, dict[str, str]] = {
     },
     "Lithologies": {
         "Well_Report_ID": "The report this layer was logged in (FK to Well_Reports).",
-        "Depth": "Depth to the bottom of the layer, in metres.",
+        "Depth": "Depth to the bottom of the layer, in feet.",
         "Material": "Logged material, e.g. 'Sand', 'Clay', 'Gravel', 'Shale'.",
         "Water_Bearing": "True if the layer produced water.",
     },
     "Pump_Tests": {
-        "Static_Water_Level": "Resting water level before pumping, in metres.",
+        "Static_Water_Level": "Resting water level before pumping, in feet.",
         "Water_Removal_Rate": "Pumping rate during the test.",
     },
     "Pump_Test_Items": {
         "Minutes": "Elapsed minutes into the test for this reading.",
-        "Pumping_Depth": "Water depth while pumping at this time, in metres.",
-        "Recovery_Depth": "Water depth during recovery at this time, in metres.",
+        "Pumping_Depth": "Water depth while pumping at this time, in feet.",
+        "Recovery_Depth": "Water depth during recovery at this time, in feet.",
     },
     "Drillers": {
         "User_ID": "GUID account identifier (not the join key; use Driller_ID for joins).",
         "Driller_ID": "Primary key used by Well_Reports and Driller_Drilling_Company.",
+        "Last_Name": "Stored in upper case, as is First_Name.",
     },
 }
 
@@ -192,11 +202,11 @@ EXAMPLES: list[dict[str, str]] = [
     {
         "question": "What is the average finished well depth by well use?",
         "sql": (
-            "SELECT Well_Use, avg(Finished_Well_Depth) AS avg_depth_m, count(*) AS n\n"
+            "SELECT Well_Use, avg(Finished_Well_Depth) AS avg_depth_ft\n"
             "FROM Well_Reports\n"
-            "WHERE Finished_Well_Depth IS NOT NULL AND Well_Use IS NOT NULL\n"
+            "WHERE Well_Use IS NOT NULL\n"
             "GROUP BY Well_Use\n"
-            "ORDER BY avg_depth_m DESC;"
+            "ORDER BY avg_depth_ft DESC;"
         ),
     },
     {
