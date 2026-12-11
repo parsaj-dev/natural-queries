@@ -118,6 +118,9 @@ def test_get_retriever_builds_every_mode():
     get_retriever.__globals__["get_schema_index"].cache_clear()
     for mode in ("whole", "keyword", "vector", "hybrid"):
         assert get_retriever(mode).mode == mode
+    # The dev-split choices from evals/retrieval.py.
+    assert get_retriever("vector").top_k == 5
+    assert get_retriever("hybrid").top_k == 3
 
 
 def test_cache_key_separates_retrieval_modes():

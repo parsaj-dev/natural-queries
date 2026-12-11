@@ -60,8 +60,9 @@ class Settings(BaseSettings):
     retrieval_mode: str = "whole"
 
     # Tables the vector and hybrid retrievers keep before adding foreign-key
-    # neighbours. Chosen on the eval's dev split only.
-    retrieval_top_k: int = 3
+    # neighbours. Chosen on the eval's dev split only (evals/retrieval.py).
+    vector_top_k: int = 5
+    hybrid_top_k: int = 3
 
     # Postgres with pgvector for the schema embeddings. Empty keeps them in memory.
     database_url: str = ""
