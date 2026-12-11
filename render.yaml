@@ -27,3 +27,10 @@ services:
         sync: false
       - key: GOOGLE_API_KEY
         sync: false
+      # Story job queue: a free Redis (Upstash, rediss:// URL) set in the
+      # dashboard. The free plan has no worker service, so the worker loop runs
+      # inside this web process.
+      - key: REDIS_URL
+        sync: false
+      - key: STORY_WORKER_EMBEDDED
+        value: "true"

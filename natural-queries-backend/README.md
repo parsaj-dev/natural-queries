@@ -108,9 +108,26 @@ Invalid requests return a regular HTTP `422` before streaming starts.
 Lesson generation can take a minute or more (several LLM calls plus a repair
 loop), so it can also run off the request path. `POST /story` is unchanged and
 stays synchronous; the queue is an additional path that needs Redis
-(`REDIS_URL`) and a worker process. With `REDIS_URL` empty the job endpoints
-answer `503 {"detail": "job queue is not configured"}`. The live deployment has
-no Redis, so the queue is not live there; the Learn page calls `/story` directly.
+(`REDIS_URL`) and a worker. With `REDIS_URL` empty the job endpoints answer
+`503 {"detail": "job queue is not configured"}` and the Learn page falls back to
+`/story`.
+
+**In the live app.** The Learn page queues every lesson written with a server
+key and polls the job. Bring-your-own-key lessons still call `/story`, because
+a user's key must never be stored in Redis. The live API has one free web
+service and no worker service, so the worker loop runs inside the API process
+(`STORY_WORKER_EMBEDDED=true`) against a free Upstash Redis. `/health` reports
+which form is running as `story_queue`: `off`, `embedded` or `external`.
+
+Two things follow from the free tiers, and both are deliberate:
+
+- The free Redis counts commands per month, so the embedded loop blocks on the
+  stream for `STORY_WORKER_IDLE_BLOCK_SECONDS` (30) when idle, wakes early only
+  when a retry is due, and refreshes the queue gauges only after it did work.
+  An idle loop costs four commands per wake-up.
+- The free web service is stopped when idle and on every deploy. A lesson cut
+  off that way stays unacked in the stream's pending list and is claimed again
+  after the visibility timeout, the same recovery as a killed worker.
 
 | Endpoint | Purpose |
 |----------|---------|
@@ -124,7 +141,9 @@ the story cache key, so the same lesson requested twice within
 `STORY_JOB_TTL_SECONDS` returns the same job. Once that job is `dead`, asking
 again starts a new one.
 
-Run the worker with `python -m app.queue.worker`. It serves Prometheus metrics
+Run the worker as its own process with `python -m app.queue.worker` (the
+Compose stack and the Helm chart do), or inside the API with
+`STORY_WORKER_EMBEDDED=true`. It serves Prometheus metrics
 (and acts as its own health check) on `WORKER_METRICS_PORT` (default 9100) and
 shuts down cleanly on SIGTERM.
 

@@ -1,10 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PROVIDERS, STORY } from './fixtures';
+
+// The Learn page queues a lesson and polls the job (see src/API/StoryModeAPI.ts).
+async function mockLessonJob(page: Page, lesson: unknown) {
+  await page.route('**/story/jobs', (route) =>
+    route.fulfill({ status: 202, json: { job_id: 'j1', status: 'queued' } })
+  );
+  await page.route('**/story/jobs/j1', (route) =>
+    route.fulfill({
+      json: { job_id: 'j1', status: 'succeeded', attempts: 0, error: null, result: lesson },
+    })
+  );
+}
 
 test('Learn page writes a lesson and grades answers inline', async ({ page }) => {
   await page.route('**/health', (route) => route.fulfill({ json: { status: 'ok' } }));
   await page.route('**/providers', (route) => route.fulfill({ json: PROVIDERS }));
-  await page.route('**/story', (route) => route.fulfill({ json: STORY }));
+  await mockLessonJob(page, STORY);
 
   await page.goto('/learn');
 
@@ -59,7 +71,7 @@ test('floats are graded at two decimals, like the accuracy eval', async ({ page 
   };
   await page.route('**/health', (route) => route.fulfill({ json: { status: 'ok' } }));
   await page.route('**/providers', (route) => route.fulfill({ json: PROVIDERS }));
-  await page.route('**/story', (route) => route.fulfill({ json: lesson }));
+  await mockLessonJob(page, lesson);
 
   await page.goto('/learn');
   await page.getByRole('button', { name: 'Pick for me' }).click();

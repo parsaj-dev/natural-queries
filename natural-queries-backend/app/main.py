@@ -4,6 +4,8 @@ Wires up the app, middleware (request logging, rate limiting, CORS), and the
 routes: health, provider catalog, SQL generation, and Story mode.
 """
 
+import asyncio
+import contextlib
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -41,9 +43,28 @@ settings = get_settings()
 setup_logging(settings.log_level)
 
 
+def story_queue_mode() -> str:
+    """Where Story jobs are processed: "off", "embedded" (this process) or "external"."""
+    current = get_settings()
+    if not current.redis_url:
+        return "off"
+    return "embedded" if current.story_worker_embedded else "external"
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    worker_task: asyncio.Task | None = None
+    if story_queue_mode() == "embedded":
+        # Imported here so an API without the queue never loads the worker.
+        from app.queue.worker import run_embedded
+
+        worker_task = asyncio.create_task(run_embedded(), name="story-worker")
     yield
+    if worker_task is not None:
+        # A job cut off here stays unacked and is recovered after the visibility timeout.
+        worker_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await worker_task
     # Release the pooled HTTP connections to the providers on shutdown.
     await close_client()
     await close_redis()
@@ -81,7 +102,11 @@ setup_tracing(app)
 @app.get("/health")
 def health() -> dict[str, str]:
     """Liveness probe used by the frontend and deploy platform."""
-    return {"status": "ok", "environment": settings.environment}
+    return {
+        "status": "ok",
+        "environment": settings.environment,
+        "story_queue": story_queue_mode(),
+    }
 
 
 class ProvidersResponse(BaseModel):

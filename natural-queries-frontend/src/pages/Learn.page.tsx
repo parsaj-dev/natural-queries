@@ -9,6 +9,7 @@ import {
   type Difficulty,
   type MultiChapterStory,
   type Story,
+  type StoryProgress,
 } from '@/API/StoryModeAPI';
 import { ResultsColumn, ResultsPanel } from '@/components/Results/ResultsPanel';
 import SchemaViewer from '@/components/SchemaViewer/SchemaViewer';
@@ -56,6 +57,21 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 const toggle = (values: string[], value: string) =>
   values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
 const paragraphs = (text: string) => text.split(/\n+/).filter((part) => part.trim());
+
+// What the status line says while a lesson is being written. Before the queue
+// reports anything, the request is still on its way (or the API is waking up).
+const writingLabel = (progress: StoryProgress | null, apiReady: boolean) => {
+  if (!progress) {
+    return apiReady ? 'Writing the lesson' : 'Waking the API, then writing the lesson';
+  }
+  if (progress.state === 'queued') {
+    return 'In the queue';
+  }
+  if (progress.state === 'retrying' || progress.attempts > 0) {
+    return `Writing the lesson again, attempt ${progress.attempts + 1}`;
+  }
+  return 'Writing the lesson';
+};
 
 function Choices({
   legend,
@@ -116,6 +132,9 @@ export function LearnPage() {
 
   // Writing the lesson.
   const [isWriting, setIsWriting] = useState(false);
+  // Where the lesson job is in the queue; null until the API reports it.
+  const [progress, setProgress] = useState<StoryProgress | null>(null);
+  const abort = useRef<AbortController | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [writeError, setWriteError] = useState<string | null>(null);
   const request = useRef(0);
@@ -172,6 +191,7 @@ export function LearnPage() {
       });
     return () => {
       request.current += 1;
+      abort.current?.abort();
     };
   }, []);
 
@@ -205,8 +225,21 @@ export function LearnPage() {
     const id = ++request.current;
     setIsWriting(true);
     setWriteError(null);
+    setProgress(null);
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
     try {
-      const options = { model: model ?? undefined, apiKey: needsKey ? apiKey.trim() : undefined };
+      const options = {
+        model: model ?? undefined,
+        apiKey: needsKey ? apiKey.trim() : undefined,
+        signal: controller.signal,
+        onProgress: (next: StoryProgress) => {
+          if (request.current === id) {
+            setProgress(next);
+          }
+        },
+      };
       const written =
         length === 'single'
           ? await generateSingleStory(elements, skills, difficulty, options)
@@ -235,6 +268,7 @@ export function LearnPage() {
 
   const stopWriting = () => {
     request.current += 1;
+    abort.current?.abort();
     setIsWriting(false);
   };
 
@@ -395,7 +429,7 @@ export function LearnPage() {
             {isWriting ? (
               <p className={classes.status} role="status">
                 <span>
-                  {apiStatus === 'ready' ? 'Writing the lesson' : 'Waking the API, then writing the lesson'}
+                  {writingLabel(progress, apiStatus === 'ready')}
                   <span className={classes.seconds}> {seconds} s</span>
                 </span>
                 <span className={classes.statusDetail}>

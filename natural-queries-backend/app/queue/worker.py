@@ -292,9 +292,17 @@ async def refresh_gauges(r: aioredis.Redis) -> None:
 
 
 async def run_once(
-    r: aioredis.Redis, consumer: str, settings: Settings, block_ms: int = 1000
+    r: aioredis.Redis,
+    consumer: str,
+    settings: Settings,
+    block_ms: int = 1000,
+    gauges: bool = True,
 ) -> int:
-    """One loop iteration: move due retries, recover stalled work, read new work."""
+    """One loop iteration: move due retries, recover stalled work, read new work.
+
+    ``gauges=False`` refreshes the queue gauges only after work was handled, which
+    keeps an idle loop to a few Redis commands.
+    """
     await move_due(r)
     handled = 0
     for msg_id, fields in await claim_stalled(r, consumer, settings):
@@ -307,11 +315,60 @@ async def run_once(
         for msg_id, fields in messages:
             await process_message(r, consumer, msg_id, fields, settings)
             handled += 1
-    try:
-        await refresh_gauges(r)
-    except RedisError:
-        log.exception("could not refresh queue gauges")
+    if gauges or handled:
+        try:
+            await refresh_gauges(r)
+        except RedisError:
+            log.exception("could not refresh queue gauges")
     return handled
+
+
+async def idle_block_ms(r: aioredis.Redis, settings: Settings, now: float | None = None) -> int:
+    """How long the embedded loop may block: the idle setting, or less if a retry is due sooner."""
+    idle = max(settings.story_worker_idle_block_seconds, 1) * 1000
+    soonest = await r.zrange(keys.DELAYED, 0, 0, withscores=True)
+    if not soonest:
+        return idle
+    due_in = (soonest[0][1] - (time.time() if now is None else now)) * 1000
+    return int(min(idle, max(due_in, 50)))
+
+
+async def run_embedded(settings: Settings | None = None, r: aioredis.Redis | None = None) -> None:
+    """The worker loop as a task inside the API process. Runs until cancelled.
+
+    Same delivery guarantees as the separate worker: a job cut off by a shutdown
+    stays unacked in the pending list and is claimed after the visibility timeout,
+    by this process on its next start or by any other worker. The loop blocks on
+    the stream for a long time when idle, because every wake-up costs commands.
+    """
+    settings = settings or get_settings()
+    own = r is None
+    if r is None:
+        # Its own client: a blocking read must not hold the API's connection.
+        r = aioredis.from_url(settings.redis_url, decode_responses=True)
+    consumer = consumer_name()
+    backoff = 2.0
+    ready = False
+    log.info("embedded worker started", extra={"consumer": consumer})
+    try:
+        while True:
+            try:
+                if not ready:
+                    await ensure_group(r)
+                    ready = True
+                block = await idle_block_ms(r, settings)
+                await run_once(r, consumer, settings, block_ms=block, gauges=False)
+                backoff = 2.0
+            except RedisError:
+                # Redis unreachable: wait longer each time, up to a minute.
+                log.exception("redis error in embedded worker loop")
+                await asyncio.sleep(backoff)
+                backoff = min(backoff * 2, 60.0)
+    finally:
+        if own:
+            with contextlib.suppress(Exception):
+                await r.aclose()
+        log.info("embedded worker stopped")
 
 
 async def main() -> None:

@@ -74,6 +74,13 @@ class Settings(BaseSettings):
     story_job_visibility_timeout_seconds: int = 60
     # How long job records and idempotency keys live in Redis.
     story_job_ttl_seconds: int = 86400
+    # Run the worker loop inside the API process. For hosts with one free web
+    # service and no background workers; ``python -m app.queue.worker`` is the
+    # separate-process form.
+    story_worker_embedded: bool = False
+    # How long the embedded worker blocks on the stream when idle. Every wake-up
+    # costs a few Redis commands, and a free Redis counts commands per month.
+    story_worker_idle_block_seconds: int = 30
 
     # Logging verbosity for the app logger.
     log_level: str = "INFO"
