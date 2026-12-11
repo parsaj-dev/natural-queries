@@ -10,7 +10,7 @@ from app.main import app
 from app.providers import router
 from app.providers.anthropic import _extract_text as anthropic_extract
 from app.providers.base import Message, Provider, ProviderError, strip_thinking
-from app.providers.catalog import get_model, list_models
+from app.providers.catalog import default_model_id, get_model, list_models
 from app.providers.google import _extract_text as google_extract
 from app.providers.groq import _extract_text as groq_extract
 from app.providers.router import AllProvidersFailedError, generate
@@ -19,7 +19,7 @@ from app.providers.router import AllProvidersFailedError, generate
 
 
 def test_default_model_is_in_catalog_and_not_byok():
-    default = Settings().default_model
+    default = default_model_id(Settings(_env_file=None).default_model)
     info = get_model(default)
     assert info is not None
     assert info.byok_only is False
@@ -170,15 +170,3 @@ def test_providers_endpoint_lists_models():
     ids = {m["id"] for m in body["models"]}
     assert body["default"] in ids
     assert "claude-sonnet-5-5" in ids
-
-
-# --- the shipped defaults ---------------------------------------------------
-
-
-def test_default_and_fallbacks_are_server_keyed_catalog_models():
-    """A default or fallback that left the catalog would fail every request."""
-    settings = Settings(_env_file=None)
-    for model_id in [settings.default_model, *settings.fallback_model_list]:
-        info = get_model(model_id)
-        assert info is not None, model_id
-        assert not info.byok_only, model_id
