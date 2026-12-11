@@ -102,9 +102,14 @@ this file says where it stopped.
 Answers may arrive mid-session. Fold each in as its own commit and never invent
 one to close a line.
 
-- Azure: Terraform state storage (`nqtfstatedwjj93`) and Log Analytics exist
-  from the earlier deploy test. If the hard rule is exactly $0, confirm in the
-  Azure portal that nothing there bills, or say to destroy it.
+- ~~Azure leftovers~~ Resolved 2026-12-11: Parsa said delete if nothing
+  depends on them. Deleted `nq-rg` (Container App copy of the API, its
+  environment, Log Analytics, budget and cost-guard) and `nq-tfstate-rg`
+  (state storage `nqtfstatedwjj93`), and the repo variable
+  `TF_STATE_STORAGE_ACCOUNT` so the PR plan step skips instead of failing.
+  Kept: `azure-signup-rg` (Azure's own free-account record, not ours), the
+  OIDC app registration and the `AZURE_*` variables (free; they let the
+  workflow rebuild it). See `deploy/terraform/README.md`.
 
 ## Rules that hold
 
