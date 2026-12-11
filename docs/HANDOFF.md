@@ -1,73 +1,46 @@
 # Handoff
 
 ## Card
-- Next: Parsa's ask (plan section 0). The Tables map shipped; now the UI pass on Ask, Learn and How it works from the list below, then before and after shots (phone and laptop, both themes) with cx share. After that: the story queue once he adds Upstash, and the parsaj.dev numbers.
+- Next: section 0 is done (Tables #20, UI pass #22, shots sent). Next: the story queue once Parsa adds Upstash, the parsaj.dev numbers, and a look at the Learn lesson view (after a lesson is written), which no shot covers yet.
 - Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
-- Claims: merged #17, #18, #19, #20 · deploys 48702860407, 48703596234 and 48705177670 passed · rebuild dispatch 48703499573 skipped on an unchanged source, as it should
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. First Parsa's UI ask (plan section 0): the UI pass on Ask, Learn and How it works from the handoff's list, keeping flows that work, light and dark, phone and laptop, no AI slop; fix UX that truly hurts and say why. Then send before and after shots (phone and laptop, both themes) with cx share; the before shots are described in the handoff. If he has added an Upstash Redis, then put the story queue in the live app at $0. Re-run the eval only if the /generate prompt changes. Same bar: a real app, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` and `yarn lint` before any frontend PR. Merge your own PRs once checks pass. Wrap at 200k context with a handoff.
+- Claims: merged #22 · gate passed (typecheck, lint, stylelint, 59 unit tests, build) · deploy of aa5e0dc started on main
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If Parsa has added an Upstash Redis, put the story queue in the live app at $0. Otherwise: shoot and polish the Learn lesson view (mock a lesson in the shots spec), then update the parsaj.dev case study numbers and mention the Tables map. Re-run the eval only if the /generate prompt changes. Same bar: a real app, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` and `yarn lint` (and `yarn stylelint` on its own) before any frontend PR. Merge your own PRs once checks pass. Wrap at 200k context with a handoff.
 
-Written 2026-12-10, end of the sixth v2 session. The plan is `docs/PLAN.md`;
+Written 2026-12-10, end of the seventh v2 session. The plan is `docs/PLAN.md`;
 this file says where it stopped.
 
 ## State
 
-- `main` is at the merge of this handoff PR, after #20. Live at
+- `main` is at the merge of this handoff PR, after #22. Live at
   naturalqueries.parsaj.dev with the API on Render free. Running cost is $0.
-- Live data: release `data-2026-12-10` (marked Latest), 9,931,790 rows,
-  0 orphans on all 13 keys, 84.7 MB.
-- Gate on 2026-12-10: frontend typecheck, lint (eslint and stylelint) clean,
-  59 unit tests, `yarn build` clean. Backend untouched this session (225).
-- No Upstash Redis yet (not in keyvault or the repo secrets). The first
-  scheduled rebuild fires Monday 2026-12-14, 09:17 UTC: check it.
+- Live data: release `data-2026-12-10` (marked Latest), 9,931,790 rows.
+- Gate on 2026-12-10: frontend typecheck, eslint, stylelint clean, 59 unit
+  tests, `yarn build` clean. Backend untouched (225).
+- No Upstash Redis yet. The first scheduled rebuild fires Monday 2026-12-14,
+  09:17 UTC: check it.
 
-## The UI pass: what the before shots showed
+## Done this session: the UI pass (#22)
 
-Before shots (2026-12-10, from main before #20) were taken with the spec
-below. What to fix, in order of what it costs a visitor:
-
-1. **Phone order on Ask hurts**: after asking, the query log and the history
-   come before the SQL and the rows, so the answer is a long scroll down. Put
-   the content first on narrow screens (CSS `order`), the log after.
-2. **Results table**: a 4-digit `decade` column stretches across half the
-   panel and is right-aligned far from its label. Size columns to content
-   (`width: auto`, max width), and consider a thin in-cell bar behind count
-   columns (the counts already know they are counts: `isCountColumn`).
-3. **SQL box** is a flat grey block. Give it a real code surface (line
-   numbers, a darker panel in both themes) and keep the token colours.
-4. **Header**: not sticky; the Tables panel is sticky at `top: 5rem` and
-   would sit better under a sticky header with a blurred backdrop.
-5. **Ask button** in dark mode is light blue with white text: low contrast.
-6. **Query log**: good idea, little weight. Timing bars scaled to the
-   slowest step, and entries that arrive in (motion that shows progress).
-7. **Learn** and **How it works**: consistent section rhythm with Tables
-   (eyebrow, headline, lede); the About "path of a question" boxes could use
-   the family colours. The Learn shot caught only the loader: wait for the
-   h1 (the spec now does).
-8. Tokens added in #20 to reuse: `--nq-line-strong`, `--nq-selected`,
-   `--nq-shadow`, and the family colours `--nq-core`, `--nq-people`,
-   `--nq-construction`, `--nq-samples` (light and dark in `global.css`).
-
-## Done this session
-
-- **Actions on Node 24** (#17): every workflow action moved to its current
-  major. `astral-sh/setup-uv` has no floating major tags since v8, so it is
-  pinned to `v10.4.2`; bump it by hand. `setup-node` v5+ would cache by the
-  `packageManager` field before Corepack is on, so `package-manager-cache:
-  false` is set. No "Node.js 20 is deprecated" warnings left.
-- **Digit grouping by origin** (#18): an integer column gets grouped digits
-  only if the SQL that ran shows it comes from `count()` or `sum()`
-  (`format.ts`, `aggregateAliases`).
-- **Latest release** (#19): each data release is created with `--latest`.
-- **Tables page** (#20): `src/pages/Tables.page.tsx`,
-  `src/components/SchemaMap/` (`layout.ts` holds hand-placed positions, the
-  families, the edges and port spreading; `SchemaMap.tsx` is the SVG;
-  `TableDetail.tsx` the panel with sample rows). Two implied links
-  (Analysis_Items.Element_Symbol to Elements, Driller_Drilling_Company.Driller_ID
-  to Drillers) are dashed and labelled "by value"; the schema does not declare
-  them. The lede counts 18 joins (declared edges); About's "13 foreign keys"
-  is the orphan check's count. Different things, both true.
-- parsaj.dev numbers to update before the cutover deploy: back-end tests 221 to
-  225, unit tests 56 to 59, and the case study could mention the Tables map.
+- **Ask**: on screens under 56em the SQL and rows come before the query log
+  once a question is answered (`data-asking` on `.workspace`, `.side` is
+  `display: contents` there). While asking, the log leads: it is the progress.
+- **ResultsPanel** is `width: fit-content` (min 30rem, max 100%), so it hugs
+  its columns. Columns take an optional `bar(row)` (0 to 1); Ask sets it for
+  count columns (`isCountColumn`) with more than one row.
+- **SqlEditor** has a line-number gutter and a dark surface in both themes:
+  tokens `--nq-code-panel`, `-gutter`, `-edge`, `-ink`, `-soft`, `-keyword`,
+  `-string`, `-number` in `global.css`. Learn's read-only `Sql` block uses the
+  same tokens, since it borrows the editor's token classes. Anything else
+  that renders those classes must sit on `--nq-code-panel`.
+- **QueryLog** sits in a panel; timing bars share the slowest step's scale.
+- **Header** is sticky with a blurred backdrop above 40em, static on phones.
+- **Dark filled buttons** take `--nq-paper` ink (`global.css`). Mantine's
+  theme `autoContrast` did not reach a Button without a color prop, and a
+  default-variant Button has no `data-variant` attribute, hence the selector.
+- **How it works**: eyebrow and headline at the Tables scale, a section rail
+  (`.section` grid, sticky h2) above 64em, facts four across, numbered steps
+  in the family colours (one column with a where label under 36em), bars
+  under the eval tallies. **Learn**: same head, picked rows marked.
 
 ## Mistakes worth not repeating
 
@@ -89,6 +62,10 @@ below. What to fix, in order of what it costs a visitor:
   Never commit them. Port 5173 is often held by another project's dev server,
   which the stock config would reuse. A 404 fallback mock needs
   `{ detail: 'Not Found' }`.
+- `yarn prettier --write <files>` does not format only those files: the
+  script already names `**/*.{ts,tsx}`, so it rewrote 31 files. The repo is
+  not prettier-formatted; never run it to tidy. Use `npx prettier --write
+  <file>` if ever needed, and check `git status` after.
 - `yarn lint` runs eslint then stylelint and stops at the first failure, so a
   local eslint error hides stylelint errors (#20 failed CI on rem precision
   that way). Run `corepack yarn stylelint` on its own too.

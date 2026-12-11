@@ -15,10 +15,14 @@ dark, phone and laptop. Fix UX that truly hurts and say why.
       map (families, joins, hover lights neighbours), a detail panel with
       columns, joins and 25 sample rows read by DuckDB in the browser, column
       search, `?t=` links, phone list with a bottom sheet. Plain SVG.
-- [ ] **UI pass on Ask, Learn and How it works** (see the handoff for the
-      list found in the before shots).
-- [ ] Before and after shots, phone and laptop, both themes, sent with
-      `cx share`.
+- [x] **UI pass on Ask, Learn and How it works** (2026-12-10, PR #22):
+      answer first on phones (the one UX fix), results that hug their
+      columns with count bars, a dark code surface with line numbers, the
+      query log in a panel with timing bars, sticky header, readable dark
+      buttons; Learn and How it works share the Tables head, About gets a
+      section rail and family-coloured steps.
+- [x] Before and after shots, phone and laptop, both themes, sent with
+      `cx share` (2026-12-10).
 
 ## 1. The app (frontend)
 
