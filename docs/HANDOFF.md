@@ -2,7 +2,7 @@
 
 ## Card
 - Next: section 0 is done (Tables #20, UI pass #22, shots sent). Next: the story queue once Parsa adds Upstash, the parsaj.dev numbers, and a look at the Learn lesson view (after a lesson is written), which no shot covers yet.
-- Needs him: a free Upstash Redis for the queue, a fresh Groq key in keyvault (still the August one), a yes or no on deleting the Azure leftovers.
+- Needs him: a yes or no on deleting the Azure leftovers.
 - Claims: merged #22 · gate passed (typecheck, lint, stylelint, 59 unit tests, build) · deploy of aa5e0dc started on main
 - Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md, then carry on without waiting for a go. If Parsa has added an Upstash Redis, put the story queue in the live app at $0. Otherwise: shoot and polish the Learn lesson view (mock a lesson in the shots spec), then update the parsaj.dev case study numbers and mention the Tables map. Re-run the eval only if the /generate prompt changes. Same bar: a real app, deployed to naturalqueries.parsaj.dev at $0. Run `yarn build` and `yarn lint` (and `yarn stylelint` on its own) before any frontend PR. Merge your own PRs once checks pass. Wrap at 200k context with a handoff.
 
@@ -16,7 +16,7 @@ this file says where it stopped.
 - Live data: release `data-2026-12-10` (marked Latest), 9,931,790 rows.
 - Gate on 2026-12-10: frontend typecheck, eslint, stylelint clean, 59 unit
   tests, `yarn build` clean. Backend untouched (225).
-- No Upstash Redis yet. The first scheduled rebuild fires Monday 2026-12-14,
+- Story queue is live since 2026-12-11 (#26): Upstash Redis in us-west-2, worker inside the API on Render (Oregon), `/health` says `story_queue: embedded`. See `docs/decisions/0001-story-queue-in-the-web-process.md`. The first scheduled rebuild fires Monday 2026-12-14,
   09:17 UTC: check it.
 
 ## Done this session: the UI pass (#22)
@@ -79,9 +79,7 @@ this file says where it stopped.
   `uv run python -m evals.run --api https://natural-queries-api.onrender.com --out evals/results/live.json`
   and `uv run python -m evals.report`, commit both outputs. This session did
   not touch the `/generate` prompt, so the numbers stand.
-- **The Groq key in keyvault (`groq`) is expired.** The live API has its own
-  working key in Render. For local work start the API with only
-  `GOOGLE_API_KEY` set.
+- **The Groq key in keyvault (`groq`) is fresh (2026-12-11)** and the same key is set in Render. (Replaces the note that it was expired.)
 - **Node** is not on PATH: prepend
   `/nix/store/b71pp6v8i9v6cjv6d3qnhbsb29p73bcz-nodejs-24.22.3/bin` (or another
   from `ls -d /nix/store/*-nodejs-24*/bin`), then `corepack yarn ...`.
@@ -104,9 +102,6 @@ this file says where it stopped.
 Answers may arrive mid-session. Fold each in as its own commit and never invent
 one to close a line.
 
-- A new Groq key in keyvault under `groq`.
-- Queue in the live app: needs a free Redis (an Upstash account). Until then
-  the site and the case study say the queue is not live.
 - Azure: Terraform state storage (`nqtfstatedwjj93`) and Log Analytics exist
   from the earlier deploy test. If the hard rule is exactly $0, confirm in the
   Azure portal that nothing there bills, or say to destroy it.
