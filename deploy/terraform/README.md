@@ -6,6 +6,12 @@ cost limit. State lives in an Azure Storage account.
 
 Files: `bootstrap/` (state storage, run once), `azure/` (the app).
 
+**Status (2026-12-11):** applied for real from GitHub Actions in December 2026,
+then torn down to keep the running cost at $0. The live API runs on Render.
+The OIDC app registration and the `AZURE_*` repository variables are kept, so
+running the one-time setup below again (state storage, then
+`TF_STATE_STORAGE_ACCOUNT`) brings it back.
+
 ## Cost limit
 
 `azure/budget.tf` sets a budget of `budget_amount` (default $1) on the resource
