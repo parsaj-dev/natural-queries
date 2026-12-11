@@ -84,6 +84,9 @@ Pages:
       downloads the province's zip, builds and verifies the Parquet against the
       last release, publishes `data-<date>` and redeploys. $0: public-repo
       Actions minutes, data in Releases.
+- [x] Data check (2026-12-11): `data-check.yml` runs an hour after each
+      rebuild and opens an issue if the rebuild, API, row count, Parquet or
+      freshness is off.
 - [x] Refresh the README, screenshots and the parsaj.dev case study numbers.
 - [x] Display edges: counts with grouped digits, floats graded at two decimals.
 - [x] **Retrieval comparison** (2026-12-11, #33 to #35; build 5 of the
