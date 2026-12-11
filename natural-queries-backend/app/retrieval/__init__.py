@@ -30,11 +30,11 @@ def get_retriever(mode: str = "whole") -> Retriever:
     if mode in ("vector", "hybrid"):
         from app.config import get_settings
 
-        top_k = get_settings().retrieval_top_k
+        settings = get_settings()
         index = get_schema_index()
         if mode == "vector":
-            return VectorRetriever(index, top_k=top_k)
-        return HybridRetriever(index, top_k=top_k)
+            return VectorRetriever(index, top_k=settings.vector_top_k)
+        return HybridRetriever(index, top_k=settings.hybrid_top_k)
     return WholeSchemaRetriever()
 
 
