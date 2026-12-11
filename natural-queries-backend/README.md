@@ -42,8 +42,9 @@ Settings load from the environment (or a local `.env`, which is gitignored) via
 | `GOOGLE_API_KEY` | Google AI Studio key (Gemini) | empty |
 | `GROQ_API_KEY` | Groq key | empty |
 | `ANTHROPIC_API_KEY` | Anthropic key (normally empty: Claude is BYO-key) | empty |
-| `DEFAULT_MODEL` | Catalog id used when a request names no model | `openai/gpt-oss-120b` |
-| `FALLBACK_MODELS` | Comma-separated catalog ids tried when the chosen model errors | see `.env.example` |
+| `DEFAULT_MODEL` | Override for the model used when a request names none. Ignored once the id is gone | empty: chosen by rule |
+| `FALLBACK_MODELS` | Override for the models tried when the chosen one errors | empty: built by rule |
+| `MODEL_REFRESH_HOURS` | How often the model list is rebuilt from the providers' live lists (`app/providers/discovery.py`). 0 keeps the built-in list | `24` |
 | `MAX_OUTPUT_TOKENS` | Cap on output tokens per generation | `2048` |
 | `CACHE_ENABLED` | Cache identical requests in memory | `true` |
 | `RATE_LIMIT_PER_MINUTE` | Per-IP requests/min for `/generate`, `/generate/stream`, `/story`, and `/story/jobs` (0 disables) | `30` |

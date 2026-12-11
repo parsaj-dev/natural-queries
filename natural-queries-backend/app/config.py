@@ -34,13 +34,18 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     anthropic_api_key: str = ""
 
-    # Model used when a request does not name one. Must be a non-BYO-key model in
-    # the catalog (app/providers/catalog.py) so it works with the server's keys.
-    default_model: str = "openai/gpt-oss-120b"
+    # Model used when a request does not name one. Empty (the default) lets the
+    # catalog choose by rule; a value is used only while it names a server-keyed
+    # model the catalog still has (app/providers/catalog.py).
+    default_model: str = ""
 
     # Ordered fallbacks tried when the chosen model errors out. Comma-separated
-    # catalog ids. BYO-key-only models are skipped here (no server key to use).
-    fallback_models: str = "openai/gpt-oss-120b,gemini-3.1-flash-lite,gemini-3.5-flash-lite"
+    # catalog ids. Empty lets the catalog build the chain by rule.
+    fallback_models: str = ""
+
+    # Ask each provider for its live model list at startup and again after this
+    # many hours. 0 keeps the built-in list.
+    model_refresh_hours: float = 24.0
 
     # Cap on output tokens per generation, to bound cost and latency.
     max_output_tokens: int = 2048
