@@ -1,0 +1,81 @@
+name: Data check
+
+# An hour and a bit after each weekly rebuild (Mondays 09:17 UTC), check that
+# the rebuild succeeded and that what is live is sane: API healthy, row count
+# not zero or far below the last known size, every Parquet served at the
+# manifest's size, data fresh. The checks live in natural-queries-backend/etl/live_check.py.
+# On any failure it opens (or comments on) a GitHub issue, which emails the
+# repo owner, then fails the run, which emails too. It never rebuilds anything.
+on:
+  schedule:
+    - cron: '30 10 * * 1' # Mondays, 10:30 UTC
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Add a failing check, to prove the alert fires (opens an issue labelled data-check-test)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read # list the Data rebuild runs
+  issues: write # the alert
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GH_REPO: ${{ github.repository }}
+  SIMULATE: ${{ inputs.simulate_failure == true }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run the checks
+        id: check
+        run: |
+          gh run list --workflow data-rebuild.yml --limit 5 \
+            --json databaseId,status,conclusion,createdAt,url > "$RUNNER_TEMP/runs.json"
+          flag=""
+          [ "$SIMULATE" = "true" ] && flag="--force-fail"
+          if python3 natural-queries-backend/etl/live_check.py \
+              --runs "$RUNNER_TEMP/runs.json" --out "$RUNNER_TEMP/report.md" $flag; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Alert on failure
+        if: steps.check.outputs.ok == 'false'
+        run: |
+          label=data-check
+          [ "$SIMULATE" = "true" ] && label=data-check-test
+          gh label create "$label" --color d73a4a --description "Weekly data check" 2>/dev/null || true
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body="The data check failed ($run_url).
+
+          $(cat "$RUNNER_TEMP/report.md")
+
+          The site keeps serving the previous data until this is fixed. Look at the Data rebuild run first."
+          existing=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // ""')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            title="Data check failed"
+            [ "$SIMULATE" = "true" ] && title="Data check failed (simulated, safe to close)"
+            gh issue create --label "$label" --title "$title" --body "$body"
+          fi
+
+      - name: Close the alert once healthy again
+        if: steps.check.outputs.ok == 'true' && env.SIMULATE != 'true'
+        run: |
+          for n in $(gh issue list --label data-check --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "The data check passes again ($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          done
+
+      - name: Fail the run if a check failed
+        if: steps.check.outputs.ok == 'false'
+        run: exit 1

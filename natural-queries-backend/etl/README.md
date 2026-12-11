@@ -89,6 +89,28 @@ and the data date shown on the site from its manifest, and serves the manifest
 at `/data/manifest.json`. If any check fails, nothing is published and the site
 keeps the previous data.
 
+## Data check (after each rebuild)
+
+`.github/workflows/data-check.yml` runs Mondays at 10:30 UTC, an hour after the
+rebuild, and on demand. It runs `etl/live_check.py` (standard library only,
+tests in `tests/test_live_check.py`) against what is live:
+
+| check | passes when |
+| --- | --- |
+| rebuild | the latest Data rebuild run succeeded and started within 8 days |
+| api | the live API's `/health` says `ok` |
+| rows | the live manifest's `total_rows` matches its tables, is at least 90% of 9,931,790 (the 2026-12-10 build), and no table is empty |
+| parquet | all 17 Parquet files are served, each at the byte size the manifest says |
+| fresh | built within 45 days, and not from an older download than the province had published before the build started |
+
+On any failure it opens an issue labelled `data-check` (or comments on the open
+one), which emails the repo owner, then fails the run, which emails too. When
+the check passes again it closes the issue. It never rebuilds anything.
+
+To prove the alert still reaches a person, run it from the Actions tab (or
+`gh workflow run data-check.yml -f simulate_failure=true`): it adds a failing
+check and opens an issue labelled `data-check-test`. Close that issue by hand.
+
 ## Results (last build)
 
 - 17 data tables, about 8.9M rows total.

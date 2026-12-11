@@ -1,10 +1,20 @@
 # Handoff
 
 ## Card
-- Next: check the first scheduled data rebuild (Monday 2026-12-14, 09:17 UTC). Small leftover: on phones the Learn toolbar wraps its three text buttons unevenly.
+- Next: the first scheduled data rebuild (Monday 2026-12-14, 09:17 UTC) and its checker (10:30 UTC) run unattended; a failure opens an issue. Small leftover: on phones the Learn toolbar wraps its three text buttons unevenly.
 - Needs him: nothing.
 - Claims: merged #33, #34, #35 · site live (About.page-DrDiuB8H.js carries the new section) · Render live on 51cdf29 with hybrid retrieval by default (retrieval event says mode hybrid, 13 to 14 tables) · backend 253 tests, frontend typecheck, eslint, stylelint, 75 unit tests, build
-- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md. Check the Monday 2026-12-14 data rebuild ran (`gh run list --workflow data-rebuild.yml`) and the live row count moved from 9,931,790 (`curl -sL https://naturalqueries.parsaj.dev/data/manifest.json | jq .total_rows`). Then ask Parsa what next.
+- Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md. Confirm the Dec 14 rebuild and its checker both ran green (`gh run list --workflow data-rebuild.yml -L 2`, `gh run list --workflow data-check.yml -L 2`, `gh issue list --label data-check`). Then ask Parsa what next.
+
+## Done 2026-12-11: the data check
+
+- `data-check.yml` (Mondays 10:30 UTC, and on demand) runs `etl/live_check.py`:
+  rebuild run succeeded, API health, row count sane, Parquet served at the
+  manifest's sizes, data fresh. Failure opens a `data-check` issue (emailed)
+  and fails the run. `simulate_failure` proves the alert. Details in
+  `natural-queries-backend/etl/README.md`. No other notifier exists in the repo.
+- The province's zip changed again on 2026-12-11 11:12 UTC, a day after the
+  last build; the checker treats that as next week's work, not a miss.
 
 ## Done 2026-12-11: retrieval comparison (#33, #34, #35)
 
