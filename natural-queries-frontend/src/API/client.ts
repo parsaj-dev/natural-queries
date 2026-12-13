@@ -65,10 +65,31 @@ export class ApiError extends Error {
   }
 }
 
+// Anyone who wants to know the API answered, whatever the call was. The status
+// badge listens so a lesson or a query that went through also clears a stale
+// "unreachable".
+const answerListeners = new Set<() => void>();
+
+export function onApiAnswer(listener: () => void): () => void {
+  answerListeners.add(listener);
+  return () => {
+    answerListeners.delete(listener);
+  };
+}
+
+function noteAnswer(response: Response) {
+  // Render's proxy answers 502/503 while the service is still starting, so
+  // only a non-gateway answer means the API itself is up.
+  if (response.status < 502 || response.status > 504) {
+    answerListeners.forEach((listener) => listener());
+  }
+}
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
+    noteAnswer(response);
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error;
@@ -208,12 +229,24 @@ export async function streamGenerate(
 }
 
 // The API runs on a free tier that sleeps when idle. Calling this on page load
-// starts the wake-up while the visitor is still reading or typing.
-export async function pingHealth(signal?: AbortSignal): Promise<boolean> {
+// starts the wake-up while the visitor is still reading or typing. Each ping
+// gives up after `timeoutMs` so one request held open by a waking proxy cannot
+// use up the whole wait on its own; the caller simply pings again.
+export async function pingHealth(signal?: AbortSignal, timeoutMs = 15_000): Promise<boolean> {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  const timer = setTimeout(stop, timeoutMs);
+  signal?.addEventListener('abort', stop);
   try {
-    const response = await fetch(`${API_URL}/health`, { signal });
+    const response = await fetch(`${API_URL}/health`, { signal: controller.signal });
+    if (response.ok) {
+      noteAnswer(response);
+    }
     return response.ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stop);
   }
 }
