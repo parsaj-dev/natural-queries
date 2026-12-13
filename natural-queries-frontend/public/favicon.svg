@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- The header logo (four strata of a well log) on an ink tile, so it reads on light and dark tabs. -->
+  <rect width="16" height="16" rx="3" fill="#14262b"/>
+  <rect x="3" y="2" width="10" height="2" fill="#e3ecea"/>
+  <rect x="3" y="5" width="10" height="4" fill="#d9ae62"/>
+  <rect x="3" y="10" width="10" height="1" fill="#e3ecea"/>
+  <rect x="3" y="12" width="10" height="2" fill="#5bb0e6"/>
+</svg>
