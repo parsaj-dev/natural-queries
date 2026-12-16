@@ -6,9 +6,12 @@ export interface MapMeta {
   cell: { lon: number; lat: number; columns: number; rows: number };
   tile: { lon: number; lat: number };
   tiles: string[];
+  // Records with a report. The totals below count only these.
   wells: number;
+  // Records with a location and no report, so nothing shows they are wells.
+  unreported: number;
   points: number;
-  // Wells whose exact point at least one other well has too.
+  // Records whose exact point at least one other record has too.
   sharing: number;
   top: { lon: number; lat: number; n: number };
 }
@@ -33,13 +36,16 @@ export interface Tile {
   n: Uint16Array;
   same: Uint8Array;
   land: Uint8Array[];
+  // How many of the n have no report.
+  bare: Uint16Array;
 }
 
 export interface WellPoint {
   lon: number;
   lat: number;
   n: number;
-  // "SE-3-63-7-W4", when every well here has the same land description.
+  bare: number;
+  // "SE-3-63-7-W4", when every record here has the same land description.
   land: string | null;
   // Whether that description stops at a quarter section, half a mile across.
   quarter: boolean;
@@ -130,7 +136,10 @@ export function decodeTile(buffer: ArrayBuffer): Tile {
   const n = new Uint16Array(buffer, at, count);
   at += 2 * count;
   const bytes = Array.from({ length: 6 }, (_, i) => new Uint8Array(buffer, at + i * count, count));
-  return { count, lon, lat, n, same: bytes[0], land: bytes.slice(1) };
+  at += 6 * count;
+  // Copied, since it can start on an odd byte.
+  const bare = new Uint16Array(buffer.slice(at, at + 2 * count));
+  return { count, lon, lat, n, same: bytes[0], land: bytes.slice(1), bare };
 }
 
 export function pointAt(tile: Tile, i: number): WellPoint {
@@ -140,6 +149,7 @@ export function pointAt(tile: Tile, i: number): WellPoint {
     lon: tile.lon[i] / 1e6,
     lat: tile.lat[i] / 1e6,
     n: tile.n[i],
+    bare: tile.bare[i],
     land: known ? `${PARTS[part]}-${section}-${township}-${range}-W${meridian}` : null,
     quarter: Boolean(known) && part <= 4,
   };
@@ -148,7 +158,7 @@ export function pointAt(tile: Tile, i: number): WellPoint {
 export function dotRadius(n: number, scale: number): number {
   const zoom = Math.log2(scale);
   const base = Math.min(4, Math.max(0.9, 0.9 + (zoom - 9) * 0.62));
-  if (n === 1) {
+  if (n <= 1) {
     return base;
   }
   const grow = Math.min(1, Math.max(0.1, (zoom - 9) / 4.5));
@@ -169,7 +179,7 @@ export function pick(
     for (let i = 0; i < tile.count; i += 1) {
       const p = project(view, size, tile.lon[i] / 1e6, tile.lat[i] / 1e6);
       const away = Math.hypot(p.x - x, p.y - y);
-      const radius = dotRadius(tile.n[i], view.scale);
+      const radius = dotRadius(tile.n[i] - tile.bare[i], view.scale);
       if (away <= Math.max(reach, radius)) {
         const score = away / Math.max(radius, 4);
         if (!best || score < best.score) {

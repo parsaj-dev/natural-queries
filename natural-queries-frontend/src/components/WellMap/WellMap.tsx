@@ -199,7 +199,8 @@ export const WellMap = forwardRef<WellMapHandle, WellMapProps>(
         g.globalAlpha = stacked ? 0.78 : 0.6;
         for (const tile of drawn) {
           for (let i = 0; i < tile.count; i += 1) {
-            const n = tile.n[i];
+            // Records without a report add nothing to a dot; alone, they are a faint ring.
+            const n = tile.n[i] - tile.bare[i];
             if (n > 1 !== stacked) {
               continue;
             }
@@ -208,7 +209,15 @@ export const WellMap = forwardRef<WellMapHandle, WellMapProps>(
             if (x < -r || y < -r || x > size.w + r || y > size.h + r) {
               continue;
             }
-            if (r < 1.6) {
+            if (n === 0) {
+              if (r >= 1.6) {
+                g.strokeStyle = ink;
+                g.lineWidth = 1;
+                g.beginPath();
+                g.arc(x, y, r, 0, 2 * Math.PI);
+                g.stroke();
+              }
+            } else if (r < 1.6) {
               g.fillRect(x - r, y - r, 2 * r, 2 * r);
             } else {
               g.beginPath();
@@ -255,7 +264,7 @@ export const WellMap = forwardRef<WellMapHandle, WellMapProps>(
         g.strokeStyle = sand;
         g.lineWidth = 2.5;
         g.beginPath();
-        g.arc(x, y, dotRadius(selected.n, at.scale) + 4, 0, 2 * Math.PI);
+        g.arc(x, y, dotRadius(selected.n - selected.bare, at.scale) + 4, 0, 2 * Math.PI);
         g.stroke();
         const half = (HALF_MILE / 2) * at.scale;
         if (selected.quarter && half > 12) {

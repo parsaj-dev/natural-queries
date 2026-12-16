@@ -11,14 +11,21 @@ pytest.importorskip("numpy")
 from etl.build_map import PARTS, build, small_int  # noqa: E402
 
 
-def wells(path, rows):
+def wells(path, rows, bare=()):
+    """Wells numbered from 1, each with a report unless its number is in `bare`."""
     con = duckdb.connect()
     con.execute(
-        'CREATE TABLE w (Longitude DOUBLE, Latitude DOUBLE, LSD VARCHAR, "Section" VARCHAR, '
-        'Township VARCHAR, "Range" VARCHAR, Meridian VARCHAR)'
+        'CREATE TABLE w (Well_ID INTEGER, Longitude DOUBLE, Latitude DOUBLE, '
+        'LSD VARCHAR, "Section" VARCHAR, Township VARCHAR, "Range" VARCHAR, Meridian VARCHAR)'
     )
-    con.executemany("INSERT INTO w VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+    con.executemany("INSERT INTO w VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [(i, *row) for i, row in enumerate(rows, 1)])
     con.execute(f"COPY w TO '{path / 'Wells.parquet'}' (FORMAT parquet)")
+    con.execute("CREATE TABLE r (Well_ID INTEGER)")
+    con.executemany(
+        "INSERT INTO r VALUES (?)", [(i,) for i in range(1, len(rows) + 1) if i not in bare]
+    )
+    con.execute(f"COPY r TO '{path / 'Well_Reports.parquet'}' (FORMAT parquet)")
 
 
 def test_tiles_keep_every_well_and_the_exact_point(tmp_path):
@@ -35,12 +42,26 @@ def test_tiles_keep_every_well_and_the_exact_point(tmp_path):
     assert meta["tiles"] == ["10_12", "6_6"]
 
     raw = gzip.decompress((tmp_path / "map" / "10_12.bin").read_bytes())
-    assert struct.unpack("<IiiH6B", raw) == (
-        1, -110969968, 54416953, 3, 1, PARTS.index("SE"), 3, 63, 7, 4,
+    assert struct.unpack("<IiiH6BH", raw) == (
+        1, -110969968, 54416953, 3, 1, PARTS.index("SE"), 3, 63, 7, 4, 0,
     )
     overview = gzip.decompress((tmp_path / "map" / "overview.bin").read_bytes())
     assert sum(overview) == 4
     assert len(overview) == meta["cell"]["columns"] * meta["cell"]["rows"]
+
+
+def test_records_without_a_report_never_make_the_biggest_stack(tmp_path):
+    empty = (-110.969968, 54.416953, "SE", "3", "63", "7", "4")
+    real = (-114.07, 51.04, "SE", "1", "24", "1", "5")
+    wells(tmp_path, [empty] * 5 + [real] * 2, bare={1, 2, 3, 4})
+    meta = build(tmp_path, tmp_path / "map")
+
+    assert (meta["wells"], meta["unreported"], meta["sharing"]) == (3, 4, 2)
+    assert meta["top"] == {"lon": -114.07, "lat": 51.04, "n": 2}
+    raw = gzip.decompress((tmp_path / "map" / "10_12.bin").read_bytes())
+    assert struct.unpack("<IiiH6BH", raw)[3::7] == (5, 4)
+    overview = gzip.decompress((tmp_path / "map" / "overview.bin").read_bytes())
+    assert sum(overview) == 3
 
 
 def test_mixed_land_descriptions_are_marked(tmp_path):

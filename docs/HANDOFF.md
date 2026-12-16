@@ -16,8 +16,11 @@
   the data release it ships, so they are not in the release or in git. It also
   copies `map.html`, so `/map` answers 200 on GitHub Pages.
 - The page's counts come from the tiles' `meta.json`, never typed in.
-- A LinkedIn post will link here and quote 221 wells on one point: a data
-  rebuild can move that number, and the page follows the data.
+- Corrected 2026-12-16: the first version offered "221 wells on one point", but
+  220 of those records have no report. The page now counts only records with a
+  report (biggest point: 99) and draws the rest as rings. See `etl/README.md`.
+- A LinkedIn post links to 52.308365,-114.091373 and quotes 99 records there (98
+  with a report); a data rebuild can move that, and the page follows the data.
 
 ## Done 2026-12-11: the data check
 
