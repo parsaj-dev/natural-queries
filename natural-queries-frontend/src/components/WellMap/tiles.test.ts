@@ -17,9 +17,9 @@ import {
 const size = { w: 800, h: 600 };
 const view = { lon: -110.969968, lat: 54.416953, scale: 20_000 };
 
-// Two points: 221 wells on one quarter section, and one well beside it.
+// Two points: 221 records on one quarter section, 21 without a report, and one beside it.
 function tile() {
-  const buffer = new ArrayBuffer(4 + 2 * 16);
+  const buffer = new ArrayBuffer(4 + 2 * 18);
   const data = new DataView(buffer);
   data.setUint32(0, 2, true);
   data.setInt32(4, -110969968, true);
@@ -29,6 +29,7 @@ function tile() {
   data.setUint16(20, 221, true);
   data.setUint16(22, 1, true);
   new Uint8Array(buffer, 24).set([1, 0, 3, 20, 3, 3, 63, 63, 7, 7, 4, 4]);
+  data.setUint16(36, 21, true);
   return decodeTile(buffer);
 }
 
@@ -44,6 +45,7 @@ describe('well map tiles', () => {
       lon: -110.969968,
       lat: 54.416953,
       n: 221,
+      bare: 21,
       land: 'SE-3-63-7-W4',
       quarter: true,
     });

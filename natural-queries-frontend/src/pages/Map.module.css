@@ -60,6 +60,11 @@
   opacity: 0.85;
 }
 
+.key li[data-bare]::before {
+  border: 1px solid var(--nq-ink);
+  background: none;
+}
+
 .failed {
   color: var(--nq-fail);
 }

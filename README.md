@@ -13,7 +13,7 @@ Live at [naturalqueries.parsaj.dev](https://naturalqueries.parsaj.dev). Four pag
   log: schema read, SQL drafted, three checks, run in your browser, with real
   timings. The SQL is editable, results run on their own, and each question
   gets a shareable link and a CSV download.
-- **Map** - every well in the province, zoomable down to the half-mile survey
+- **Map** - every well record in the province, zoomable down to the half-mile survey
   grid many of the records are pinned to. Each point says how many wells share it.
 - **Learn** - pick tables, skills and a level, and the API writes a short
   lesson. Your answer is graded by running it and the reference query in the

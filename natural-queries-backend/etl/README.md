@@ -129,9 +129,18 @@ notes); no object storage or table partitioning is needed.
   iron `F_FE`), not `Fe`.
 - `Chemical_Analysis.Aquifer` is sparsely populated (about 5k of 116k rows).
 
+- 3,144 rows of `Wells` (0.7%, 2026-12-14) have no `Well_Reports` row. The
+  province's file is like that; the import loses none. 1,719 of them sit in runs
+  of 10 or more consecutive `GIC_Well_ID`s on one point, and none of those has an
+  owner: most likely unused entries. Of the other 1,425, 1,047 have an owner, so
+  some may be real wells. They stay in the table; the map counts them apart.
+  `count(*) FROM Wells` includes them.
+- A `Wells` row is not always a water well: `Type_of_Work` also has test holes,
+  core holes and shot holes.
+
 ## Map tiles
 
-`etl.build_map` cuts `Wells.parquet` into the files the Map page loads: a coarse
+`etl.build_map` cuts `Wells.parquet` (with `Well_Reports.parquet` beside it) into the files the Map page loads: a coarse
 count grid for the whole province and one small gzipped file per 1 by 0.5 degree
 tile (about 2 MB in all, fetched only for what is on screen). The deploy workflow
 runs it on the data release it ships. Locally:

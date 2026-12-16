@@ -49,22 +49,23 @@ export function MapPage() {
       <header className={tables.intro}>
         <p className={tables.eyebrow}>The map</p>
         <h1 className={tables.title}>
-          {meta ? `${count(meta.wells)} wells, where the records put them` : 'Where the wells are'}
+          {meta ? `${count(meta.wells)} well records, and where they point` : 'Where the wells are'}
         </h1>
         <p className={tables.lede}>
           Zoom in and many of the dots line up in a grid. Those records give a piece of the survey,
-          like a quarter section, instead of a measured spot, so the wells recorded that way all get
-          the same point.
+          like a quarter section, instead of a measured spot, so most of the wells recorded that way
+          get the same point.
           {meta &&
-            ` ${Math.round((100 * meta.sharing) / meta.wells)}% of the wells share their exact coordinates with another.`}
+            ` ${Math.round((100 * meta.sharing) / meta.wells)}% of the records share their exact coordinates with another.`}
         </p>
         <div className={classes.actions}>
           <button type="button" className={classes.primary} onClick={showTop} disabled={!meta}>
-            {meta ? `Show the ${count(meta.top.n)} wells on one point` : 'Loading the map'}
+            {meta ? `Show the ${count(meta.top.n)} records on one point` : 'Loading the map'}
           </button>
           <ul className={classes.key} aria-label="What the dots mean">
-            <li>One well</li>
-            <li data-stacked>Several wells, one point</li>
+            <li>One record</li>
+            <li data-stacked>Several records, one point</li>
+            <li data-bare>No report</li>
           </ul>
         </div>
       </header>
@@ -92,7 +93,7 @@ export function MapPage() {
             </p>
           </div>
           <aside className={classes.panel} aria-live="polite">
-            {selected ? <PointDetail point={selected} /> : <Hint />}
+            {selected ? <PointDetail point={selected} /> : <Hint unreported={meta.unreported} />}
           </aside>
         </div>
       )}
@@ -100,7 +101,7 @@ export function MapPage() {
   );
 }
 
-function Hint() {
+function Hint({ unreported }: { unreported: number }) {
   return (
     <>
       <h2 className={classes.panelTitle}>Reading the map</h2>
@@ -112,15 +113,32 @@ function Hint() {
         The <code>GPS_Obtained</code> column in the Wells table says how each location was obtained.
         Check it before measuring a distance.
       </p>
+      <p>
+        A record is not always a water well: some are test holes or survey holes. Another{' '}
+        {count(unreported)} rows in the table have a location but no report. They are drawn as rings
+        and left out of the totals here.
+      </p>
     </>
   );
+}
+
+// What a missing report means, said for the records on one point.
+function withoutReport({ n, bare }: WellPoint) {
+  const doubt = 'so the data does not say whether a well was drilled';
+  if (n === 1) {
+    return `This record has a location but no report, ${doubt}.`;
+  }
+  if (bare === n) {
+    return `None of them has a report, ${doubt}.`;
+  }
+  return `${count(n - bare)} of them ${n - bare === 1 ? 'has' : 'have'} a report. The other ${count(bare)} ${bare === 1 ? 'has' : 'have'} a location and no report, ${doubt}.`;
 }
 
 function PointDetail({ point }: { point: WellPoint }) {
   return (
     <>
       <h2 className={classes.panelTitle}>
-        {count(point.n)} {point.n === 1 ? 'well' : 'wells'} on this point
+        {count(point.n)} {point.n === 1 ? 'record' : 'records'} on this point
       </h2>
       <dl className={classes.facts}>
         <div>
@@ -136,6 +154,7 @@ function PointDetail({ point }: { point: WellPoint }) {
           </div>
         )}
       </dl>
+      {point.bare > 0 && <p>{withoutReport(point)}</p>}
       {point.quarter && point.n > 1 && (
         <p>
           All of them are recorded in the same quarter section, the half-mile square drawn around
@@ -143,7 +162,7 @@ function PointDetail({ point }: { point: WellPoint }) {
         </p>
       )}
       {!point.land && point.n > 1 && (
-        <p>These wells share a point, but their land descriptions differ or are incomplete.</p>
+        <p>These records share a point, but their land descriptions differ or are incomplete.</p>
       )}
     </>
   );
