@@ -109,8 +109,29 @@ jobs:
           cp "$RUNNER_TEMP"/data/* dist/data/ 2>/dev/null || true
           ls -l dist/data
 
-      - name: Setup 404 page
-        run: cp dist/index.html dist/404.html
+      # The Map page draws small tiles cut from the same Wells table, so they
+      # are always as fresh as the data release being shipped.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2 # no floating major tags since v8
+
+      - name: Build the map tiles
+        working-directory: natural-queries-backend
+        run: |
+          data="$GITHUB_WORKSPACE/natural-queries-frontend/dist/data"
+          if [ ! -f "$data/Wells.parquet" ]; then
+            echo "No data in this build; skipping the map."
+            exit 0
+          fi
+          uv run --only-group etl python -m etl.build_map --data "$data" --out "$data/map"
+
+      # GitHub Pages serves map.html for /map, so a shared map link answers 200
+      # with its own title instead of going through the 404 page.
+      - name: Setup the 404 and map pages
+        run: |
+          cp dist/index.html dist/404.html
+          sed -e 's#<title>[^<]*</title>#<title>Map of Alberta water wells | Natural Queries</title>#' \
+            dist/index.html > dist/map.html
+          grep -q 'Map of Alberta water wells' dist/map.html
 
       - name: Upload production-ready build files
         uses: actions/upload-artifact@v7
