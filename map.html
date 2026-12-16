@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="Ask questions about 8.8 million Alberta water well records in plain English. The SQL is written by a model, checked three ways, and run in your own browser."
+  />
+  <title>Map of Alberta water wells | Natural Queries</title>
+  <script id="start-scheme">
+    // Light unless the visitor chose dark here before, or has not chosen and
+    // their system asks for dark. Set before the first paint so a dark page
+    // never flashes light.
+    (function () {
+      var dark = false;
+      try {
+        var saved = localStorage.getItem('mantine-color-scheme-value');
+        dark =
+          saved === 'dark' ||
+          (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (error) {
+        dark = false;
+      }
+      document.documentElement.setAttribute('data-mantine-color-scheme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <script type="module" crossorigin src="/assets/index-ChCvd9tD.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/mantine-CUZ7vpQf.js">
+  <link rel="modulepreload" crossorigin href="/assets/react-vendor-DTW9X2MF.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-D4H1o9G_.css">
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>
