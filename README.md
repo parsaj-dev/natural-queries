@@ -7,12 +7,14 @@ Natural Queries turns ~9.9 million rows of Alberta water-well records (a 2 GB
 Microsoft Access database) into a fast, private, in-browser SQL sandbox, paired with
 a Python backend that translates natural language into validated SQL.
 
-Live at [naturalqueries.parsaj.dev](https://naturalqueries.parsaj.dev). Three pages:
+Live at [naturalqueries.parsaj.dev](https://naturalqueries.parsaj.dev). Four pages:
 
 - **Ask** - type a question and watch it move through the pipeline in the query
   log: schema read, SQL drafted, three checks, run in your browser, with real
   timings. The SQL is editable, results run on their own, and each question
   gets a shareable link and a CSV download.
+- **Map** - every well in the province, zoomable down to the half-mile survey
+  grid many of the records are pinned to. Each point says how many wells share it.
 - **Learn** - pick tables, skills and a level, and the API writes a short
   lesson. Your answer is graded by running it and the reference query in the
   browser and comparing the rows, so a different but correct query passes.

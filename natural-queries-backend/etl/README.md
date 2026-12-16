@@ -128,3 +128,16 @@ notes); no object storage or table partitioning is needed.
 - Element symbols in `Analysis_Items` are upper-cased: iron is `FE` (and field
   iron `F_FE`), not `Fe`.
 - `Chemical_Analysis.Aquifer` is sparsely populated (about 5k of 116k rows).
+
+## Map tiles
+
+`etl.build_map` cuts `Wells.parquet` into the files the Map page loads: a coarse
+count grid for the whole province and one small gzipped file per 1 by 0.5 degree
+tile (about 2 MB in all, fetched only for what is on screen). The deploy workflow
+runs it on the data release it ships. Locally:
+
+```sh
+uv run --group etl python -m etl.build_map \
+  --data ../natural-queries-frontend/public/data \
+  --out ../natural-queries-frontend/public/data/map
+```
