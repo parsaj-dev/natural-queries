@@ -53,8 +53,8 @@ export function MapPage() {
         </h1>
         <p className={tables.lede}>
           Zoom in and many of the dots line up in a grid. Those records give a piece of the survey,
-          like a quarter section, instead of a measured spot, so every well in it gets the same
-          point.
+          like a quarter section, instead of a measured spot, so the wells recorded that way all get
+          the same point.
           {meta &&
             ` ${Math.round((100 * meta.sharing) / meta.wells)}% of the wells share their exact coordinates with another.`}
         </p>

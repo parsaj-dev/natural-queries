@@ -6,6 +6,19 @@
 - Claims: merged #33, #34, #35 · site live (About.page-DrDiuB8H.js carries the new section) · Render live on 51cdf29 with hybrid retrieval by default (retrieval event says mode hybrid, 13 to 14 tables) · backend 253 tests, frontend typecheck, eslint, stylelint, 75 unit tests, build
 - Start: Opus medium lean: Read docs/PLAN.md and docs/HANDOFF.md. Confirm the Dec 14 rebuild and its checker both ran green (`gh run list --workflow data-rebuild.yml -L 2`, `gh run list --workflow data-check.yml -L 2`, `gh issue list --label data-check`). Then ask Parsa what next.
 
+## Done 2026-12-15: the Map page (#41)
+
+- `/map`: every well on one canvas (`src/components/WellMap`), no map library.
+  Far out it draws a count grid; from `DETAIL_SCALE` in it fetches the 1 by 0.5
+  degree tiles on screen. `?at=lat,lon&z=` is the view, and opens with the point
+  selected when the address hits one exactly.
+- `etl/build_map.py` cuts the tiles from `Wells.parquet`. The deploy runs it on
+  the data release it ships, so they are not in the release or in git. It also
+  copies `map.html`, so `/map` answers 200 on GitHub Pages.
+- The page's counts come from the tiles' `meta.json`, never typed in.
+- A LinkedIn post will link here and quote 221 wells on one point: a data
+  rebuild can move that number, and the page follows the data.
+
 ## Done 2026-12-11: the data check
 
 - `data-check.yml` (Mondays 10:30 UTC, and on demand) runs `etl/live_check.py`:

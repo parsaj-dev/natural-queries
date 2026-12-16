@@ -276,6 +276,7 @@ export const WellMap = forwardRef<WellMapHandle, WellMapProps>(
             g.textAlign = 'center';
             g.strokeStyle = paper;
             g.lineWidth = 5;
+            g.fillStyle = ink;
             g.strokeText('half a mile', x, y + half + 14);
             g.fillText('half a mile', x, y + half + 14);
           }
