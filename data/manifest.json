@@ -1,25 +1,25 @@
 {
-  "built_at": "2026-12-15T06:51:36Z",
+  "built_at": "2026-12-21T19:13:34Z",
   "source": {
     "url": "https://groundwater.alberta.ca/WaterWells/Downloads/Well_Reports.zip",
-    "last_modified": "Mon, 14 Dec 2026 11:13:10 GMT",
-    "etag": "\"e2b6a1abc8bdd1:0\"",
-    "date": "2026-12-14",
-    "sha256": "cbc9d9140405bf1d88aababb9000e1eff98bd644ce871d29b3b626abba83a465"
+    "last_modified": "Mon, 21 Dec 2026 11:12:49 GMT",
+    "etag": "\"888aa7363c91dd1:0\"",
+    "date": "2026-12-21",
+    "sha256": "aceb626d37d156373359c6a6636f2a0172a2b7c09e387c5d6ed41b68f8e204e1"
   },
-  "total_rows": 9932811,
+  "total_rows": 9935445,
   "tables": {
     "Analysis_Items": {
       "rows": 2123638,
-      "bytes": 8375310
+      "bytes": 8375317
     },
     "Boreholes": {
-      "rows": 474787,
-      "bytes": 3342193
+      "rows": 474902,
+      "bytes": 3342948
     },
     "Chemical_Analysis": {
       "rows": 115709,
-      "bytes": 2271418
+      "bytes": 2271290
     },
     "Driller_Drilling_Company": {
       "rows": 2430,
@@ -39,43 +39,43 @@
     },
     "Geophysical_Logs": {
       "rows": 782458,
-      "bytes": 4514413
+      "bytes": 4514457
     },
     "Lithologies": {
-      "rows": 2634165,
-      "bytes": 14633539
+      "rows": 2634879,
+      "bytes": 14638596
     },
     "Other_Seals": {
-      "rows": 43815,
-      "bytes": 277562
+      "rows": 43865,
+      "bytes": 277813
     },
     "Perforations": {
-      "rows": 157114,
-      "bytes": 1463328
+      "rows": 157164,
+      "bytes": 1464011
     },
     "Pump_Test_Items": {
-      "rows": 1880095,
-      "bytes": 15354409
+      "rows": 1881471,
+      "bytes": 15363350
     },
     "Pump_Tests": {
-      "rows": 300388,
-      "bytes": 4340095
+      "rows": 300454,
+      "bytes": 4341337
     },
     "Screens": {
-      "rows": 38923,
-      "bytes": 496961
+      "rows": 38936,
+      "bytes": 497378
     },
     "Well_Owners": {
-      "rows": 463262,
-      "bytes": 7343520
+      "rows": 463351,
+      "bytes": 7344600
     },
     "Well_Reports": {
-      "rows": 459291,
-      "bytes": 17342828
+      "rows": 459380,
+      "bytes": 17350366
     },
     "Wells": {
-      "rows": 454322,
-      "bytes": 8961754
+      "rows": 454394,
+      "bytes": 8964509
     }
   },
   "orphans": {

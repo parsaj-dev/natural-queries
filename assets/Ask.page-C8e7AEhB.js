@@ -1,4 +1,4 @@
-import{j as e,u as te,h as c,B as j,S as ge,P as ke}from"./mantine-CUZ7vpQf.js";import{u as ye,b as be}from"./react-vendor-DTW9X2MF.js";import{s as we,g as je,f as ve}from"./client-h8u3XApD.js";import{i as Se,f as ae,c as qe,w as Ne,R as Ce,b as ze}from"./format-QCuwUiAp.js";import{f as Re,b as Le,c as Ee,a as Te,S as Ie}from"./formatSql-gtx2bCX_.js";import{u as Ae}from"./index-CFlgJU7Y.js";import{c as oe}from"./createReactComponent-B2LjRXc3.js";import{I as $e}from"./IconLink-BZV4erHI.js";/**
+import{j as e,u as te,h as c,B as j,S as ge,P as ke}from"./mantine-CUZ7vpQf.js";import{u as ye,b as be}from"./react-vendor-DTW9X2MF.js";import{s as we,g as je,f as ve}from"./client-h8u3XApD.js";import{i as Se,f as ae,c as qe,w as Ne,R as Ce,b as ze}from"./format-B0iaUwZV.js";import{f as Re,b as Le,c as Ee,a as Te,S as Ie}from"./formatSql-Dx-WS7fY.js";import{u as Ae}from"./index-Bxixuijk.js";import{c as oe}from"./createReactComponent-B2LjRXc3.js";import{I as $e}from"./IconLink-BZV4erHI.js";/**
  * @license @tabler/icons-react v3.44.0 - MIT
  *
  * This source code is licensed under the MIT license.
