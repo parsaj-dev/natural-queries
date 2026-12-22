@@ -201,6 +201,41 @@ of the API request that enqueued the job.
 - Delivery is at-least-once: a finished job redelivered is acked without
   running again, and a per-job lock stops two workers running the same job.
 
+### Kafka as the other backend
+
+`STORY_QUEUE_BACKEND=kafka` moves delivery to a Kafka-compatible broker. Redis
+Streams is the default and is what the live app runs. The Kafka backend is tested
+against Kafka in CI and is not deployed anywhere.
+
+The worker talks to a small interface (`app/queue/broker.py`: receive, ack, retry,
+dead-letter). Job records, dedupe keys and per-job locks stay in Redis with both
+backends, because Kafka is a log and cannot look a job up by id. So the Kafka setup
+needs Redis too.
+
+| | Redis Streams | Kafka |
+|---|---|---|
+| Ack | Per message (`XACK`) | One committed offset per partition. A worker holds one message at a time and never commits past an unfinished one |
+| Worker dies mid-job | The message idles in the pending list and is claimed after the visibility timeout | The group drops the worker after the session timeout (same setting, at least 6 s) and the next owner starts at the committed offset |
+| Parallel workers | Any number | At most one per partition (`KAFKA_PARTITIONS`, 3) |
+| Order | One queue, first in first out | Only within a partition |
+| A slow or locked job | Other jobs go around it | Jobs behind it in its partition wait, even if another worker is idle |
+| Delayed retry | Sorted set by due time, moved back by a script | A retry topic per backoff step with a not-before header; the partition is paused until then |
+| Retry scheduled twice after a crash | Collapses to one entry | Two messages; the lock and the job status stop a second run once the job is finished, but the copy can use up an attempt early |
+| Enqueue | Record and message in one Redis | Two systems. If the publish fails, the job is marked `dead`, so asking again starts a new one |
+| Dead letters | `nq:story:dlq` stream | `nq.story.dlq` topic, kept forever |
+
+Both are at-least-once. Kafka transactions would not make it exactly-once: the lesson
+is written by an outside API and the result is stored in Redis, neither of which a
+Kafka transaction covers. In both, a retry is never early but can be late. On Kafka
+the fourth and later backoffs share a topic, so one can wait behind a longer one
+(up to the 60 s cap).
+
+`tests/test_queue_contract.py` runs the same retry, dead-letter, duplicate and crash
+tests on both, including one that kills a real worker process mid-job with SIGKILL. In
+CI they run against Redis plus a real broker, once on Redpanda and once on Apache Kafka.
+The file's header has the commands to run them locally. The client is `aiokafka`, an
+optional extra (`uv sync --extra kafka`) that the deployed image does not install.
+
 ### Inspecting the DLQ
 
 ```bash
@@ -261,7 +296,7 @@ app/
   retrieval/   choose which tables go in the prompt (whole, keyword, vector, hybrid)
   pipeline/    generate -> validate -> repair loop and SQL validation
   story/       Learn page lesson generation, validation, and caching
-  queue/       Redis Streams job queue: enqueue helpers and the worker
+  queue/       job queue: enqueue helpers, the worker, Redis and Kafka brokers
 tests/         pytest suite
 etl/           Access-to-Parquet build (see etl/README.md)
 ```
