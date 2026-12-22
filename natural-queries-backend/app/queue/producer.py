@@ -4,14 +4,18 @@ import hashlib
 import json
 import time
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from opentelemetry import propagate
 from redis.asyncio import Redis
 
 from app.queue import keys
+from app.queue.broker import QueueUnavailable
 from app.queue.metrics import JOBS_ENQUEUED
 from app.story import cache as story_cache
+
+if TYPE_CHECKING:
+    from app.queue.kafka_broker import KafkaPublisher
 
 
 def idempotency_digest(request: dict[str, Any], header: str | None) -> str:
@@ -34,9 +38,17 @@ def idempotency_digest(request: dict[str, Any], header: str | None) -> str:
 
 
 async def enqueue(
-    r: Redis, request: dict[str, Any], idem_header: str | None, ttl: int
+    r: Redis,
+    request: dict[str, Any],
+    idem_header: str | None,
+    ttl: int,
+    publisher: "KafkaPublisher | None" = None,
 ) -> tuple[str, bool]:
-    """Queue a job. Returns (job_id, created); created is False for a duplicate."""
+    """Queue a job. Returns (job_id, created); created is False for a duplicate.
+
+    The record always goes to Redis. The message goes to ``publisher``, or to the
+    Redis stream when there is none.
+    """
     digest = idempotency_digest(request, idem_header)
     idem = keys.idem_key(digest)
     job_id = uuid.uuid4().hex
@@ -77,7 +89,25 @@ async def enqueue(
         await pipe.execute()
 
     message = {"job_id": job_id, "traceparent": traceparent, "tracestate": tracestate}
-    await r.xadd(keys.STREAM, message, maxlen=keys.STREAM_MAXLEN, approximate=True)
+    if publisher is None:
+        await r.xadd(keys.STREAM, message, maxlen=keys.STREAM_MAXLEN, approximate=True)
+    else:
+        try:
+            await publisher.publish(message)
+        except QueueUnavailable:
+            # The record and the message are in two systems now, so one can succeed
+            # alone. Left "queued", the record would answer every repeat of this
+            # request with a job nobody will run. Dead means the next one starts over,
+            # and if the message did get through, the worker skips a dead job.
+            await r.hset(
+                jk,
+                mapping={
+                    "status": "dead",
+                    "error": "the job could not be queued",
+                    "finished_at": time.time(),
+                },
+            )
+            raise
     JOBS_ENQUEUED.inc()
     return job_id, True
 

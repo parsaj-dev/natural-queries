@@ -1,10 +1,13 @@
 """Story job worker: ``python -m app.queue.worker``.
 
-Delivery is at-least-once. A message stays in the group's pending list (PEL)
-until it is acked, so a worker that dies mid-job leaves it there and another
-worker claims it after the visibility timeout. Failures are retried with
-backoff through a delayed ZSET, and exhausted or malformed jobs go to a
-dead-letter stream. The job hash, not the message, is the source of truth.
+Delivery is at-least-once: a message that is not acked, because the worker died
+mid-job or the broker did not confirm, is delivered again. Failures are retried
+with backoff, and exhausted or malformed jobs go to a dead-letter queue. The job
+hash in Redis, not the message, is the source of truth.
+
+How messages move is the broker's business (``broker.py``): Redis Streams by
+default, or Kafka. ``r`` is always Redis, which holds the job records and locks
+for both.
 """
 
 import asyncio
@@ -23,11 +26,20 @@ from opentelemetry import propagate, trace
 from opentelemetry.trace import SpanKind
 from prometheus_client import start_http_server
 from pydantic import BaseModel, ValidationError
-from redis.exceptions import RedisError, ResponseError
+from redis.exceptions import RedisError
 
 from app.config import Settings, get_settings
 from app.queue import keys
 from app.queue import worker_metrics as m
+from app.queue.broker import Broker, QueueUnavailable
+from app.queue.client import queue_configured
+from app.queue.redis_broker import (  # noqa: F401  (the Redis mechanics, used by its tests)
+    RedisBroker,
+    claim_stalled,
+    ensure_group,
+    idle_block_ms,
+    move_due,
+)
 from app.story import generate_story
 from app.story.models import Difficulty
 from app.tracing import setup_worker_tracing, shutdown_tracing
@@ -49,21 +61,6 @@ class JobRequest(BaseModel):
     model: str | None = None
 
 
-# Atomically move due ids from the delayed ZSET onto the stream. Redis runs the
-# script as one step, so only one worker moves each id and a crash cannot lose it
-# between the remove and the add.
-_MOVE_DUE = """
-local ids = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1], 'LIMIT', 0, ARGV[2])
-for _, id in ipairs(ids) do
-  redis.call('ZREM', KEYS[1], id)
-  local tp = redis.call('HGET', ARGV[3] .. id, 'traceparent') or ''
-  local ts = redis.call('HGET', ARGV[3] .. id, 'tracestate') or ''
-  redis.call('XADD', KEYS[2], 'MAXLEN', '~', ARGV[4], '*',
-             'job_id', id, 'traceparent', tp, 'tracestate', ts)
-end
-return #ids
-"""
-
 # Release the lock only if we still own it.
 _UNLOCK = """
 if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
@@ -81,30 +78,18 @@ def backoff_delay(attempt: int, base: float) -> float:
     return min(BACKOFF_CAP_SECONDS, delay + random.uniform(0, min(1.0, delay * 0.1)))
 
 
-async def ensure_group(r: aioredis.Redis) -> None:
-    try:
-        await r.xgroup_create(keys.STREAM, keys.GROUP, id="0", mkstream=True)
-    except ResponseError as exc:
-        if "BUSYGROUP" not in str(exc):
-            raise
+def make_broker(r: aioredis.Redis, consumer: str, settings: Settings) -> Broker:
+    if settings.story_queue_backend == "kafka":
+        # Imported here: aiokafka is an optional extra the Redis setup never needs.
+        from app.queue.kafka_broker import KafkaBroker
 
-
-async def move_due(r: aioredis.Redis, now: float | None = None) -> int:
-    moved = await r.eval(
-        _MOVE_DUE,
-        2,
-        keys.DELAYED,
-        keys.STREAM,
-        str(time.time() if now is None else now),
-        "100",
-        keys.JOB_PREFIX,
-        str(keys.STREAM_MAXLEN),
-    )
-    return int(moved)
+        return KafkaBroker(consumer, settings)
+    return RedisBroker(r, consumer, settings)
 
 
 async def _dead_letter(
     r: aioredis.Redis,
+    broker: Broker,
     msg_id: str,
     fields: dict[str, str],
     reason: str,
@@ -112,22 +97,27 @@ async def _dead_letter(
     job_id: str | None = None,
 ) -> None:
     entry = {**{k: v for k, v in fields.items() if v is not None}, "reason": reason, "error": error}
-    await r.xadd(keys.DLQ, entry)
+    await broker.dead_letter(entry)
     if job_id:
         await r.hset(
             keys.job_key(job_id),
             mapping={"status": "dead", "error": error, "finished_at": time.time()},
         )
-    await r.xack(keys.STREAM, keys.GROUP, msg_id)
+    await broker.ack(msg_id)
     m.DEAD_LETTERED.labels(reason).inc()
     m.JOBS.labels("dead").inc()
     log.warning("job dead-lettered", extra={"job_id": job_id, "reason": reason})
 
 
 async def _heartbeat(
-    r: aioredis.Redis, consumer: str, msg_id: str, job_id: str, settings: Settings
+    r: aioredis.Redis,
+    broker: Broker,
+    consumer: str,
+    msg_id: str,
+    job_id: str,
+    settings: Settings,
 ) -> None:
-    """Keep a long job from looking dead: extend the lock and reset the message's idle time.
+    """Keep a long job from looking dead: extend the lock and tell the broker we are alive.
 
     A killed worker stops beating, so recovery still happens after the timeout.
     """
@@ -137,8 +127,8 @@ async def _heartbeat(
         try:
             if await r.get(keys.lock_key(job_id)) == consumer:
                 await r.pexpire(keys.lock_key(job_id), max(timeout * 1000, 1))
-            await r.xclaim(keys.STREAM, keys.GROUP, consumer, 0, [msg_id], justid=True)
-        except RedisError:
+            await broker.touch(msg_id)
+        except (RedisError, QueueUnavailable):
             log.exception("heartbeat failed")
 
 
@@ -148,29 +138,33 @@ async def process_message(
     msg_id: str,
     fields: dict[str, str] | None,
     settings: Settings,
+    broker: Broker | None = None,
 ) -> str:
     """Handle one delivered message. Returns what happened (used by tests and logs)."""
+    broker = broker or RedisBroker(r, consumer, settings)
     fields = fields or {}
     job_id = fields.get("job_id")
     job = await r.hgetall(keys.job_key(job_id)) if job_id else {}
 
     # A message that can never succeed: dead-letter now rather than retry forever.
     if not job:
-        await _dead_letter(r, msg_id, fields, "malformed", "missing or unknown job id")
+        await _dead_letter(r, broker, msg_id, fields, "malformed", "missing or unknown job id")
         return "malformed"
     try:
         request = JobRequest.model_validate(json.loads(job.get("request", "")))
     except (ValueError, ValidationError) as exc:
-        await _dead_letter(r, msg_id, fields, "malformed", f"bad request: {exc}"[:500], job_id)
+        await _dead_letter(
+            r, broker, msg_id, fields, "malformed", f"bad request: {exc}"[:500], job_id
+        )
         return "malformed"
 
     # Duplicate delivery of a finished job (retry race, redelivery after a late ack).
     if job.get("status") in DONE_STATUSES:
-        await r.xack(keys.STREAM, keys.GROUP, msg_id)
+        await broker.ack(msg_id)
         return "duplicate"
 
     # One runner per job. Not acked: if the holder is alive it finishes, and if it
-    # is dead the lock expires and this message is claimed again.
+    # is dead the lock expires and this message is delivered again.
     lock = keys.lock_key(job_id)
     if not await r.set(
         lock, consumer, nx=True, px=max(settings.story_job_visibility_timeout_seconds * 1000, 1)
@@ -186,7 +180,13 @@ async def process_message(
         await r.hset(keys.job_key(job_id), "attempts", attempts)
         if attempts >= max_attempts:
             await _dead_letter(
-                r, msg_id, fields, "max_attempts", "worker died repeatedly on this job", job_id
+                r,
+                broker,
+                msg_id,
+                fields,
+                "max_attempts",
+                "worker died repeatedly on this job",
+                job_id,
             )
             await r.eval(_UNLOCK, 1, lock, consumer)
             return "dead"
@@ -195,7 +195,7 @@ async def process_message(
         keys.job_key(job_id), mapping={"status": "running", "started_at": time.time(), "error": ""}
     )
     carrier = {k: fields[k] for k in ("traceparent", "tracestate") if fields.get(k)}
-    beat = asyncio.create_task(_heartbeat(r, consumer, msg_id, job_id, settings))
+    beat = asyncio.create_task(_heartbeat(r, broker, consumer, msg_id, job_id, settings))
     started = time.perf_counter()
     try:
         with tracer.start_as_current_span(
@@ -214,7 +214,7 @@ async def process_message(
             )
     except Exception as exc:  # any failure is retried; CancelledError is not caught on purpose
         m.JOB_DURATION.observe(time.perf_counter() - started)
-        return await _fail(r, consumer, msg_id, fields, job_id, attempts + 1, exc, settings)
+        return await _fail(r, broker, consumer, msg_id, fields, job_id, attempts + 1, exc, settings)
     finally:
         beat.cancel()
         with contextlib.suppress(asyncio.CancelledError):
@@ -231,7 +231,7 @@ async def process_message(
             "error": "",
         },
     )
-    await r.xack(keys.STREAM, keys.GROUP, msg_id)
+    await broker.ack(msg_id)
     await r.eval(_UNLOCK, 1, lock, consumer)
     m.JOBS.labels("succeeded").inc()
     with contextlib.suppress(KeyError, ValueError):
@@ -241,6 +241,7 @@ async def process_message(
 
 async def _fail(
     r: aioredis.Redis,
+    broker: Broker,
     consumer: str,
     msg_id: str,
     fields: dict[str, str],
@@ -253,7 +254,7 @@ async def _fail(
     lock = keys.lock_key(job_id)
     if attempts >= settings.story_job_max_attempts:
         await r.hset(keys.job_key(job_id), "attempts", attempts)
-        await _dead_letter(r, msg_id, fields, "max_attempts", error, job_id)
+        await _dead_letter(r, broker, msg_id, fields, "max_attempts", error, job_id)
         await r.eval(_UNLOCK, 1, lock, consumer)
         return "dead"
 
@@ -263,8 +264,8 @@ async def _fail(
     )
     # Schedule before acking: a crash in between duplicates the job (harmless) and
     # never loses it.
-    await r.zadd(keys.DELAYED, {job_id: time.time() + delay})
-    await r.xack(keys.STREAM, keys.GROUP, msg_id)
+    await broker.retry(job_id, fields, attempts, delay)
+    await broker.ack(msg_id)
     await r.eval(_UNLOCK, 1, lock, consumer)
     m.RETRIES.inc()
     m.JOBS.labels("retried").inc()
@@ -272,23 +273,11 @@ async def _fail(
     return "retried"
 
 
-async def claim_stalled(r: aioredis.Redis, consumer: str, settings: Settings, count: int = 10):
-    """Take over messages whose consumer stopped (crash recovery)."""
-    idle_ms = settings.story_job_visibility_timeout_seconds * 1000
-    result = await r.xautoclaim(keys.STREAM, keys.GROUP, consumer, idle_ms, "0-0", count=count)
-    claimed = result[1]
-    if claimed:
-        m.CLAIMED.inc(len(claimed))
-    return claimed
-
-
-async def refresh_gauges(r: aioredis.Redis) -> None:
-    for group in await r.xinfo_groups(keys.STREAM):
-        if group["name"] == keys.GROUP:
-            # lag is None when Redis cannot compute it (after deletions); count as 0.
-            m.QUEUE_DEPTH.set((group.get("lag") or 0) + group["pending"])
-    m.QUEUE_DELAYED.set(await r.zcard(keys.DELAYED))
-    m.DLQ_SIZE.set(await r.xlen(keys.DLQ))
+async def refresh_gauges(broker: Broker) -> None:
+    stats = await broker.stats()
+    m.QUEUE_DEPTH.set(stats.depth)
+    m.QUEUE_DELAYED.set(stats.delayed)
+    m.DLQ_SIZE.set(stats.dead)
 
 
 async def run_once(
@@ -297,49 +286,36 @@ async def run_once(
     settings: Settings,
     block_ms: int = 1000,
     gauges: bool = True,
+    broker: Broker | None = None,
 ) -> int:
     """One loop iteration: move due retries, recover stalled work, read new work.
 
     ``gauges=False`` refreshes the queue gauges only after work was handled, which
     keeps an idle loop to a few Redis commands.
     """
-    await move_due(r)
+    broker = broker or RedisBroker(r, consumer, settings)
     handled = 0
-    for msg_id, fields in await claim_stalled(r, consumer, settings):
-        await process_message(r, consumer, msg_id, fields, settings)
+    for msg in await broker.recover():
+        await process_message(r, consumer, msg.id, msg.fields, settings, broker)
         handled += 1
-    resp = await r.xreadgroup(
-        keys.GROUP, consumer, {keys.STREAM: ">"}, count=1, block=block_ms or None
-    )
-    for _stream, messages in resp or []:
-        for msg_id, fields in messages:
-            await process_message(r, consumer, msg_id, fields, settings)
-            handled += 1
+    for msg in await broker.receive(block_ms):
+        await process_message(r, consumer, msg.id, msg.fields, settings, broker)
+        handled += 1
     if gauges or handled:
         try:
-            await refresh_gauges(r)
-        except RedisError:
+            await refresh_gauges(broker)
+        except (RedisError, QueueUnavailable):
             log.exception("could not refresh queue gauges")
     return handled
-
-
-async def idle_block_ms(r: aioredis.Redis, settings: Settings, now: float | None = None) -> int:
-    """How long the embedded loop may block: the idle setting, or less if a retry is due sooner."""
-    idle = max(settings.story_worker_idle_block_seconds, 1) * 1000
-    soonest = await r.zrange(keys.DELAYED, 0, 0, withscores=True)
-    if not soonest:
-        return idle
-    due_in = (soonest[0][1] - (time.time() if now is None else now)) * 1000
-    return int(min(idle, max(due_in, 50)))
 
 
 async def run_embedded(settings: Settings | None = None, r: aioredis.Redis | None = None) -> None:
     """The worker loop as a task inside the API process. Runs until cancelled.
 
     Same delivery guarantees as the separate worker: a job cut off by a shutdown
-    stays unacked in the pending list and is claimed after the visibility timeout,
-    by this process on its next start or by any other worker. The loop blocks on
-    the stream for a long time when idle, because every wake-up costs commands.
+    stays unacked and is delivered again, to this process on its next start or to
+    any other worker. The loop blocks for a long time when idle, because every
+    wake-up costs Redis commands.
     """
     settings = settings or get_settings()
     own = r is None
@@ -347,6 +323,7 @@ async def run_embedded(settings: Settings | None = None, r: aioredis.Redis | Non
         # Its own client: a blocking read must not hold the API's connection.
         r = aioredis.from_url(settings.redis_url, decode_responses=True)
     consumer = consumer_name()
+    broker = make_broker(r, consumer, settings)
     backoff = 2.0
     ready = False
     log.info("embedded worker started", extra={"consumer": consumer})
@@ -354,17 +331,19 @@ async def run_embedded(settings: Settings | None = None, r: aioredis.Redis | Non
         while True:
             try:
                 if not ready:
-                    await ensure_group(r)
+                    await broker.setup()
                     ready = True
-                block = await idle_block_ms(r, settings)
-                await run_once(r, consumer, settings, block_ms=block, gauges=False)
+                block = await broker.idle_block_ms()
+                await run_once(r, consumer, settings, block_ms=block, gauges=False, broker=broker)
                 backoff = 2.0
-            except RedisError:
-                # Redis unreachable: wait longer each time, up to a minute.
-                log.exception("redis error in embedded worker loop")
+            except (RedisError, QueueUnavailable):
+                # Redis or the broker unreachable: wait longer each time, up to a minute.
+                log.exception("queue error in embedded worker loop")
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, 60.0)
     finally:
+        with contextlib.suppress(Exception):
+            await broker.close()
         if own:
             with contextlib.suppress(Exception):
                 await r.aclose()
@@ -376,6 +355,8 @@ async def main() -> None:
     logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(message)s")
     if not settings.redis_url:
         raise SystemExit("REDIS_URL is not set; the worker has nothing to consume")
+    if not queue_configured(settings):
+        raise SystemExit("STORY_QUEUE_BACKEND=kafka needs KAFKA_BOOTSTRAP_SERVERS")
 
     setup_worker_tracing()
     port = int(os.environ.get("WORKER_METRICS_PORT", "9100"))
@@ -383,7 +364,8 @@ async def main() -> None:
 
     r = aioredis.from_url(settings.redis_url, decode_responses=True)
     consumer = consumer_name()
-    await ensure_group(r)
+    broker = make_broker(r, consumer, settings)
+    await broker.setup()
 
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -394,13 +376,15 @@ async def main() -> None:
     try:
         while not stop.is_set():
             try:
-                await run_once(r, consumer, settings)
-            except RedisError:
-                # Redis restarting or briefly unreachable: back off and keep going.
-                log.exception("redis error in worker loop")
+                await run_once(r, consumer, settings, broker=broker)
+            except (RedisError, QueueUnavailable):
+                # Redis or the broker restarting or briefly unreachable: back off and keep going.
+                log.exception("queue error in worker loop")
                 await asyncio.sleep(2)
     finally:
-        # An unfinished message is left unacked on purpose; the PEL recovers it.
+        # An unfinished message is left unacked on purpose, so it is delivered again.
+        with contextlib.suppress(Exception):
+            await broker.close()
         await r.aclose()
         shutdown_tracing()
         log.info("worker stopped")

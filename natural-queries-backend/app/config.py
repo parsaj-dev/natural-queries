@@ -5,6 +5,7 @@ file, which is gitignored). See .env.example for the full list and defaults.
 """
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -85,6 +86,19 @@ class Settings(BaseSettings):
     # Redis URL for the Story job queue. Empty disables the queue: POST /story/jobs
     # answers 503 and the synchronous POST /story is unaffected.
     redis_url: str = ""
+
+    # What carries the jobs: "redis" (Redis Streams) or "kafka" (any Kafka-compatible
+    # broker; needs the "kafka" extra and KAFKA_BOOTSTRAP_SERVERS). REDIS_URL is needed
+    # with both, because job records, dedupe keys and locks stay in Redis.
+    story_queue_backend: Literal["redis", "kafka"] = "redis"
+    kafka_bootstrap_servers: str = ""
+    # Topics and the consumer group are named <prefix>.jobs, <prefix>.retry.1 and so on.
+    kafka_topic_prefix: str = "nq.story"
+    # Partitions per topic when the worker or API creates it. This is the most workers
+    # that can run jobs at the same time.
+    kafka_partitions: int = 3
+    # Copies of each message. 1 suits a single local broker; a real cluster wants 3.
+    kafka_replication_factor: int = 1
 
     # Failed attempts allowed per job before it is dead-lettered.
     story_job_max_attempts: int = 4
