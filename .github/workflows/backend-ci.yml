@@ -101,6 +101,7 @@ jobs:
       - name: Set up Python
         run: uv python install 3.12
 
+      # Most of the time is spent waiting on timeouts, hence more processes than cores.
       # Both variables set means nothing here may be skipped, so a skip fails the job.
       - name: Test the queue on Redis and ${{ matrix.broker }}
         env:
@@ -108,5 +109,5 @@ jobs:
           TEST_KAFKA_BOOTSTRAP_SERVERS: localhost:9092
         shell: bash # with pipefail
         run: |
-          uv run --extra kafka pytest -q -rs --durations=5 tests/test_queue_contract.py | tee out.txt
+          uv run --extra kafka pytest -q -rs -n 6 --durations=5 tests/test_queue_contract.py | tee out.txt
           ! grep -q skipped out.txt

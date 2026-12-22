@@ -9,9 +9,10 @@ both (see the ``queue`` job in backend-ci.yml), and an unreachable broker fails 
       --mode dev-container --smp 1 --kafka-addr 0.0.0.0:9092 --advertise-kafka-addr localhost:9092
     docker run -d -p 6379:6379 redis:7.4-alpine
     TEST_REDIS_URL=redis://localhost:6379/15 TEST_KAFKA_BOOTSTRAP_SERVERS=localhost:9092 \
-      uv run --extra kafka pytest tests/test_queue_contract.py
+      uv run --extra kafka pytest -n 6 tests/test_queue_contract.py
 
-The database in TEST_REDIS_URL is emptied before each test, so only a local one is accepted.
+The databases on that Redis are emptied before each test (one per -n process), so only a
+local one is accepted.
 """
 
 import asyncio
@@ -40,6 +41,9 @@ from app.queue.broker import QueueUnavailable
 from tests.test_story_endpoint import _fake_story
 
 REDIS_URL = os.environ.get("TEST_REDIS_URL", "")
+if REDIS_URL and (_n := os.environ.get("PYTEST_XDIST_WORKER", "").removeprefix("gw")):
+    # Parallel test processes (-n) each empty their own database, never a neighbour's.
+    REDIS_URL = f"{REDIS_URL.rsplit('/', 1)[0]}/{int(_n) + 1}"
 KAFKA = os.environ.get("TEST_KAFKA_BOOTSTRAP_SERVERS", "")
 REQUEST = {
     "mode": "single",
