@@ -28,7 +28,8 @@ from app.providers.base import close_client
 from app.providers.catalog import default_model_id
 from app.providers.discovery import refresh_forever
 from app.queue import keys, producer
-from app.queue.client import close_redis, get_redis
+from app.queue.broker import QueueUnavailable
+from app.queue.client import close_queue, get_publisher, get_redis, queue_configured
 from app.ratelimit import RateLimiter
 from app.retrieval import get_retriever, get_schema_index
 from app.story import (
@@ -50,7 +51,7 @@ logger = logging.getLogger("app")
 def story_queue_mode() -> str:
     """Where Story jobs are processed: "off", "embedded" (this process) or "external"."""
     current = get_settings()
-    if not current.redis_url:
+    if not queue_configured(current):
         return "off"
     return "embedded" if current.story_worker_embedded else "external"
 
@@ -89,7 +90,7 @@ async def lifespan(app: FastAPI):
             await worker_task
     # Release the pooled HTTP connections to the providers on shutdown.
     await close_client()
-    await close_redis()
+    await close_queue()
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
@@ -315,11 +316,11 @@ async def enqueue_story_job(
     }
     try:
         job_id, created = await producer.enqueue(
-            r, payload, idempotency_key, settings.story_job_ttl_seconds
+            r, payload, idempotency_key, settings.story_job_ttl_seconds, get_publisher()
         )
         # A duplicate may already be running or done; report where it really is.
         status = "queued" if created else await r.hget(keys.job_key(job_id), "status")
-    except RedisError as exc:
+    except (RedisError, QueueUnavailable) as exc:
         raise HTTPException(status_code=503, detail="job queue is unavailable") from exc
     response.headers["Location"] = f"/story/jobs/{job_id}"
     return JobAccepted(job_id=job_id, status=status or "queued")
